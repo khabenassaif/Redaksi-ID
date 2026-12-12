@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Coba penyaringan NIK, nomor HP, email, NPWP, dan kartu kredit secara lokal. Pasang Redaksi-ID untuk plugin AI di WordPress.">
+<title>Redaksi-ID — Privasi untuk AI di WordPress</title>
+<link rel="icon" href="mark.svg"><link rel="preload" href="jakarta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script src="regions.js" defer></script><script src="app.js" defer></script>
+</head>
+<body id="awal">
+<svg aria-hidden="true" class="sprites" xmlns="http://www.w3.org/2000/svg">
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M6.5 4.9a1.4 1.4 0 0 1 2.2-1.1l11 7a1.4 1.4 0 0 1 0 2.4l-11 7a1.4 1.4 0 0 1-2.2-1.1Z"/></symbol>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 2q4 2.5 9 3v6q0 7-9 11Q3 18 3 11V5q5-.5 9-3Zm-4 10 3 3 5-6"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></symbol>
+<symbol id="idcard" viewBox="0 0 24 24"><rect x="1" y="4" width="22" height="16" rx="3"/><circle cx="8" cy="10" r="2.2"/><path d="M4.5 16q3.5-5 7 0M15 10h4m-4 4h3"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M3 4q0-2 3-2h2l3 6-3 3q1 3 5 5l3-3 6 3v3q0 3-4 3Q4 19 3 4Z"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 15v2"/></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="14" rx="2"/><path d="M15 5V4q0-2-2-2H5Q3 2 3 4v10q0 2 2 2h.5"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M4 18V6q0-3 3-3h11q3 0 3 3v9q0 3-3 3H9l-5 4Zm5-9h7m-7 4h4"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+<symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+</svg>
+<a href="#utama" class="skip">Langsung ke isi</a>
+<header><div class="wrap top">
+<a class="brand" href="#awal"><img src="mark.svg" alt="" width="33" height="37">Redaksi-ID</a>
+<nav id="nav" aria-label="Utama"><a href="#cara-kerja">Cara kerja</a><a href="#demo">Demo</a><a href="#instalasi">Instalasi</a><a href="#faq">FAQ</a></nav>
+<a class="btn dark" download href="redaksi-id.zip"><svg><use href="#download"/></svg>Unduh plugin</a>
+<button id="hamburger" aria-controls="nav" aria-label="Buka navigasi" aria-expanded="false"><svg><use href="#menu"/></svg></button>
+</div></header>
+<main id="utama">
+<section class="hero"><div class="wrap intro">
+<div class="pitch">
+<h1>Saring data pribadi<br><span>sebelum ke AI.</span></h1>
+<p>Redaksi-ID menyamarkan NIK, nomor HP, email, NPWP, dan nomor kartu kredit sebelum plugin WordPress mengirim pesan ke layanan AI.</p>
+<div class="actions"><a class="btn blue" href="#demo"><svg><use href="#play"/></svg>Coba demo</a><a class="btn light" href="#instalasi"><svg><use href="#book"/></svg>Panduan instalasi</a></div>
+<div class="providers"><span>Layanan bawaan</span><b><img src="openai.svg" alt="">OpenAI</b><b><img src="anthropic.svg" alt="">Anthropic</b><b><img src="gemini.svg" alt="">Gemini</b></div>
+</div>
+<div class="diagram" role="img" aria-label="Redaksi-ID melindungi pesan dengan mengganti data pribadi menjadi token NIK, email, dan nomor HP.">
+<img class="layers" src="layers.svg" fetchpriority="high" alt="" width="650" height="528">
+<div class="chip nik"><svg><use href="#idcard"/></svg>[NIK_1]</div>
+<div class="chip email"><svg><use href="#mail"/></svg>[EMAIL_1]</div>
+<div class="chip hp"><svg><use href="#phone"/></svg>[HP_1]</div>
+</div>
+</div></section>
+<section id="demo" class="band"><div class="wrap">
+<div class="heading"><h2>Coba Redaksi-ID</h2><p>Ubah pesan contoh untuk melihat apa yang diterima AI.</p></div>
+<div class="demoWidget">
+<div class="toolbar"><div class="examples" role="group" aria-label="Pilih contoh pesan">
+<button data-sample="kontak" aria-pressed="true">Kontak</button><button data-sample="identitas" aria-pressed="false">Identitas</button><button data-sample="keuangan" aria-pressed="false">Keuangan</button></div>
+<div class="secure"><svg><use href="#lock"/></svg>Diproses di perangkat ini</div></div>
+<div class="compare">
+<div class="pane">
+<div class="row"><label for="pesan"><svg><use href="#chat"/></svg>Pesan asli</label><button id="reset" class="utility"><svg><use href="#refresh"/></svg>Atur ulang</button></div>
+<textarea id="pesan" placeholder="Ketik pesan dengan data fiktif…" maxlength="2000" rows="5" autocomplete="off" spellcheck="false" aria-describedby="tip"></textarea>
+<div class="row meta"><span id="tip">Gunakan data fiktif.</span><span id="counter"></span></div></div>
+<div class="pane result">
+<div class="row"><strong><svg><use href="#shield"/></svg>Pesan ke AI</strong><button id="salin" class="utility"><svg><use href="#copy"/></svg><span>Salin</span></button></div>
+<div id="keluar" dir="auto" tabindex="0"></div>
+<div class="row meta"><span id="stats" role="status"></span><button id="restore" aria-expanded="false" aria-controls="reply">Lihat balasan</button></div>
+</div></div>
+<div id="reply" hidden><h3>Simulasi balasan AI</h3><p id="replied"></p><strong>Setelah dipulihkan oleh plugin</strong><p id="returned"></p></div>
+</div>
+<p class="footnote">Demo ini meniru mode Redaksi. Teks tidak disimpan atau dikirim ke server.</p>
+</div></section>
+<section class="wrap split" id="cara-kerja"><div><h2>Cara kerja</h2><p>Redaksi-ID bekerja di server WordPress saat plugin AI mengirim pesan dan menerima jawaban.</p></div>
+<ol class="flow">
+<li><h3>Kenali data dalam pesan</h3><p>Plugin memeriksa permintaan ke host AI yang terdaftar. Misalnya, NIK diperiksa berdasarkan kode wilayah dan tanggal lahir.</p></li>
+<li><h3>Ganti dengan token</h3><p>Dalam mode Redaksi, nomor HP berubah menjadi <code>[HP_1]</code>. Nomor yang sama mendapat token yang sama dalam satu permintaan.</p></li>
+<li><h3>Pulihkan jawaban</h3><p>Jika AI mengembalikan token yang sama, plugin menggantinya dengan nilai asli. Peta token dihapus setelah respons diproses.</p></li>
+</ol></section>
+<section class="band" id="instalasi"><div class="wrap split">
+<div><h2>Pasang di WordPress</h2><p>Untuk WordPress 6.5 atau lebih baru dengan PHP 8.0 ke atas dan akses untuk memasang plugin.</p>
+<a href="redaksi-id.zip" class="btn blue" download><svg><use href="#download"/></svg>Unduh plugin <small>v0.1.0</small></a></div>
+<ol class="flow">
+<li><h3>Unggah berkas ZIP</h3><p>Di dasbor WordPress, buka <b>Plugin</b>, pilih <b>Tambah Plugin</b> lalu <b>Unggah Plugin</b>. Pilih berkas ZIP, pasang, dan aktifkan.</p></li>
+<li><h3>Periksa pengaturan</h3><p>Buka <b>Pengaturan › Redaksi-ID</b>. Mode Redaksi aktif sejak awal. Tambahkan host jika memakai penyedia lain, lalu uji dengan data fiktif dan periksa log.</p></li>
+<li><h3>Beri tahu pengunjung</h3><p>Sesuaikan teks pemberitahuan dan pasang kode singkat ini di dekat formulir AI.</p>
+<button class="snippet" aria-label="Salin kode pemberitahuan"><code>[redaksi_id_notice]</code><svg><use href="#copy"/></svg></button><span id="copied" role="status"></span></li>
+</ol></div></section>
+<section class="wrap split" id="faq"><h2>Pertanyaan umum</h2>
+<div class="questions">
+<details><summary>Apa bedanya Monitor dan Redaksi?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Monitor mencatat jenis dan jumlah temuan sambil tetap mengirim data asli. Redaksi mengganti temuan dengan token. Jika penyaringan gagal, Redaksi menghentikan pengiriman, sedangkan Monitor membiarkannya lanjut.</p></details>
+<details><summary>Apakah semua plugin AI terlindungi?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Hanya isi permintaan melalui WordPress HTTP API ke host yang didaftarkan yang diperiksa. Layanan bawaan adalah api.openai.com, api.anthropic.com, dan generativelanguage.googleapis.com. Panggilan langsung dari browser, cURL, dan SDK yang melewati API WordPress tidak tercakup. Gunakan respons utuh tanpa streaming untuk memulihkan token.</p></details>
+<details><summary>Apa yang tersimpan di log?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Waktu, nama host, mode, jenis peristiwa, serta jenis dan jumlah temuan. Redaksi-ID tidak menyimpan isi pesan, nilai asli, atau kunci API di log. Plugin lain bisa memiliki kebijakan pencatatan sendiri.</p></details>
+<details><summary>Data apa yang belum dikenali?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Versi ini belum mendeteksi nama, alamat, atau nomor rekening berdasarkan konteks. Pola angka bisa tumpang tindih. Misalnya, 16 digit yang tidak cocok dengan NIK atau kartu bisa terbaca sebagai NPWP. Selalu periksa hasil dengan data uji.</p></details>
+<details><summary>Apakah plugin menjamin kepatuhan hukum?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Tidak. Penyaringan dan log membantu pengelola meninjau aliran data. Tinjau juga kebijakan pemrosesan penyedia AI dan kebutuhan privasi situs Anda.</p></details>
+</div></section>
+</main>
+<footer><div class="wrap"><a class="brand" href="#awal"><img src="mark.svg" alt="" width="27" height="30">Redaksi-ID</a><span>Plugin privasi untuk WordPress · GPLv2+</span><a href="#awal">Kembali ke atas</a></div></footer>
+</body></html>

@@ -1,0 +1,84 @@
+<?php
+namespace RedaksiID;
+defined('ABSPATH') || exit;
+
+add_action('admin_menu',static function () {
+    add_options_page('Redaksi-ID','Redaksi-ID','manage_options','redaksi-id',__NAMESPACE__ . '\dashboard');
+});
+
+add_action('admin_post_redaksi_id_save', static function () {
+    if (!current_user_can('manage_options')) wp_die(esc_html__('Akses ditolak.', 'redaksi-id'));
+    check_admin_referer('redaksi_id_save');
+    $old = Plugin::settings();
+    $mode = isset($_POST['mode']) ? sanitize_key(wp_unslash($_POST['mode'])) : '';
+    $notice = sanitize_textarea_field(wp_unslash($_POST['notice'] ?? ''));
+    $raw = sanitize_textarea_field(wp_unslash($_POST['hosts'] ?? ''));
+    $hosts = [];
+    foreach (preg_split('/\s+/', strtolower(trim($raw)), -1, PREG_SPLIT_NO_EMPTY) as $host) {
+        if (!filter_var($host,FILTER_VALIDATE_DOMAIN,FILTER_FLAG_HOSTNAME) || !preg_match('/\.[a-z]{2,63}$/D',$host)) {
+            wp_die(esc_html__('Gunakan satu nama host per baris tanpa protokol, port, atau jalur.', 'redaksi-id'));
+        }
+        if (!in_array($host, Plugin::HOSTS, true)) $hosts[] = $host;
+    }
+    $hosts = array_values(array_unique($hosts));
+    if (!in_array($mode,['redaksi','monitor'],true) || !$notice) wp_die(esc_html__('Pilih mode dan isi pemberitahuan.', 'redaksi-id'));
+    $changed = update_option('redaksi_id_settings',compact('mode','hosts','notice'));
+    if ($changed && $old['mode'] !== $mode) Plugin::log('',$mode,'mode');
+    wp_safe_redirect(add_query_arg('saved',1,admin_url('options-general.php?page=redaksi-id')));
+    exit;
+});
+
+function dashboard(): void {
+    global $wpdb;
+    if (!current_user_can('manage_options')) return;
+    $settings = Plugin::settings();
+    $page = max(1,absint($_GET['logpage'] ?? 1));
+    $rows = $wpdb->get_results($wpdb->prepare("SELECT * FROM %i ORDER BY id DESC LIMIT 21 OFFSET %d",$wpdb->prefix.'redaksi_id_log',($page-1)*20));
+    $events = ['request'=>__('Permintaan','redaksi-id'),'mode'=>__('Perubahan mode','redaksi-id'),'filter_error'=>__('Filter gagal','redaksi-id'),'response_error'=>__('Pemulihan gagal','redaksi-id')];
+    ?>
+    <div class="wrap">
+    <h1>Redaksi-ID</h1>
+    <?php if (!empty($_GET['saved'])): ?><div class="notice notice-success"><p><?php esc_html_e('Pengaturan tersimpan.','redaksi-id'); ?></p></div><?php endif; ?>
+    <?php if (get_option('redaksi_id_log_failed')): ?><div class="notice notice-error"><p><?php esc_html_e('Sebagian log gagal disimpan. Periksa tabel log.','redaksi-id'); ?></p></div><?php endif; ?>
+    <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+        <input type="hidden" name="action" value="redaksi_id_save">
+        <?php wp_nonce_field('redaksi_id_save'); ?>
+        <fieldset>
+            <legend><h2><?php esc_html_e('Mode perlindungan','redaksi-id'); ?></h2></legend>
+            <p><label><input type="radio" name="mode" value="redaksi" <?php checked($settings['mode'],'redaksi'); ?>> <?php esc_html_e('Redaksi mengganti data dengan token. Jika penyaringan gagal, pengiriman dihentikan.','redaksi-id'); ?></label></p>
+            <p><label><input type="radio" name="mode" value="monitor" <?php checked($settings['mode'],'monitor'); ?>> <?php esc_html_e('Monitor hanya mencatat jenis dan jumlah. Data asli tetap dikirim ke layanan AI.','redaksi-id'); ?></label></p>
+        </fieldset>
+        <h2><?php esc_html_e('Host tujuan','redaksi-id'); ?></h2>
+        <p><?php echo esc_html(implode(', ',Plugin::HOSTS)); ?></p>
+        <p><label for="rid-hosts"><?php esc_html_e('Host tambahan, satu per baris. Contoh api.example.com','redaksi-id'); ?></label></p>
+        <textarea id="rid-hosts" class="large-text code" rows="3" name="hosts"><?php echo esc_textarea(implode("\n",$settings['hosts'])); ?></textarea>
+        <h2><label for="rid-notice"><?php esc_html_e('Pemberitahuan pengunjung','redaksi-id'); ?></label></h2>
+        <p><?php esc_html_e('Letakkan kode singkat ini di dekat kolom pesan AI.','redaksi-id'); ?> <code>[redaksi_id_notice]</code></p>
+        <textarea id="rid-notice" class="large-text" rows="3" name="notice" required><?php echo esc_textarea($settings['notice']); ?></textarea>
+        <?php submit_button(__('Simpan pengaturan','redaksi-id')); ?>
+    </form>
+    <h2 id="log"><?php esc_html_e('Log aliran data','redaksi-id'); ?></h2>
+    <p><?php esc_html_e('Hanya permintaan melalui WordPress HTTP API yang tercatat. Pemulihan token memerlukan jawaban utuh tanpa streaming.','redaksi-id'); ?></p>
+    <div style="overflow-x:auto" tabindex="0" role="region" aria-labelledby="log">
+    <table class="widefat striped"><thead><tr>
+    <?php foreach ([__('Waktu situs','redaksi-id'),__('Peristiwa','redaksi-id'),__('Host','redaksi-id'),__('Jenis dan jumlah','redaksi-id'),__('Mode','redaksi-id')] as $label): ?>
+      <th scope="col"><?php echo esc_html($label); ?></th>
+    <?php endforeach; ?></tr></thead><tbody>
+    <?php if (!$rows): ?><tr><td colspan="5"><?php esc_html_e('Belum ada permintaan.','redaksi-id'); ?></td></tr><?php endif; ?>
+    <?php foreach (array_slice($rows,0,20) as $row):
+        $data = [];
+        foreach ((array)json_decode($row->counts,true) as $k=>$n) $data[] = $k . ' × ' . (int)$n;
+    ?><tr>
+        <td><?php echo esc_html(get_date_from_gmt($row->waktu)); ?></td>
+        <td><?php echo esc_html($events[$row->event] ?? '—'); ?></td>
+        <td><?php echo esc_html($row->host ?: '—'); ?></td>
+        <td><?php echo esc_html(implode(', ',$data) ?: '—'); ?></td>
+        <td><?php echo esc_html(ucfirst($row->mode)); ?></td>
+    </tr><?php endforeach; ?>
+    </tbody></table></div>
+    <p><?php foreach ([-1=>__('Lebih baru','redaksi-id'),1=>__('Lebih lama','redaksi-id')] as $dir=>$label):
+        if (($dir<0 && $page===1) || ($dir>0 && count($rows)<=20)) continue;
+        ?><a class="button" href="<?php echo esc_url(add_query_arg('logpage',$page+$dir,admin_url('options-general.php?page=redaksi-id')).'#log'); ?>"><?php echo esc_html($label); ?></a> <?php endforeach; ?></p>
+    </div>
+    <?php
+}

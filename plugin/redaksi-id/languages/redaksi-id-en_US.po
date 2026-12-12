@@ -1,0 +1,122 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Redaksi-ID 0.1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Domain: redaksi-id\n"
+"Language: en_US\n"
+
+#: redaksi-id.php
+msgid "Pertanyaan Anda diproses oleh layanan AI yang mungkin berada di luar Indonesia. Hindari memasukkan data pribadi seperti NIK, nomor HP, atau nomor kartu."
+msgstr "Your question is processed by an AI service that may be outside Indonesia. Avoid entering personal data such as a national ID, phone number or card number."
+
+#: redaksi-id.php
+msgid "Penyaringan gagal. Permintaan tidak dikirim."
+msgstr "Filtering failed. Your request was not sent."
+
+#: admin.php
+msgid "Akses ditolak."
+msgstr "Access denied."
+
+#: admin.php
+msgid "Gunakan satu nama host per baris tanpa protokol, port, atau jalur."
+msgstr "Use one hostname per line without a protocol, port or path."
+
+#: admin.php
+msgid "Pilih mode dan isi pemberitahuan."
+msgstr "Select a mode and enter a notice."
+
+#: admin.php
+msgid "Permintaan"
+msgstr "Request"
+
+#: admin.php
+msgid "Perubahan mode"
+msgstr "Mode change"
+
+#: admin.php
+msgid "Filter gagal"
+msgstr "Filter failed"
+
+#: admin.php
+msgid "Pemulihan gagal"
+msgstr "Restoration failed"
+
+#: admin.php
+msgid "Pengaturan tersimpan."
+msgstr "Settings saved."
+
+#: admin.php
+msgid "Sebagian log gagal disimpan. Periksa tabel log."
+msgstr "Some events could not be saved. Check the log table."
+
+#: admin.php
+msgid "Mode perlindungan"
+msgstr "Protection mode"
+
+#: admin.php
+msgid "Redaksi mengganti data dengan token. Jika penyaringan gagal, pengiriman dihentikan."
+msgstr "Redaction replaces data with tokens. Requests stop if filtering fails."
+
+#: admin.php
+msgid "Monitor hanya mencatat jenis dan jumlah. Data asli tetap dikirim ke layanan AI."
+msgstr "Monitor records only types and counts. The original data still goes to the AI service."
+
+#: admin.php
+msgid "Host tujuan"
+msgstr "Destination hosts"
+
+#: admin.php
+msgid "Host tambahan, satu per baris. Contoh api.example.com"
+msgstr "Additional hosts, one per line. Example api.example.com"
+
+#: admin.php
+msgid "Pemberitahuan pengunjung"
+msgstr "Visitor notice"
+
+#: admin.php
+msgid "Letakkan kode singkat ini di dekat kolom pesan AI."
+msgstr "Place this shortcode near the AI message field."
+
+#: admin.php
+msgid "Simpan pengaturan"
+msgstr "Save settings"
+
+#: admin.php
+msgid "Log aliran data"
+msgstr "Data flow log"
+
+#: admin.php
+msgid "Hanya permintaan melalui WordPress HTTP API yang tercatat. Pemulihan token memerlukan jawaban utuh tanpa streaming."
+msgstr "Only requests through the WordPress HTTP API are logged. Token restoration requires a complete response without streaming."
+
+#: admin.php
+msgid "Waktu situs"
+msgstr "Site time"
+
+#: admin.php
+msgid "Peristiwa"
+msgstr "Event"
+
+#: admin.php
+msgid "Host"
+msgstr "Host"
+
+#: admin.php
+msgid "Jenis dan jumlah"
+msgstr "Type and count"
+
+#: admin.php
+msgid "Mode"
+msgstr "Mode"
+
+#: admin.php
+msgid "Belum ada permintaan."
+msgstr "No requests yet."
+
+#: admin.php
+msgid "Lebih baru"
+msgstr "Newer"
+
+#: admin.php
+msgid "Lebih lama"
+msgstr "Older"

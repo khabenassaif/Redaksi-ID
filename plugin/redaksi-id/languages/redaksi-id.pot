@@ -1,0 +1,121 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Redaksi-ID 0.1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"X-Domain: redaksi-id\n"
+
+#: redaksi-id.php
+msgid "Pertanyaan Anda diproses oleh layanan AI yang mungkin berada di luar Indonesia. Hindari memasukkan data pribadi seperti NIK, nomor HP, atau nomor kartu."
+msgstr ""
+
+#: redaksi-id.php
+msgid "Penyaringan gagal. Permintaan tidak dikirim."
+msgstr ""
+
+#: admin.php
+msgid "Akses ditolak."
+msgstr ""
+
+#: admin.php
+msgid "Gunakan satu nama host per baris tanpa protokol, port, atau jalur."
+msgstr ""
+
+#: admin.php
+msgid "Pilih mode dan isi pemberitahuan."
+msgstr ""
+
+#: admin.php
+msgid "Permintaan"
+msgstr ""
+
+#: admin.php
+msgid "Perubahan mode"
+msgstr ""
+
+#: admin.php
+msgid "Filter gagal"
+msgstr ""
+
+#: admin.php
+msgid "Pemulihan gagal"
+msgstr ""
+
+#: admin.php
+msgid "Pengaturan tersimpan."
+msgstr ""
+
+#: admin.php
+msgid "Sebagian log gagal disimpan. Periksa tabel log."
+msgstr ""
+
+#: admin.php
+msgid "Mode perlindungan"
+msgstr ""
+
+#: admin.php
+msgid "Redaksi mengganti data dengan token. Jika penyaringan gagal, pengiriman dihentikan."
+msgstr ""
+
+#: admin.php
+msgid "Monitor hanya mencatat jenis dan jumlah. Data asli tetap dikirim ke layanan AI."
+msgstr ""
+
+#: admin.php
+msgid "Host tujuan"
+msgstr ""
+
+#: admin.php
+msgid "Host tambahan, satu per baris. Contoh api.example.com"
+msgstr ""
+
+#: admin.php
+msgid "Pemberitahuan pengunjung"
+msgstr ""
+
+#: admin.php
+msgid "Letakkan kode singkat ini di dekat kolom pesan AI."
+msgstr ""
+
+#: admin.php
+msgid "Simpan pengaturan"
+msgstr ""
+
+#: admin.php
+msgid "Log aliran data"
+msgstr ""
+
+#: admin.php
+msgid "Hanya permintaan melalui WordPress HTTP API yang tercatat. Pemulihan token memerlukan jawaban utuh tanpa streaming."
+msgstr ""
+
+#: admin.php
+msgid "Waktu situs"
+msgstr ""
+
+#: admin.php
+msgid "Peristiwa"
+msgstr ""
+
+#: admin.php
+msgid "Host"
+msgstr ""
+
+#: admin.php
+msgid "Jenis dan jumlah"
+msgstr ""
+
+#: admin.php
+msgid "Mode"
+msgstr ""
+
+#: admin.php
+msgid "Belum ada permintaan."
+msgstr ""
+
+#: admin.php
+msgid "Lebih baru"
+msgstr ""
+
+#: admin.php
+msgid "Lebih lama"
+msgstr ""
