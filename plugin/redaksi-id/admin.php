@@ -9,6 +9,9 @@ add_action('admin_menu',static function () {
 add_action('admin_post_redaksi_id_save', static function () {
     if (!current_user_can('manage_options')) wp_die(esc_html__('Akses ditolak.', 'redaksi-id'));
     check_admin_referer('redaksi_id_save');
+    foreach (['mode','notice','hosts'] as $key) {
+        if (isset($_POST[$key]) && !is_string($_POST[$key])) wp_die(esc_html__('Akses ditolak.', 'redaksi-id'));
+    }
     $old = Plugin::settings();
     $mode = isset($_POST['mode']) ? sanitize_key(wp_unslash($_POST['mode'])) : '';
     $notice = sanitize_textarea_field(wp_unslash($_POST['notice'] ?? ''));
@@ -34,7 +37,7 @@ function dashboard(): void {
     $settings = Plugin::settings();
     $page = max(1,absint($_GET['logpage'] ?? 1));
     $rows = $wpdb->get_results($wpdb->prepare("SELECT * FROM %i ORDER BY id DESC LIMIT 21 OFFSET %d",$wpdb->prefix.'redaksi_id_log',($page-1)*20));
-    $events = ['request'=>__('Permintaan','redaksi-id'),'mode'=>__('Perubahan mode','redaksi-id'),'filter_error'=>__('Filter gagal','redaksi-id'),'response_error'=>__('Pemulihan gagal','redaksi-id')];
+    $events = ['transport'=>__('Transport ditolak','redaksi-id'),'request'=>__('Permintaan','redaksi-id'),'mode'=>__('Perubahan mode','redaksi-id'),'filter_error'=>__('Filter gagal','redaksi-id'),'response_error'=>__('Pemulihan gagal','redaksi-id')];
     ?>
     <div class="wrap">
     <h1>Redaksi-ID</h1>

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="32 165 532 539" role="img"><title>Alur penyaringan Redaksi-ID</title><rect x="32" y="165" width="532" height="539" fill="white"/>
+<rect x="60.0" y="173.0" width="252" height="40" fill="#154AD5" stroke="#154AD5" rx="7"/>
+<text x="186" y="190.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.8" font-weight="700" fill="#FFFFFF">Plugin AI di WordPress</text>
+<text x="186" y="202.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.3" font-weight="400" fill="#FFFFFF">http_request_args</text>
+<polyline points="186,213 186,228" fill="none" stroke="#405976" stroke-width="1.2"/>
+<polyline points="186,228 188.2,223.0 183.8,223.0 186,228" fill="#405976" stroke="#405976" stroke-width="1"/>
+<polyline points="186,228 281,255 186,282 91,255 186,228" fill="#FFFFFF" stroke="#154AD5" stroke-width="1"/>
+<text x="186" y="253" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.7" font-weight="700" fill="#154AD5">Host</text>
+<text x="186" y="265" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.7" font-weight="700" fill="#154AD5">terdaftar?</text>
+<polyline points="281,255 357,255" fill="none" stroke="#405976" stroke-width="1.2"/>
+<polyline points="357,255 352.0,257.2 352.0,252.8 357,255" fill="#405976" stroke="#405976" stroke-width="1"/>
+<text x="319.0" y="250.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="700" fill="#154AD5">Tidak</text>
+<rect x="358.0" y="235.0" width="194" height="40" fill="#F5F8FC" stroke="#D4E1F1" rx="7"/>
+<text x="455" y="252.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.8" font-weight="700" fill="#405976">Di luar cakupan</text>
+<text x="455" y="264.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.3" font-weight="400" fill="#405976">Permintaan tidak diubah</text>
+<polyline points="186,282 186,303" fill="none" stroke="#405976" stroke-width="1.2"/>
+<polyline points="186,303 188.2,298.0 183.8,298.0 186,303" fill="#405976" stroke="#405976" stroke-width="1"/>
+<text x="199.0" y="295.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="700" fill="#154AD5">Ya</text>
+<polyline points="186,303 281,330 186,357 91,330 186,303" fill="#FFFFFF" stroke="#154AD5" stroke-width="1"/>
+<text x="186" y="328" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.7" font-weight="700" fill="#154AD5">HTTPS dan</text>
+<text x="186" y="340" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.7" font-weight="700" fill="#154AD5">header valid?</text>
+<polyline points="281,330 357,330" fill="none" stroke="#405976" stroke-width="1.2"/>
+<polyline points="357,330 352.0,332.2 352.0,327.8 357,330" fill="#405976" stroke="#405976" stroke-width="1"/>
+<text x="319.0" y="325.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="700" fill="#154AD5">Tidak</text>
+<rect x="358.0" y="310.0" width="194" height="40" fill="#FFF3DF" stroke="#E8C08C" rx="7"/>
+<text x="455" y="327.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.8" font-weight="700" fill="#934609">Hentikan pengiriman</text>
+<text x="455" y="339.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.3" font-weight="400" fill="#934609">Catat peristiwa transport</text>
+<polyline points="186,357 186,377" fill="none" stroke="#405976" stroke-width="1.2"/>
+<polyline points="186,377 188.2,372.0 183.8,372.0 186,377" fill="#405976" stroke="#405976" stroke-width="1"/>
+<text x="199.0" y="370.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="700" fill="#154AD5">Ya</text>
+<rect x="60.0" y="377.0" width="252" height="40" fill="#EBF2FF" stroke="#B5CBF2" rx="7"/>
+<text x="186" y="394.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.8" font-weight="700" fill="#132642">Verifikasi sertifikat dan saring isi</text>
+<text x="186" y="406.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.3" font-weight="400" fill="#132642">Hapus cookie dan matikan pengalihan</text>
+<polyline points="186,417 186,436" fill="none" stroke="#405976" stroke-width="1.2"/>
+<polyline points="186,436 188.2,431.0 183.8,431.0 186,436" fill="#405976" stroke="#405976" stroke-width="1"/>
+<polyline points="186,436 281,463 186,490 91,463 186,436" fill="#FFFFFF" stroke="#154AD5" stroke-width="1"/>
+<text x="186" y="461" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.7" font-weight="700" fill="#154AD5">Mode</text>
+<text x="186" y="473" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.7" font-weight="700" fill="#154AD5">Redaksi?</text>
+<polyline points="281,463 357,463" fill="none" stroke="#405976" stroke-width="1.2"/>
+<polyline points="357,463 352.0,465.2 352.0,460.8 357,463" fill="#405976" stroke="#405976" stroke-width="1"/>
+<text x="319.0" y="458.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="700" fill="#154AD5">Tidak</text>
+<rect x="358.0" y="443.0" width="194" height="40" fill="#FFF3DF" stroke="#E8C08C" rx="7"/>
+<text x="455" y="460.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.8" font-weight="700" fill="#934609">Monitor</text>
+<text x="455" y="472.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.3" font-weight="400" fill="#934609">Isi asli tetap diteruskan</text>
+<polyline points="186,490 186,509" fill="none" stroke="#405976" stroke-width="1.2"/>
+<polyline points="186,509 188.2,504.0 183.8,504.0 186,509" fill="#405976" stroke="#405976" stroke-width="1"/>
+<text x="199.0" y="502.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="700" fill="#154AD5">Ya</text>
+<rect x="60.0" y="509.0" width="252" height="40" fill="#EBF2FF" stroke="#B5CBF2" rx="7"/>
+<text x="186" y="526.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.8" font-weight="700" fill="#132642">Ganti temuan dengan token</text>
+<text x="186" y="538.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.3" font-weight="400" fill="#132642">Jika pemeriksaan gagal, hentikan</text>
+<polyline points="186,549 186,573" fill="none" stroke="#405976" stroke-width="1.2"/>
+<polyline points="186,573 188.2,568.0 183.8,568.0 186,573" fill="#405976" stroke="#405976" stroke-width="1"/>
+<text x="199.0" y="564.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="8" font-weight="700" fill="#154AD5">Lolos</text>
+<rect x="60.0" y="573.0" width="252" height="40" fill="#154AD5" stroke="#154AD5" rx="7"/>
+<text x="186" y="590.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.8" font-weight="700" fill="#FFFFFF">Layanan AI melalui HTTPS</text>
+<text x="186" y="602.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.3" font-weight="400" fill="#FFFFFF">Catat metadata permintaan</text>
+<polyline points="455,483 455,593" fill="none" stroke="#405976" stroke-width="1.2"/>
+<polyline points="455,593 312,593" fill="none" stroke="#405976" stroke-width="1.2"/>
+<polyline points="312,593 317.0,590.8 317.0,595.2 312,593" fill="#405976" stroke="#405976" stroke-width="1"/>
+<polyline points="186,613 186,636" fill="none" stroke="#405976" stroke-width="1.2"/>
+<polyline points="186,636 188.2,631.0 183.8,631.0 186,636" fill="#405976" stroke="#405976" stroke-width="1"/>
+<rect x="60.0" y="636.0" width="252" height="44" fill="#EBF2FF" stroke="#B5CBF2" rx="7"/>
+<text x="186" y="655.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.8" font-weight="700" fill="#132642">Balasan utuh diterima</text>
+<text x="186" y="667.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.3" font-weight="400" fill="#132642">Pulihkan token yang sama bila ada</text>
+<polyline points="312,658 357,658" fill="none" stroke="#405976" stroke-width="1.2"/>
+<polyline points="357,658 352.0,660.2 352.0,655.8 357,658" fill="#405976" stroke="#405976" stroke-width="1"/>
+<rect x="358.0" y="636.0" width="194" height="44" fill="#EBF2FF" stroke="#B5CBF2" rx="7"/>
+<text x="455" y="655.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.8" font-weight="700" fill="#132642">Kirim balasan ke plugin</text>
+<text x="455" y="667.0" text-anchor="middle" font-family="Arial, sans-serif" font-size="9.3" font-weight="400" fill="#132642">Buang peta dari memori</text>
+</svg>

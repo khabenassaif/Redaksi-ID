@@ -1,0 +1,13 @@
+{
+    "wordpress": "7.2",
+    "php": "8.4.27",
+    "pairs": 500,
+    "warmup": 20,
+    "p95_off_ms": 0.0153,
+    "p95_on_ms": 0.5823,
+    "p50_delta_ms": 0.4705,
+    "p95_delta_ms": 0.5722,
+    "log_rows": 520,
+    "private_matches": 0,
+    "transport": "mock"
+}

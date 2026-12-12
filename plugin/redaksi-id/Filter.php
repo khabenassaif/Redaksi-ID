@@ -9,8 +9,8 @@ final class Filter {
   (?<![\w.+%-])[\w.!#$%&'*+/=?^`{|}\~-]+@(?:[\w-]+\.)+[a-z]{2,63}(?![\w-])
  |(?<!\d)(?:\d{2,3}\.\d{3}\.\d{3}\.\d-\d{3}\.\d{3})(?!\d)
  |(?<![\d+])(?:\d{15,16})(?!\d)
- |(?<![\d+])(?:\d{4}[ -]\d{4}[ -]\d{4}[ -]\d{4}(?:[ -]\d{3})?|\d{4}[ -]\d{6}[ -]\d{5}|\d{17,19}|\d{13,14})(?!\d)
- |(?<![\d+])(?:\+?62[ -]?8|08)(?:[ -]?\d){8,12}(?!\d)
+ |(?<![\d+])(?:\d{6}-\d{6}-\d{4}|\d{2}[ ]\d{3}[ ]\d{3}[ ]\d[ ]\d{3}[ ]\d{3}|\d{4}[ .-]\d{4}[ .-]\d{4}[ .-]\d{4}(?:[ -]\d{3})?|\d{4}[ -]\d{6}[ -]\d{5}|\d{17,19}|\d{13,14})(?!\d)
+ |(?<![\d+])(?:(?:\+?62[ -]?8|08)(?:[ .-]?\d){8,12}|\(08\d{2}\)(?:[ -]?\d){6,10})(?!\d)
 ~ix
 REGEX;
     private static array $regions;
@@ -19,6 +19,8 @@ REGEX;
     private array $values = [];
     private array $reserved = [];
     private array $counts = [];
+    private int $nodes = 0;
+    private int $bytes = 0;
 
     private static function nik(string $digits): bool {
         if (strlen($digits) !== 16) return false;
@@ -47,8 +49,8 @@ REGEX;
         $digits = preg_replace('/\D/', '', $value);
         $length = strlen($digits);
         $tax = in_array($length, [15,16], true);
-        if ($tax && (str_contains($value, '.') || preg_match('/\bNPWP\s*[:#=-]?\s*$/i', $before))) return 'NPWP';
-        if (preg_match('/^(?:\+?62[ -]?8|08)(?:[ -]?\d){8,12}$/D', $value)) return 'HP';
+        if ($tax && (preg_match('/^\d{2,3}\.\d{3}\./D',$value) || preg_match('/\bNPWP\s*[:#=-]?\s*$/i', $before))) return 'NPWP';
+        if (preg_match('/^(?:(?:\+?62[ -]?8|08)(?:[ .-]?\d){8,12}|\(08\d{2}\)(?:[ -]?\d){6,10})$/D', $value)) return 'HP';
         if (self::nik($digits)) return 'NIK';
         if (self::luhn($digits)) return 'KARTU';
         return $tax && ctype_digit($value) ? 'NPWP' : null;
@@ -84,7 +86,8 @@ REGEX;
 
     /** Preserve object/list shape. Treat JSON numbers that look like identifiers as sensitive too. */
     private function walk($node, string $operation, int $depth = 0) {
-        if ($depth > 64) throw new \RuntimeException('depth');
+        if ($depth > 64 || ++$this->nodes > 20000) throw new \RuntimeException('depth');
+        if (is_string($node) && ($this->bytes += strlen($node)) > 1048576) throw new \RuntimeException('size');
         if (is_array($node) || $node instanceof \stdClass) {
             if (is_object($node)) $node = clone $node;
             foreach ($node as $k => $v) {
@@ -107,6 +110,7 @@ REGEX;
     public function body($body, bool $restore = false) {
         $json = false;
         $input = $body;
+        if (is_string($body) && strlen($body)>1048576) throw new \RuntimeException('size');
         if (is_string($body) && preg_match('/^\s*[\[{\"]/', $body)) {
             try {
                 $input = json_decode($body, false, 64, JSON_THROW_ON_ERROR | JSON_BIGINT_AS_STRING);
@@ -116,7 +120,9 @@ REGEX;
                 if (!$restore && !preg_match('/^\s*\[(NIK|HP|EMAIL|NPWP|KARTU)_\d+\]/', $body)) throw $e;
             }
         }
+        $this->nodes = $this->bytes = 0;
         if (!$restore) $this->walk($input, 'reserve');
+        $this->nodes = $this->bytes = 0;
         $out = $this->walk($input, $restore ? 'restore' : 'redact');
         if (!$json) return $out;
         if (!$restore && !$this->counts) return $body;

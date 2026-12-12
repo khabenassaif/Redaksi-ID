@@ -1,4 +1,4 @@
-# Redaksi-ID v0.1.0
+# Redaksi-ID v0.1.1
 
 Halaman produk, demo yang berjalan lokal, dan plugin PHP untuk penyaringan data pribadi di WordPress. Bahasa utama Indonesia. Katalog terjemahan en_US ada di direktori languages.
 
@@ -37,7 +37,7 @@ Root repositori memuat direktori dist, plugin, tests, package.py, dan render.yam
 | FR-07 dan FR-08 | Tabel log dengan halaman, mode dan perubahan mode. Hanya metadata |
 | FR-09 | Shortcode dengan teks yang dapat disunting dan output yang di-escape |
 
-Kegagalan filter menghentikan isi permintaan di mode Redaksi dan membiarkannya lewat di Monitor. Ini keputusan implementasi untuk pertanyaan terbuka dalam PRD. Redaksi adalah mode awal. Log mengikuti waktu situs ketika ditampilkan. Tidak ada pemblokiran berbasis kategori, identifikasi plugin asal, grafik, ekspor audit, NER, atau chatbot baru dalam v0.1.
+Kedua mode menolak HTTP untuk host terdaftar, mengaktifkan verifikasi TLS, membuang cookie keluar, dan mematikan pengalihan. Uji ulang layanan yang bergantung pada cookie atau CA privat. Kegagalan filter menghentikan isi permintaan di mode Redaksi dan membiarkannya lewat di Monitor. Ini keputusan implementasi untuk pertanyaan terbuka dalam PRD. Redaksi adalah mode awal. Log mengikuti waktu situs ketika ditampilkan. Tidak ada pemblokiran berbasis kategori, identifikasi plugin asal, grafik, ekspor audit, NER, atau chatbot baru dalam v0.1.
 
 ## Uji
 
@@ -52,7 +52,9 @@ php tests/admin.php /path/to/wordpress monitor
 php tests/admin.php /path/to/wordpress redaksi
 ```
 
-Pada mesin uji WordPress 7.2, PHP 8.4.28, SQLite, 500 permintaan lokal dengan respons tiruan menghasilkan p95 0,69 ms pada pengukuran awal. Ini waktu total jalur lokal yang diuji, termasuk penulisan log. Pengukuran ini belum membandingkan hosting tujuan dengan dan tanpa plugin.
+Pada WordPress 7.2, PHP 8.4.27 dan SQLite dengan respons tiruan, p95 selisih 500 pasangan permintaan adalah 0,5722 ms setelah 20 pasangan pemanasan. Target pada hosting workshop belum diukur.
+
+Lihat [protokol dan bukti](research/README.md), [laporan penelitian](dist/laporan-redaksi-id.pdf), [bagan sistem](dist/alur-redaksi-id.svg), dan [prediksi per kasus](dist/prediksi.csv). Dashboard menampilkan rekaman eksperimen [machine learning](https://redaksi-id.windynarwhal128.chatgpt.site/#log/ml) dan [keamanan](https://redaksi-id.windynarwhal128.chatgpt.site/#log/security). ML tidak dipasang di server WordPress.
 
 Korpus buatan berisi 160 kasus untuk masing-masing dari lima kategori serta 200 kasus negatif. Semua 800 temuan tepat pada korpus ini tanpa false positive atau false negative. Pola dan jumlah variasi terbatas. Angka ini tidak menggambarkan akurasi pada populasi sebenarnya. Uji tambahan memeriksa tanggal tidak valid, token berulang, tabrakan token, peta beberapa permintaan, host di luar daftar, error, perubahan mode, shortcode dan log. Pengujian penuh di antarmuka plugin AI, uji SUS pengguna, peninjauan hukum dan proses review direktori WordPress belum dilakukan.
 

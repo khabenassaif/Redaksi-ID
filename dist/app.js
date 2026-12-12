@@ -37,10 +37,10 @@ $('.skip').onclick=e=>{
 };
 const views=all('.view'), originalTitle=document.title;
 function route(initial=false){
-  const slug=location.hash.slice(1);
+  const [slug,section]=location.hash.slice(1).split('/');
   const current=views.find(el=>el.id===slug)||$('#beranda');
   const home=current.id==='beranda';
-  if(current.id==='log'&&!report&&!$('#analysis').hidden) runTests();
+  if(current.id==='log') showPanel(['ml','security','history'].includes(section)?section:'analysis');
   for(const view of views) view.hidden=view!==current;
   // The compact editor has no mode selector. Always show the masked preview.
   if(home&&mode!=='redaksi'){mode='redaksi';render();}
@@ -81,7 +81,7 @@ async function copy(text,target,original) {
     target.textContent='Tersalin';
   } catch {
     const field=document.createElement('textarea');
-    field.value=text;field.style.cssText='position:fixed;left:0;top:0;opacity:0';
+    field.value=text;field.className='copyTemp';
     document.body.append(field);field.select();
     let done=false;
     try{done=document.execCommand('copy')}catch{}
@@ -111,6 +111,10 @@ function render(){
   put('#outputLabel',monitor?'Pesan asli ke AI':'Pesan ke AI');
   put('#modeNote',monitor?'Monitor meneruskan teks asli. Simulasi ini tetap lokal.':'Demo lokal dengan data fiktif. Pesan tidak dikirim ke server.');
   $('#widget').classList.toggle('monitor',monitor);
+  const sensitive=Array.from(values.keys()).some(token=>/^\[(NIK|KARTU|NPWP)_/.test(token));
+  $('#aware').hidden=!editor.value.trim()||!(monitor||sensitive);
+  put('#riskTitle',monitor?'Teks asli terlihat di mode Monitor':'Periksa data identitas dan keuangan');
+  put('#riskText',monitor?'Plugin di WordPress meneruskan pesan asli dalam mode ini. Demo tetap berjalan di perangkat ini.':'Gunakan nomor fiktif. Pola yang belum dikenali bisa tetap terlihat. Periksa hasil sebelum menyalin.');
   for(const el of [$('#salin'),$('#run'),restore,$('#empty')])el.disabled=!editor.value.trim();
   const match=Object.keys(examples).find(k=>examples[k]===editor.value);
   press('sample',match);
@@ -125,6 +129,7 @@ onChoice('mode',value=>{mode=value;render();});
 $('#reset').onclick=()=>sample(selected);
 $('#empty').onclick=()=>{editor.value='';render();editor.focus();};
 editor.oninput=render;
+$('#clearPrivate').onclick=$('#empty').onclick;
 function simulate(){
   if(!editor.value.trim())return;
   const {masked,values}=redact(editor.value);
@@ -172,7 +177,7 @@ showStage(0);
 
 const kinds={
   NIK:['Nomor Induk Kependudukan','3171015102990001','Filter memeriksa 16 digit, kode kecamatan, dan tanggal lahir. Nomor dengan tanggal yang tidak valid bisa terbaca sebagai NPWP.'],
-  HP:['Nomor ponsel','0812-3456-7890','Nomor diawali 08, 628, atau +628. Spasi dan tanda hubung di antara digit dapat dikenali.'],
+  HP:['Nomor ponsel','0812-3456-7890','Nomor diawali 08, 628, atau +628. Spasi, titik, tanda hubung dan awalan seperti (0812) dapat dikenali.'],
   EMAIL:['Alamat email','rina@example.test','Filter mencari bagian sebelum tanda @ dan nama domain lengkap. Alamat lokal seperti admin@localhost tidak termasuk.'],
   NPWP:['Nomor Pokok Wajib Pajak','01.234.567.8-901.000','Filter memeriksa pola 15 atau 16 digit. Kata NPWP di depan angka membantu membedakannya dari NIK dan kartu.'],
   KARTU:['Nomor kartu kredit','4111 1111 1111 1111','Filter memeriksa pola nomor dan digit pemeriksa dengan algoritma Luhn. Nomor yang lolos belum tentu kartu aktif.']
@@ -287,11 +292,16 @@ showLog();
 
 let report;
 const dataset=$('#dataset');
-onChoice('panel',value=>{
+function showPanel(value){
   press('panel',value);
-  $('#analysis').hidden=value!=='analysis';
-  $('#history').hidden=value!=='history';
+  for(const btn of all('.reportTabs button')) $('#'+btn.dataset.panel).hidden=btn.dataset.panel!==value;
   if(value==='analysis'&&!report)runTests();
+}
+all('.reportTabs button').forEach(btn=>btn.onclick=()=>{
+  const value=btn.dataset.panel;
+  showPanel(value);
+  const hash=value==='analysis'?'#log':'#log/'+value;
+  try{window.history.replaceState(null,'',hash);}catch{location.hash=hash;}
 });
 
 function scores({tp,fp,fn}){
@@ -370,4 +380,63 @@ search.oninput=()=>{
 };
 $('#resetSearch').onclick=()=>{search.value='';search.oninput();search.focus();};
 search.oninput();
+const decisions={
+  ok:['Gunakan token','Filter mengganti nilai yang dikenali. Token yang cocok pada balasan utuh dipulihkan sebelum peta sementara dibuang.'],
+  monitor:['Isi asli diteruskan','Plugin menghitung temuan tanpa menggantinya. Log hanya memuat metadata, tetapi penyedia AI menerima teks asli.'],
+  transport:['Pengiriman dihentikan','Untuk host terdaftar, kedua mode menolak HTTP tanpa TLS. Plugin juga mematikan pengalihan dan menghapus cookie keluar.'],
+  outside:['Permintaan dilewatkan','Host yang tidak terdaftar tidak diubah atau dicatat oleh Redaksi-ID. Periksa tujuan yang dipakai plugin AI.'],
+  fail:['Keputusan mengikuti mode','Redaksi mengosongkan isi dan menghentikan permintaan. Monitor mencatat kegagalan dan meneruskan isi asli jika jalur aman.'],
+  stream:['Pemulihan terbatas','Pesan keluar tetap dapat disamarkan. Pemulihan membutuhkan balasan utuh dengan token yang tidak berubah.']
+};
+const scenario=$('#scenario');
+scenario.onchange=()=>{
+  const [title,note]=decisions[scenario.value];
+  put('#decisionTitle',title);put('#decisionNote',note);
+};
+scenario.onchange();
+const split=$('#split');
+const decimal=v=>v.toLocaleString('id-ID',{maximumFractionDigits:2});
+const describe=new Map([
+  ['utama','Korpus utama memakai templat berulang. Hasil tinggi pada kumpulan ini belum menunjukkan kinerja di lapangan.'],
+  ['variasi','Contoh sulit ini sudah dipakai untuk memperbaiki aturan. Hasilnya berguna untuk uji regresi.'],
+  ['transfer','Format dan templat berbeda dari data latih.']
+]);
+let method='rule';
+function matrix(){
+  const group=study.tests[split.value], chosen=group[method];
+  for(const key of ['ml','rule']){
+    const item=group[key],f=item.micro[2];
+    put('#'+key+'F',decimal(f)+'%');
+    $('#'+key+'Score').value=f;
+    put('#'+key+'Count','F1 mikro · '+item.correct+' dari '+group.n+' label tepat');
+  }
+  press('method',method);
+  put('#matrixTitle','Matriks kebingungan · '+(method==='rule'?'Aturan':'ML'));
+  const names=study.labels.map(s=>s==='NONE'?'Ø':s);
+  const row=(values,idx)=>{
+    const tr=document.createElement('tr');
+    values.forEach((v,j)=>{
+      const th=idx<0||!j;
+      const cell=document.createElement(th?'th':'td');
+      if(th)cell.scope=idx<0?'col':'row';
+      else if(v>0)cell.className=j===idx+1?'hit':'miss';
+      cell.textContent=v;
+      tr.append(cell);
+    });
+    return tr;
+  };
+  $('#matrix thead').replaceChildren(row(['Acuan',...names],-1));
+  $('#matrix tbody').replaceChildren(...chosen.matrix.map((r,i)=>row([names[i],...r],i)));
+  put('#scores','Presisi '+decimal(chosen.micro[0])+'% · Recall '+decimal(chosen.micro[1])+'%');
+  let detail=describe.get(split.value);
+  if(split.value==='transfer')detail+=method==='rule'?' Filter melewatkan 12 nomor HP dengan pemisah garis miring.':' Model membaca 47 dari 60 nomor HP sebagai NPWP.';
+  put('#interpretText',detail);
+}
+onChoice('method',value=>{method=value;matrix();});
+split.onchange=matrix;matrix();
+put('#auditTitle','Kontrol privasi dan keamanan');
+put('#auditBefore',study.before+'/28');
+put('#auditAfter',study.after+'/28');
+put('#auditTime',decimal(study.timing.p95_delta_ms)+' ms');
+put('#auditLog','Tidak ada penanda data uji yang ditemukan pada '+study.timing.log_rows+' baris log pengukuran waktu. Pemeriksaan terpisah juga mencakup 2.000 struktur JSON bertingkat.');
 route(true);

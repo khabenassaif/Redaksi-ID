@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Redaksi-ID 0.1.0\n"
+"Project-Id-Version: Redaksi-ID 0.1.1\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "X-Domain: redaksi-id\n"
 
@@ -118,4 +118,7 @@ msgstr ""
 
 #: admin.php
 msgid "Lebih lama"
+msgstr ""
+#: admin.php
+msgid "Transport ditolak"
 msgstr ""

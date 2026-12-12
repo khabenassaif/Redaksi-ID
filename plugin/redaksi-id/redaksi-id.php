@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Redaksi-ID
  * Description: Saring data pribadi pada permintaan AI melalui WordPress HTTP API.
- * Version: 0.1.0
+ * Version: 0.1.1
  * Requires at least: 6.5
  * Requires PHP: 8.0
  * License: GPL v2 or later
@@ -34,13 +34,23 @@ final class Plugin {
         add_option('redaksi_id_settings', ['mode'=>'redaksi','hosts'=>[],'notice'=>self::notice()]);
     }
     public static function settings(): array {
-        return get_option('redaksi_id_settings', []) + ['mode'=>'redaksi','hosts'=>[],'notice'=>self::notice()];
+        $s = (array)get_option('redaksi_id_settings', []) + ['mode'=>'redaksi','hosts'=>[],'notice'=>self::notice()];
+        if ($s['mode'] !== 'monitor') $s['mode'] = 'redaksi';
+        if (!is_array($s['hosts'])) $s['hosts'] = [];
+        return $s;
     }
     public static function notice(): string {
         return __('Pertanyaan Anda diproses oleh layanan AI yang mungkin berada di luar Indonesia. Hindari memasukkan data pribadi seperti NIK, nomor HP, atau nomor kartu.', 'redaksi-id');
     }
     public static function log(string $host, string $mode, string $event, array $counts = []): void {
         global $wpdb;
+        // Constrain all fields at the database boundary, including external calls.
+        if (!in_array($event, ['mode','request','filter_error','response_error','transport'], true)
+            || !in_array($mode, ['monitor','redaksi'], true)) return;
+        if ($host !== '' && (!filter_var($host,FILTER_VALIDATE_DOMAIN,FILTER_FLAG_HOSTNAME)
+            || !in_array($host, array_merge(self::HOSTS,self::settings()['hosts']), true))) return;
+        $counts = array_filter(array_intersect_key($counts,array_flip(['HP','EMAIL','NIK','NPWP','KARTU'])),
+            static fn($v) => is_int($v) && $v > 0);
         $saved = $wpdb->insert($wpdb->prefix . 'redaksi_id_log', [
             'waktu'=>current_time('mysql',true),'host'=>$host,'mode'=>$mode,
             'event'=>$event,'counts'=>wp_json_encode($counts)
@@ -52,10 +62,40 @@ final class Plugin {
         $settings = self::settings();
         if (!in_array($host, array_merge(self::HOSTS, $settings['hosts']), true)) return $args;
         $mode = $settings['mode'];
+        // Apply transport policy even when Monitor passes the unmodified body.
+        unset($args['_redaksi_id'], $args['_redaksi_stop']);
+        $args['redirection'] = $args['_redirection'] = 0;
+        $args['sslverify'] = true;
+        $args['sslcertificates'] = ABSPATH . WPINC . '/certificates/ca-bundle.crt';
+        $args['cookies'] = [];
+        $headers = $args['headers'] ?? [];
+        if (is_string($headers)) $headers = \WP_Http::processHeaders($headers, $url)['headers'];
+        if ($headers instanceof \Traversable) $headers = iterator_to_array($headers);
+        $safe = is_array($headers) && strtolower((string)wp_parse_url($url, PHP_URL_SCHEME)) === 'https'
+            && wp_parse_url($url, PHP_URL_USER) === null;
+        $encoded = false;
+        $args['headers'] = [];
+        foreach ((array)$headers as $name=>$value) {
+            if (!is_string($name) || !is_scalar($value) || strpbrk($name.(string)$value, "\r\n") !== false) {
+                $safe = false;
+                break;
+            }
+            $key = strtolower(trim($name));
+            if (in_array($key,['cookie','cookie2','content-length','host'],true)) continue;
+            if ($key === 'content-encoding' && strtolower(trim((string)$value)) !== 'identity') $encoded = true;
+            if ($key === 'content-type' && is_string($args['body'] ?? null)
+                && preg_match('~^(?:application/x-www-form-urlencoded|multipart/|application/octet-stream)~i',trim((string)$value))) $encoded = true;
+            $args['headers'][$name] = $value;
+        }
+        if (!$safe) {
+            self::log($host,$mode,'transport');
+            return ['_redaksi_stop'=>true,'body'=>'','headers'=>[]] + $args;
+        }
         $original = $args;
         try {
             $filter = new Filter();
             $body = $args['body'] ?? null;
+            if ($encoded || (is_string($body) && strlen($body)>1048576)) throw new \RuntimeException('format');
             $result = $filter->body($body);
             if ($mode === 'redaksi' && $filter->counts()) {
                 $args['body'] = $result;
@@ -67,6 +107,7 @@ final class Plugin {
             }
             self::log($host,$mode,'request',$filter->counts());
         } catch (\Throwable $error) {
+            unset(self::$maps[$args['_redaksi_id'] ?? ''], $args['_redaksi_id']);
             self::log($host,$mode,'filter_error');
             if ($mode === 'monitor') return $original;
             // Fail closed. Clear the outgoing body even before the preflight filter.

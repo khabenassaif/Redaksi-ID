@@ -1,0 +1,27 @@
+{
+  "nginx": "1.26.3",
+  "tls": "TLSv1.3",
+  "rejected": {
+    "unknown_ca": true,
+    "wrong_name": true
+  },
+  "status": [
+    204,
+    204,
+    204,
+    204,
+    204,
+    429,
+    429
+  ],
+  "upstream": 5,
+  "cookie_flags": [
+    "Secure",
+    "HttpOnly",
+    "SameSite=Lax"
+  ],
+  "cookie_names_checked": 2,
+  "hsts_seconds": 3600,
+  "response_headers": true,
+  "scope": "loopback fixture only"
+}
