@@ -1,73 +1,71 @@
 'use strict';
-const $ = s => document.querySelector(s);
-const menu = $('#hamburger');
-const nav = $('#nav');
-function openMenu(open) {
-  nav.classList.toggle('open',open);
-  menu.setAttribute('aria-expanded',String(open));
-  menu.setAttribute('aria-label',open?'Tutup navigasi':'Buka navigasi');
-  if (open) nav.querySelector('a').focus();
+const $ = selector => document.querySelector(selector);
+const all = selector => Array.from(document.querySelectorAll(selector));
+const put = (selector, text) => { $(selector).textContent = text; };
+const press = (attr, value) => all('button[data-'+attr+']').forEach(btn =>
+  btn.setAttribute('aria-pressed', String(btn.dataset[attr] === String(value))));
+const onChoice = (attr, action) => all('[data-'+attr+']').forEach(btn =>
+  btn.addEventListener('click', () => action(btn.dataset[attr])));
+const menu = $('#hamburger'), nav = $('#nav'), more = $('#more');
+function toggleNav(show) {
+  nav.classList.toggle('open',show);
+  menu.setAttribute('aria-expanded',String(show));
+  menu.setAttribute('aria-label',show?'Tutup navigasi':'Buka navigasi');
+  if(show) nav.querySelector('a').focus();
 }
-menu.onclick=()=>openMenu(!nav.classList.contains('open'));
-document.addEventListener('click',e=>{ if (!menu.contains(e.target)) openMenu(false) });
-document.addEventListener('keydown',e=>{
-  if (e.key==='Escape' && nav.classList.contains('open')) { openMenu(false); menu.focus(); }
+function dropdown(show) { more.setAttribute('aria-expanded',String(show)); }
+menu.onclick=()=>toggleNav(!nav.classList.contains('open'));
+more.onclick=()=>dropdown(more.getAttribute('aria-expanded')!=='true');
+document.addEventListener('click',e=>{
+  if(!more.contains(e.target)) dropdown(false);
+  if(!menu.contains(e.target)&&(!nav.contains(e.target)||e.target.closest('a'))) toggleNav(false);
 });
-
+document.addEventListener('focusin',e=>{
+  if(!e.target.closest('.more')) dropdown(false);
+  if(!nav.contains(e.target)&&!menu.contains(e.target)) toggleNav(false);
+});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape') return;
+  if(more.getAttribute('aria-expanded')==='true'){dropdown(false);more.focus();}
+  else if(nav.classList.contains('open')){toggleNav(false);menu.focus();}
+});
+$('#toTop').onclick=()=>{window.scrollTo(0,0);$('.top .brand').focus({preventScroll:true});};
+$('.skip').onclick=e=>{
+  e.preventDefault();
+  $('#utama').focus({preventScroll:true});
+  window.scrollTo({top:0,behavior:'instant'});
+};
+const views=all('.view'), originalTitle=document.title;
+function route(initial=false){
+  const slug=location.hash.slice(1);
+  const current=views.find(el=>el.id===slug)||$('#beranda');
+  const home=current.id==='beranda';
+  if(current.id==='log'&&!report&&!$('#analysis').hidden) runTests();
+  for(const view of views) view.hidden=view!==current;
+  // The compact editor has no mode selector. Always show the masked preview.
+  if(home&&mode!=='redaksi'){mode='redaksi';render();}
+  if(home||current.id==='demo') $(home?'#quickSlot':'#fullSlot').append($('#bench'));
+  for(const a of all('nav a')){
+    if(a.hash==='#'+(home?'awal':current.id))a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  }
+  more.classList.toggle('here',!!$('#sub [aria-current]'));
+  document.title=home?originalTitle:current.dataset.title+' · Redaksi-ID';
+  if(!initial) $('#utama').focus({preventScroll:true});
+  window.scrollTo({top:0,behavior:'instant'});
+}
+window.addEventListener('hashchange',()=>route());
 const examples = {
   kontak:'Halo, saya ingin cek status pesanan. Tolong hubungi saya di 0812-3456-7890 atau kirim kabar ke rina@example.com.',
   identitas:'Bisa bantu cek pendaftaran untuk NIK 3171015102990001? Kirim konfirmasinya ke peserta@example.org.',
-  keuangan:'Saya perlu faktur untuk NPWP 01.234.567.8-901.000. Pembayaran menggunakan kartu 4111 1111 1111 1111.'
+  keuangan:'Saya perlu faktur untuk NPWP 01.234.567.8-901.000. Pembayaran menggunakan kartu 4111 1111 1111 1111.',
+  toko:'Pesanan 10045 sudah dikirim? Nomor penerima +62 812 3456 7890. Nomor pengirim 0813-0000-1234.',
+  sekolah:'Bisakah sekolah mengirim jadwal ujian ke kelas@example.test dan wali@example.test?',
+  janji:'Mohon ubah jadwal kunjungan ke hari Selasa pukul 09.00. Hubungi 0812 0000 1234.',
+  ganda:'Tolong konfirmasi ke uji@example.test. Saya ulangi, alamatnya uji@example.test.',
+  biasa:'Toko buka jam berapa pada hari Senin? Saya akan datang pukul 10.00.'
 };
-const pattern=/(?<![\w.+%-])[\w.!#$%&'*+/=?^`{|}~-]+@(?:[\w-]+\.)+[a-z]{2,63}(?![\w-])|(?<!\d)\d{2,3}\.\d{3}\.\d{3}\.\d-\d{3}\.\d{3}(?!\d)|(?<![\d+])\d{15,16}(?!\d)|(?<![\d+])(?:\d{4}[ -]\d{4}[ -]\d{4}[ -]\d{4}(?:[ -]\d{3})?|\d{4}[ -]\d{6}[ -]\d{5}|\d{17,19}|\d{13,14})(?!\d)|(?<![\d+])(?:\+?62[ -]?8|08)(?:[ -]?\d){8,12}(?!\d)/gi;
-function validNik(n) {
-  if(n.length!==16 || !regionCodes.has(n.slice(0,6)))return false;
-  let day=Number(n.slice(6,8));
-  if(day>40)day-=40;
-  const month=Number(n.slice(8,10)), year=2000+Number(n.slice(10,12));
-  return day>0 && month>=1 && month<=12 && day<=new Date(Date.UTC(year,month,0)).getUTCDate();
-}
-function validCard(n) {
-  if (!/^[2-6]\d{12,18}$/.test(n))return false;
-  return [...n].reverse().reduce((s,d,i)=>{
-    const v=Number(d)*(i%2?2:1);
-    return s+(v>9?v-9:v);
-  },0)%10===0;
-}
-function typeOfValue(value,prefix) {
-  if(value.includes('@')) {
-    const [local,domain]=value.split('@');
-    return local.length<=64 && value.length<=254 && !/(^\.|\.$|\.\.)/.test(local) && domain.split('.').every(part=>!/^[-]|[-]$|_/.test(part)&&part.length<=63)?'EMAIL':null;
-  }
-  const digits=value.replace(/\D/g,'');
-  const tax=[15,16].includes(digits.length);
-  if (tax && (value.includes('.') || /\bNPWP\s*[:#=-]?\s*$/i.test(prefix)))return 'NPWP';
-  if (/^(?:\+?62[ -]?8|08)(?:[ -]?\d){8,12}$/.test(value))return 'HP';
-  if(validNik(digits))return 'NIK';
-  if(validCard(digits))return 'KARTU';
-  return tax && /^\d+$/.test(value)?'NPWP':null;
-}
-function redact(text) {
-  const taken=new Set((text.match(/\[(?:HP|EMAIL|NIK|NPWP|KARTU)_\d+\]/gi)||[]).map(s=>s.toUpperCase()));
-  const seq={}, values=new Map(), lookup=new Map();
-  let count=0;
-  const masked=text.replace(pattern,(v,pos)=>{
-    const type=typeOfValue(v,text.slice(Math.max(0,pos-24),pos));
-    if(!type)return v;
-    count++;
-    const key=type+':'+v;
-    if(lookup.has(key))return lookup.get(key);
-    let token;
-    do {
-      seq[type]=(seq[type]||0)+1;
-      token='['+type+'_'+seq[type]+']';
-    } while(taken.has(token));
-    lookup.set(key,token);
-    values.set(token,v);
-    return token;
-  });
-  return {masked,values,count};
-}
+const providers={openai:'api.openai.com',anthropic:'api.anthropic.com',gemini:'generativelanguage.googleapis.com'};
 function highlight(el, text, values) {
   const parts=text.split(/(\[(?:HP|EMAIL|NIK|NPWP|KARTU)_\d+\])/g);
   el.replaceChildren(...parts.map(p=>{
@@ -77,43 +75,6 @@ function highlight(el, text, values) {
     return tag;
   }));
 }
-let selected='kontak';
-const editor=$('#pesan'), output=$('#keluar'), reply=$('#reply'), restore=$('#restore');
-function collapse(){
-  reply.hidden=true;
-  restore.setAttribute('aria-expanded','false');
-  restore.textContent='Lihat balasan';
-  $('#replied').replaceChildren();
-  $('#returned').replaceChildren();
-}
-function render(){
-  collapse();
-  const {masked,values,count}=redact(editor.value);
-  highlight(output,masked,values);
-  $('#stats').textContent=count===0?'Tidak ada pola terdeteksi':count+' data disamarkan';
-  $('#counter').textContent=editor.value.length+' / 2000';
-  $('#salin').disabled=!masked.trim();
-  restore.disabled=!count;
-  document.querySelectorAll('[data-sample]').forEach(b=>b.setAttribute('aria-pressed',String(examples[b.dataset.sample]===editor.value)));
-}
-function sample(key){
-  selected=key;editor.value=examples[key];render();
-}
-document.querySelectorAll('[data-sample]').forEach(btn=>btn.onclick=()=>sample(btn.dataset.sample));
-$('#reset').onclick=()=>sample(selected);
-editor.addEventListener('input',render);
-restore.onclick=()=>{
-  if (!reply.hidden){collapse();return}
-  const {values}=redact(editor.value);
-  const list=[...values.keys()];
-  const text='Terima kasih. Mohon pastikan data berikut sudah benar sebelum melanjutkan. '+list.join(', ')+'.';
-  highlight($('#replied'),text,values);
-  $('#returned').textContent=text.replace(/\[\w+_\d+\]/g,s=>values.get(s)??s);
-  restore.textContent='Tutup balasan';
-  restore.setAttribute('aria-expanded','true');
-  reply.hidden=false;
-  reply.scrollIntoView({block:'nearest'});
-};
 async function copy(text,target,original) {
   try{
     await navigator.clipboard.writeText(text);
@@ -129,6 +90,284 @@ async function copy(text,target,original) {
   }
   setTimeout(()=>target.textContent=original,2000);
 }
+
+const editor=$('#pesan'), output=$('#keluar'), reply=$('#reply'), restore=$('#restore');
+const extra=$('.examples select'), provider=$('.demoBar select');
+let selected='kontak',mode='redaksi';
+function collapse(){
+  reply.hidden=true;
+  restore.setAttribute('aria-expanded','false');
+  restore.textContent='Lihat balasan';
+  put('#replied','');put('#returned','');
+}
+function render(){
+  collapse();
+  const {masked,values,count}=redact(editor.value);
+  const monitor=mode==='monitor';
+  if(monitor)output.textContent=editor.value;
+  else highlight(output,masked,values);
+  put('#stats',count?count+(monitor?' temuan, tetap terlihat':' data disamarkan'):'Tidak ada pola terdeteksi');
+  put('#counter',editor.value.length+' / 2000');
+  put('#outputLabel',monitor?'Pesan asli ke AI':'Pesan ke AI');
+  put('#modeNote',monitor?'Monitor meneruskan teks asli. Simulasi ini tetap lokal.':'Demo lokal dengan data fiktif. Pesan tidak dikirim ke server.');
+  $('#widget').classList.toggle('monitor',monitor);
+  for(const el of [$('#salin'),$('#run'),restore,$('#empty')])el.disabled=!editor.value.trim();
+  const match=Object.keys(examples).find(k=>examples[k]===editor.value);
+  press('sample',match);
+  extra.value=Array.from(extra.options).some(o=>o.value===match)?match:'';
+  press('mode',mode);
+}
+function sample(key){ selected=key;editor.value=examples[key];render(); }
+onChoice('sample',sample);
+extra.onchange=()=>{if(extra.value)sample(extra.value);};
+provider.onchange=collapse;
+onChoice('mode',value=>{mode=value;render();});
+$('#reset').onclick=()=>sample(selected);
+$('#empty').onclick=()=>{editor.value='';render();editor.focus();};
+editor.oninput=render;
+function simulate(){
+  if(!editor.value.trim())return;
+  const {masked,values}=redact(editor.value);
+  const shown=mode==='monitor'?editor.value:masked;
+  const response='Saya menerima pesan berikut. “'+shown+'”';
+  highlight($('#replied'),response,mode==='monitor'?new Map():values);
+  put('#afterLabel',mode==='monitor'?'Balasan tanpa pemulihan':'Balasan untuk pengunjung');
+  put('#returned',mode==='monitor'?response:response.replace(/\[\w+_\d+\]/g,s=>values.get(s)??s));
+  record(editor.value,provider.value,mode);
+  put('#entry','Simulasi '+provider.selectedOptions[0].text+' tercatat di log demo.');
+  reply.hidden=false;
+  restore.textContent='Tutup balasan';
+  restore.setAttribute('aria-expanded','true');
+  reply.scrollIntoView({block:'nearest'});
+}
+restore.onclick=()=>reply.hidden?simulate():collapse();
+$('#run').onclick=simulate;
 $('#salin').onclick=()=>copy(output.textContent,$('#salin span'),'Salin');
 $('.snippet').onclick=()=>copy('[redaksi_id_notice]',$('#copied'),'');
 sample(selected);
+
+// The four views describe the same synthetic request, including a verbatim response token.
+const flowSample=redact('Kirim bukti pesanan ke rina@example.test.');
+const stages=[
+  ['Pengunjung menulis pesan','Kirim bukti pesanan ke rina@example.test.','Pesan masuk ke server WordPress. Alamat email masih terlihat oleh plugin yang menerima pertanyaan.'],
+  ['Redaksi-ID mengganti email',flowSample.masked,'Untuk host terdaftar, mode Redaksi mengganti setiap temuan dengan token. Email yang sama memakai token yang sama dalam satu permintaan.'],
+  ['Layanan AI membalas','Bukti pesanan akan dikirim ke [EMAIL_1].','Dalam simulasi ini, layanan AI menyalin token ke balasan. Alamat asli tetap di server WordPress.'],
+  ['Pengunjung membaca jawaban','Bukti pesanan akan dikirim ke rina@example.test.','Plugin mengganti token yang cocok dengan nilai asli, lalu menghapus peta token setelah memproses balasan.']
+];
+let stage=0;
+function showStage(n){
+  stage=Number(n);
+  const [title,text,desc]=stages[stage];
+  press('stage',stage);
+  put('#stageName',title);put('#stageDesc',desc);
+  highlight($('#speech'),text,flowSample.values);
+  $('.stage').dataset.step=stage;
+  $('#prev').disabled=!stage;
+  put('#next',stage===3?'Ulangi alur':'Selanjutnya');
+}
+onChoice('stage',showStage);
+$('#next').onclick=()=>showStage((stage+1)%4);
+$('#prev').onclick=()=>showStage(stage-1);
+showStage(0);
+
+const kinds={
+  NIK:['Nomor Induk Kependudukan','3171015102990001','Filter memeriksa 16 digit, kode kecamatan, dan tanggal lahir. Nomor dengan tanggal yang tidak valid bisa terbaca sebagai NPWP.'],
+  HP:['Nomor ponsel','0812-3456-7890','Nomor diawali 08, 628, atau +628. Spasi dan tanda hubung di antara digit dapat dikenali.'],
+  EMAIL:['Alamat email','rina@example.test','Filter mencari bagian sebelum tanda @ dan nama domain lengkap. Alamat lokal seperti admin@localhost tidak termasuk.'],
+  NPWP:['Nomor Pokok Wajib Pajak','01.234.567.8-901.000','Filter memeriksa pola 15 atau 16 digit. Kata NPWP di depan angka membantu membedakannya dari NIK dan kartu.'],
+  KARTU:['Nomor kartu kredit','4111 1111 1111 1111','Filter memeriksa pola nomor dan digit pemeriksa dengan algoritma Luhn. Nomor yang lolos belum tentu kartu aktif.']
+};
+const field=$('#testData');
+let kind='NIK',covered=true;
+const phrase=()=> (kind==='NPWP'?'NPWP ':'')+field.value;
+function drawKind(){
+  const {masked,values,count}=redact(phrase());
+  const tokens=[...values.keys()];
+  const matches=tokens.some(v=>v.startsWith('['+kind+'_'));
+  put('#testResult',!field.value.trim()?'Masukkan contoh fiktif.':!count?'Belum ada pola yang cocok.':(matches?'Terdeteksi sebagai ':'Terbaca sebagai ')+tokens.join(', '));
+  put('#cardText',(covered?masked:phrase()).trim()||'…');
+  $('#cardFlip').setAttribute('aria-pressed',String(covered));
+  put('#cardFlip span',covered?'Lihat contoh':'Lihat hasil');
+  $('#usePattern').hidden=!field.value.trim();
+}
+function setKind(k){
+  kind=k;covered=true;press('type',k);
+  const [title,test,rules]=kinds[k];
+  put('#kindName',title);put('#kindRules',rules);put('#cardLabel',k);
+  field.value=test;drawKind();
+}
+onChoice('type',setKind);onChoice('kind',setKind);
+field.oninput=()=>{covered=true;drawKind();};
+$('#resetKind').onclick=()=>setKind(kind);
+$('#cardFlip').onclick=()=>{covered=!covered;drawKind();};
+$('#usePattern').onclick=()=>{mode='redaksi';editor.value='Mohon periksa data berikut. '+phrase();render();};
+setKind('NIK');
+
+// No network requests. Hostnames are compared locally and never added to the log.
+const host=$('#hostName');
+function checkCoverage(){
+  const value=host.value.trim().toLowerCase().replace(/\.$/,'');
+  const choice=Object.keys(providers).find(key=>providers[key]===value);
+  press('host',choice);
+  const path=$('[name=transport]:checked').value;
+  let heading,explanation,ok=false;
+  if(!value || value.length>253 || !/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/.test(value)){
+    heading='Periksa nama host';explanation='Isi nama host saja, misalnya api.openai.com. Hapus protokol, port, dan jalur.';
+  }else if(path!=='0'){
+    heading='Di luar jangkauan';explanation='Jalur ini melewati WordPress HTTP API. Redaksi-ID tidak bisa memeriksa isi permintaan tersebut.';
+  }else if(!choice){
+    heading='Host belum terdaftar';explanation='Tambahkan nama host ini di Pengaturan › Redaksi-ID jika layanan Anda memakainya. Subdomain harus didaftarkan satu per satu.';
+  }else if($('#stream').checked){
+    heading='Pemulihan terbatas';explanation='Pesan keluar dapat disaring. Matikan streaming agar plugin bisa memulihkan token pada balasan utuh.';
+  }else{
+    heading='Jalur didukung';explanation='Host ini terdaftar. Dalam mode Redaksi, plugin dapat menyaring isi permintaan dan memulihkan token yang sama dalam balasan utuh.';ok=true;
+  }
+  $('.verdict').classList.toggle('pass',ok);
+  put('#verdict',heading);put('#explain',explanation);
+}
+onChoice('host',key=>{host.value=providers[key];checkCoverage();});
+$('.hostform').oninput=checkCoverage;
+host.value=providers.openai;checkCoverage();
+
+// Session-only metadata. Raw text and the token map stay out of the audit list.
+let entries=[],undo=[];
+const [hostFilter,modeFilter]=all('.logHead select');
+const filtered=()=>entries.filter(row=>(!hostFilter.value||hostFilter.value===row.key)&&(!modeFilter.value||modeFilter.value===row.mode));
+const headings=all('#history th').map(x=>x.textContent);
+function record(message,key,mode,fixture=false){
+  const {masked,values}=redact(message),counts={};
+  for(const [token] of values){
+    const name=token.slice(1,token.indexOf('_'));
+    counts[name]=(counts[name]||0)+masked.split(token).length-1;
+  }
+  const result=Object.entries(counts).map(([type,n])=>type+' × '+n).join(', ')||'Tidak ada';
+  entries.unshift({key,mode,cells:[(fixture?'Contoh · ':'')+new Date().toLocaleTimeString('id-ID'),providers[key],mode==='monitor'?'Monitor':'Redaksi',result]});
+  if(entries.length>100)entries.pop();
+  undo=[];
+  hostFilter.value=modeFilter.value='';
+  showLog();
+}
+function showLog(){
+  const rows=filtered(),has=!!entries.length;
+  $('#entries').replaceChildren(...rows.map(({cells})=>{
+    const tr=document.createElement('tr');
+    cells.forEach((value,i)=>{
+      const cell=document.createElement('td');
+      cell.dataset.label=headings[i];
+      cell.textContent=value;tr.append(cell);
+    });
+    return tr;
+  }));
+  $('#noLog').hidden=!!rows.length;
+  $('#csv').disabled=!rows.length;
+  $('#wipe').disabled=!has&&!undo.length;
+  $('#wipe').lastChild.textContent=undo.length?'Urungkan':'Bersihkan';
+  put('#rowCount',rows.length+' dari '+entries.length+' catatan · Maksimal 100 per sesi');
+  put('#noTitle',has?'Tidak ada yang cocok':'Belum ada simulasi');
+  put('#noHelp',has?'Coba pilih semua penyedia dan mode.':'Jalankan demo atau muat tiga contoh untuk melihat cara membaca log.');
+  put('#seed',has?'Atur ulang filter':'Muat contoh');
+}
+hostFilter.onchange=modeFilter.onchange=showLog;
+$('#seed').onclick=()=>{
+  if(entries.length){hostFilter.value=modeFilter.value='';showLog();return;}
+  record(examples.kontak,'openai','redaksi',true);
+  record(examples.identitas,'anthropic','monitor',true);
+  record(examples.keuangan,'gemini','redaksi',true);
+};
+$('#wipe').onclick=()=>{[entries,undo]=[undo,entries];showLog();};
+function downloadCsv(filename,rows){
+  const csv=rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+  a.download=filename;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
+$('#csv').onclick=()=>downloadCsv('log-demo-redaksi-id.csv',[headings,...filtered().map(x=>x.cells)]);
+showLog();
+
+let report;
+const dataset=$('#dataset');
+onChoice('panel',value=>{
+  press('panel',value);
+  $('#analysis').hidden=value!=='analysis';
+  $('#history').hidden=value!=='history';
+  if(value==='analysis'&&!report)runTests();
+});
+
+function scores({tp,fp,fn}){
+  const ratio=(num,den)=>den?(num/den).toLocaleString('id-ID',{style:'percent',maximumFractionDigits:2}):'–';
+  return [ratio(tp,tp+fp),ratio(tp,tp+fn),ratio(2*tp,2*tp+fp+fn)];
+}
+function runTests(){
+  const standard=dataset.value==='utama';
+  const result=evaluateCases(standard?standardCases():edgeCases());
+  report={...result,source:dataset.value,timestamp:new Date().toISOString()};
+  const {byType,total,rows,meets}=report;
+  const wrong=rows.filter(row=>row.fp||row.fn||!row.restored);
+  const exact=rows.length-wrong.length;
+  const format=n=>n.toLocaleString('id-ID');
+  put('#finding',format(exact)+' dari '+format(rows.length)+' sesuai');
+  put('#basis',standard?'Korpus utama berisi 160 contoh per jenis dan 200 kalimat tanpa data sasaran.':'Korpus variasi berisi 15 contoh berlabel dan 5 kalimat tanpa data sasaran. Ada format dan nomor yang mirip.');
+  const labels=['#precision','#recall','#fscore'];
+  scores(total).forEach((v,i)=>put(labels[i],v));
+  const columns=all('#analysis th').map(th=>th.textContent);
+  $('#caseRows').replaceChildren(...Object.entries({...byType,Total:total}).map(([name,stats])=>{
+    const tr=document.createElement('tr');
+    [name,stats.tp,stats.fp,stats.fn,...scores(stats)].forEach((value,i)=>{
+      const td=document.createElement('td');td.textContent=value;
+      td.dataset.label=columns[i];
+      if((i===2||i===3)&&value)td.className='warn';
+      tr.append(td);
+    });
+    return tr;
+  }));
+  const conclusion=standard?(meets?'Target deteksi korpus utama tercapai.':'Target deteksi korpus utama belum tercapai.'):'Hasil eksplorasi ini terpisah dari korpus utama.';
+  put('#resultNote',conclusion+' Teks kembali utuh pada '+format(rows.filter(row=>row.restored).length)+' kalimat. Diuji di browser pukul '+new Date(report.timestamp).toLocaleTimeString('id-ID')+'.');
+  $('#errors').hidden=!wrong.length;
+  $('#errors').open=!!wrong.length;
+  put('#errorCount',wrong.length+' kasus yang perlu ditinjau');
+  $('#errorRows').replaceChildren(...wrong.map(row=>{
+    const li=document.createElement('li'),meta=document.createElement('small'),link=document.createElement('a');
+    meta.textContent='Label acuan: '+(row.kind||'Tidak ada')+' · Terdeteksi: '+(row.found.join(', ')||'Tidak ada')+' · Hasil: '+row.masked;
+    link.href='#demo';link.textContent='Coba di demo';
+    link.onclick=()=>{mode='redaksi';editor.value=row.line;render();};
+    li.append('Kasus '+row.id+' · '+row.line,meta,link);
+    return li;
+  }));
+}
+$('#rerun').onclick=runTests;
+dataset.onchange=runTests;
+$('#exportCases').onclick=()=>{
+  const headers=['Waktu UTC','Korpus','Kasus','Label acuan','Hasil deteksi','TP','FP','FN','Teks kembali utuh','Kalimat sintetis','Hasil filter'];
+  const output=report.rows.map(r=>[report.timestamp,report.source,r.id,r.kind||'-',r.found.join(' + ')||'-',r.tp,r.fp,r.fn,r.restored?'Ya':'Tidak',r.line,r.masked]);
+  downloadCsv('uji-redaksi-id-'+report.source+'.csv',[headers,...output]);
+};
+
+function checkProgress(){
+  const n=all('.checklist input:checked').length;
+  $('#progress').value=n;
+  put('#progressText',n===3?'Semua langkah selesai':n+' dari 3 langkah selesai');
+}
+$('.checklist').onchange=checkProgress;
+checkProgress();
+const notice=$('#notice');
+notice.oninput=()=>{
+  put('#noticePreview',notice.value.trim()||'Isi teks pemberitahuan untuk melihat pratinjau.');
+  $('#copyNotice').disabled=!notice.value.trim();
+};
+notice.oninput();
+$('#copyNotice').onclick=()=>copy(notice.value.trim(),$('#copyNotice span'),'Salin teks');
+const search=$('#search'),questions=all('.questions details');
+search.oninput=()=>{
+  let total=0;
+  const term=search.value.trim().toLowerCase();
+  questions.forEach(q=>{
+    q.hidden=!q.textContent.toLowerCase().includes(term);
+    if(!q.hidden)total++;
+  });
+  put('#matches',total?total+' pertanyaan':'Tidak ada hasil. Coba kata “log” atau “token”.');
+  $('#resetSearch').hidden=!!total;
+};
+$('#resetSearch').onclick=()=>{search.value='';search.oninput();search.focus();};
+search.oninput();
+route(true);

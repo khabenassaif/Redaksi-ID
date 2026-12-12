@@ -9,6 +9,20 @@ Halaman produk, demo yang berjalan lokal, dan plugin PHP untuk penyaringan data 
 - Aktifkan plugin pada satu situs. Buka Pengaturan › Redaksi-ID. Atur host, mode dan teks. Tampilkan `[redaksi_id_notice]` di dekat formulir. Mode awal Redaksi. Gunakan data fiktif untuk uji awal. Detail cakupan ada di plugin/redaksi-id/readme.txt.
 - Jalankan `python package.py` setiap kali sumber plugin berubah dan sertakan ZIP baru dalam commit berikutnya.
 
+## Demo publik
+
+[Buka Redaksi-ID](https://redaksi-id.windynarwhal128.chatgpt.site/). Delapan layar dapat dibuka dengan tautan langsung di browser. Gunakan `#awal`, `#demo`, `#cara-kerja`, `#jenis-data`, `#cakupan`, `#log`, `#instalasi` dan `#faq`. Tombol kembali dan maju mengikuti perpindahan layar.
+
+Gunakan pesan fiktif. Simulasi berjalan di browser tanpa memanggil penyedia AI. Mode Monitor memperlihatkan teks asli. Saat kembali ke beranda, pratinjau kembali menyamarkan data. Log demo menyimpan maksimal 100 catatan metadata dalam memori hingga halaman dimuat ulang. Unduhan CSV hanya memuat baris yang lolos filter. Fitur ini khusus demo dan tidak mengubah log WordPress.
+
+## Uji filter dan log
+
+Buka [Uji & log](https://redaksi-id.windynarwhal128.chatgpt.site/#log) untuk menguji filter JavaScript. Korpus utama memuat teks, rentang sasaran, dan label yang sama dengan `tests/corpus.php`. Korpus variasi sengaja menguji pola sulit dan angka yang mirip. Hasil keduanya dihitung terpisah. Untuk membandingkan implementasi, jalankan juga `php tests/corpus.php`.
+
+Setiap kalimat memuat nol atau satu sasaran. TP mensyaratkan jenis dan rentang yang tepat. Salah klasifikasi dihitung sebagai FP untuk jenis hasil serta FN untuk jenis acuan. Ringkasan memakai presisi, recall, dan F1 mikro. Teks yang kembali utuh setelah pemulihan bisa juga terjadi karena data luput sejak awal. Periksa FN dan FP bersama metrik pemulihan.
+
+CSV hasil uji mencantumkan waktu UTC, korpus, nomor kasus, label, hasil, TP, FP, FN, status pemulihan, kalimat buatan, dan hasil filter. Semua berasal dari korpus bawaan. CSV log demo hanya memuat metadata sesi. Simpan ekspor beserta versi kode untuk reproduksi. Hasil uji ini tidak mengukur latensi WordPress atau akurasi pada pesan pengguna di lapangan.
+
 ## GitHub dan Render
 
 Root repositori memuat direktori dist, plugin, tests, package.py, dan render.yaml. Jangan unggah data pengunjung, kunci, konfigurasi WordPress atau dokumen pribadi. Untuk Render, gunakan Blueprint di root atau pilih Static Site pada repo ini, perintah build `test -s dist/index.html && test -s dist/redaksi-id.zip`, direktori publik `dist`. Tidak perlu environment variable. Berkas ZIP disajikan untuk diunduh, PHP hanya berjalan setelah dipasang pada WordPress. Tidak ada perubahan DNS yang diperlukan untuk alamat bawaan Render.
@@ -26,6 +40,8 @@ Root repositori memuat direktori dist, plugin, tests, package.py, dan render.yam
 Kegagalan filter menghentikan isi permintaan di mode Redaksi dan membiarkannya lewat di Monitor. Ini keputusan implementasi untuk pertanyaan terbuka dalam PRD. Redaksi adalah mode awal. Log mengikuti waktu situs ketika ditampilkan. Tidak ada pemblokiran berbasis kategori, identifikasi plugin asal, grafik, ekspor audit, NER, atau chatbot baru dalam v0.1.
 
 ## Uji
+
+Jalankan `node tests/demo.cjs` untuk memeriksa filter dan pemulihan di demo tanpa dependensi tambahan. Untuk memeriksa navigasi, buka Demo, pilih contoh dengan data berulang, lalu jalankan simulasi. Periksa jumlah temuan di Uji & log › Log demo. Coba juga pencarian FAQ, pemeriksaan host, dan daftar langkah instalasi pada layar sempit.
 
 Gunakan **instalasi WordPress uji terpisah**. Pengujian integrasi mengubah pengaturan dan menambahkan baris log di instalasi tersebut. Argumen /path/to/wordpress adalah direktori berisi wp-load.php. Pasang dan aktifkan Redaksi-ID. Tempatkan paket AI Engine 4.0.1 dan AI Puffer 2.5.39 di wp-content/plugins tanpa perlu mengaktifkan atau memasukkan kunci. Uji integrasi memakai metode permintaan dari kedua paket dan menyediakan respons tiruan lewat pre_http_request.
 
