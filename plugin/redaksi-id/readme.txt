@@ -3,7 +3,7 @@ Tags: privacy, redaction, indonesia, ai
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.1.1
+Stable tag: 0.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,19 +15,25 @@ Redaksi-ID v0.1 mendeteksi NIK dengan kode wilayah dan tanggal lahir, nomor HP I
 
 Host bawaan adalah api.openai.com, api.anthropic.com dan generativelanguage.googleapis.com. Pencocokan menggunakan nama host utuh. Tambahkan nama host lain melalui pengaturan. Pilih satu mode untuk semua host tersebut.
 
-* Redaksi mengganti data dengan token, lalu memulihkan token yang sama di jawaban utuh. Mode ini aktif ketika plugin baru dipasang. Jika pemeriksaan gagal, pengiriman dihentikan.
-* Monitor hanya mencatat. Data asli tetap dikirim meskipun pemeriksaan gagal.
+* Redaksi mengganti data dengan token dan mempertahankan token pada balasan secara bawaan. Mode ini aktif saat instalasi dan saat memperbarui dari versi lama. Jika pemeriksaan gagal, pengiriman dihentikan.
+* Monitor adalah mode diagnostik tanpa pemeriksaan instruksi dan balasan. Data asli tetap dikirim meskipun filter gagal. Untuk memakainya setelah pembaruan versi lama, pilih dan simpan ulang melalui dasbor.
 
 Kedua mode mengharuskan HTTPS dengan verifikasi sertifikat bawaan WordPress pada host terdaftar. Cookie keluar dihapus dan pengalihan dinonaktifkan. Gunakan URL akhir penyedia AI. Periksa layanan khusus yang memerlukan cookie, sertifikat privat, atau pengalihan di lingkungan uji sebelum memperbarui.
 
 Mode Redaksi menghentikan pengiriman bila format tidak didukung, isi string melebihi 1 MiB, struktur terlalu dalam, atau filter gagal. Mode Monitor meneruskan isi asli bila filter gagal dan koneksi memenuhi kebijakan transport. Gunakan data fiktif saat menguji.
+
+== Perlindungan percakapan ==
+
+Redaksi menolak sejumlah pola instruksi berisiko, masukan yang tampak memuat rahasia, permintaan streaming dan deklarasi alat yang dikenali. Balasan diperiksa untuk menyaring data pribadi di bidang teks yang dikenali dan menahan panggilan fungsi atau muatan aktif tertentu. Data asli tidak otomatis dimasukkan ke jawaban. Masukan dan hasil model yang tak terduga tetap mungkin lolos. Batasi hak akses plugin AI dan jangan berikan rahasia pada model.
+
+Opsi pemulihan terbatas hanya untuk satu email atau HP pada pesan user terakhir. Seluruh jawaban akhir harus persis berupa token kontak yang dibuat khusus untuk permintaan itu. Mode ini mendukung format final tertentu dari Chat Completions, Messages dan Gemini. Isi pesan sebelumnya, metadata, tautan atau instruksi fungsi tidak menerima pemulihan. Opsi ini tidak memverifikasi identitas pengunjung. Biarkan mati di chatbot publik.
 
 == Installation ==
 
 1. Unggah redaksi-id.zip di Plugin > Tambah Plugin > Unggah Plugin. Pasang dan aktifkan pada satu situs.
 2. Buka Pengaturan > Redaksi-ID. Periksa pilihan mode dan host.
 3. Sesuaikan pemberitahuan lalu tempatkan [redaksi_id_notice] di dekat formulir AI.
-4. Matikan streaming. Uji dengan data fiktif dan periksa log sebelum memakai layanan dengan pengunjung.
+4. Matikan streaming dan fungsi eksternal di pengaturan chatbot. Uji dengan data fiktif dan periksa log sebelum memakai layanan dengan pengunjung.
 
 == Privacy ==
 
@@ -46,6 +52,9 @@ Angka 15 atau 16 digit tanpa tanda pemisah bisa dianggap NPWP jika pola lain tid
 Kode kecamatan disarikan dari cahyadsn/wilayah (lisensi MIT). Lihat wilayah-LICENSE.txt.
 
 == Changelog ==
+
+= 0.1.2 =
+Perlindungan instruksi dan balasan, privasi bawaan tanpa pemulihan otomatis, dan pemulihan kontak opsional dengan token sekali pakai.
 
 = 0.1.1 =
 Penguatan transport, log metadata dan pemrosesan JSON. Tambahan format HP, NIK, NPWP dan kartu. Uji kembali kompatibilitas koneksi sebelum aktivasi di situs utama.

@@ -14,6 +14,11 @@ final class Filter {
 ~ix
 REGEX;
     private static array $regions;
+    private string $suffix = '';
+
+    public function __construct(bool $scoped = false) {
+        if ($scoped) $this->suffix = '_' . strtr(bin2hex(random_bytes(16)),'0123456789','ghijklmnop');
+    }
     private array $next = [];
     private array $lookup = [];
     private array $values = [];
@@ -73,7 +78,7 @@ REGEX;
             if (isset($this->lookup[$key])) return $this->lookup[$key];
             do {
                 $id = $this->next[$type] = 1 + ($this->next[$type] ?? 0);
-                $token = "[{$type}_{$id}]";
+                $token = "[{$type}_{$id}{$this->suffix}]";
             } while (isset($this->reserved[$token]));
             $this->values[$token] = $value;
             return $this->lookup[$key] = $token;
@@ -91,7 +96,7 @@ REGEX;
         if (is_array($node) || $node instanceof \stdClass) {
             if (is_object($node)) $node = clone $node;
             foreach ($node as $k => $v) {
-                if (preg_match('/^(?:api[_-]?key|authorization|x-api-key|access_token|secret|password)$/i', (string)$k)) continue;
+                if ($depth === 0 && preg_match('/^(?:api[_-]?key|authorization|x-api-key|access_token|secret|password)$/i', (string)$k)) continue;
                 $item = $this->walk($v, $operation, $depth + 1);
                 if (is_array($node)) $node[$k] = $item;
                 else $node->{$k} = $item;

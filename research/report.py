@@ -112,7 +112,7 @@ node(186,658,252,['Balasan utuh diterima','Pulihkan token yang sama bila ada'],h
 arrow(312,658,357,658)
 node(455,658,194,['Kirim balasan ke plugin','Buang peta dari memori'],h=44)
 svg.append('</svg>')
-(root/'dist/alur-redaksi-id.svg').write_text('\n'.join(svg))
+(root/'research/results/alur-v011.svg').write_text('\n'.join(svg))
 note(697,'Batas privasi','Log berisi waktu, host, mode, peristiwa, jenis dan jumlah temuan. Peta hanya dibuat untuk permintaan blocking dengan temuan pada mode Redaksi tanpa streaming.',77)
 c.showPage()
 page(3,'Hasil dan pembahasan  /  Bab IV','Aturan dan machine learning','Kedua metode memprediksi label kalimat yang sama. Model hanya mengklasifikasikan kalimat. Pemilihan rentang, penyamaran, dan pemulihan tetap dilakukan oleh filter.')

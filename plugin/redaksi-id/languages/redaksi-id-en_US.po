@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Redaksi-ID 0.1.1\n"
+"Project-Id-Version: Redaksi-ID 0.1.2\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "X-Domain: redaksi-id\n"
 "Language: en_US\n"
@@ -123,3 +123,35 @@ msgstr "Older"
 #: admin.php
 msgid "Transport ditolak"
 msgstr "Transport rejected"
+
+#: redaksi-id.php
+msgid "Balasan dibatasi oleh kebijakan privasi."
+msgstr "Response blocked by the privacy policy."
+
+#: admin.php
+msgid "Pesan ditahan"
+msgstr "Message blocked"
+
+#: admin.php
+msgid "Balasan ditahan"
+msgstr "Response blocked"
+
+#: admin.php
+msgid "Pemulihan kontak diubah"
+msgstr "Contact recovery changed"
+
+#: admin.php
+msgid "Monitor aktif. Pesan asli diteruskan dan balasan AI tidak dibatasi. Gunakan Redaksi untuk percakapan publik."
+msgstr "Monitor is active. Original messages are forwarded and AI responses are unrestricted. Use Redaction for public chats."
+
+#: admin.php
+msgid "Redaksi mempertahankan token di balasan, menolak instruksi berisiko yang dikenali, dan membatasi panggilan fungsi serta streaming. Monitor menonaktifkan perlindungan pesan dan balasan."
+msgstr "Redaction keeps tokens masked, rejects recognized high-risk instructions and restricts function calls and streaming. Monitor disables message and response protection."
+
+#: admin.php
+msgid "Izinkan pemulihan satu email atau nomor HP dari pesan terakhir pengunjung."
+msgstr "Allow recovery of a single email address or phone number from the last visitor message."
+
+#: admin.php
+msgid "Biarkan opsi ini mati untuk privasi maksimum. Jika diaktifkan, satu token kontak harus menjadi seluruh jawaban akhir. NIK, NPWP dan kartu tetap disamarkan."
+msgstr "Leave this off for maximum privacy. If enabled, the entire final answer must consist of one contact token. National IDs, tax IDs and card numbers stay masked."

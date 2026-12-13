@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Redaksi-ID 0.1.1\n"
+"Project-Id-Version: Redaksi-ID 0.1.2\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "X-Domain: redaksi-id\n"
 
@@ -121,4 +121,36 @@ msgid "Lebih lama"
 msgstr ""
 #: admin.php
 msgid "Transport ditolak"
+msgstr ""
+
+#: redaksi-id.php
+msgid "Balasan dibatasi oleh kebijakan privasi."
+msgstr ""
+
+#: admin.php
+msgid "Pesan ditahan"
+msgstr ""
+
+#: admin.php
+msgid "Balasan ditahan"
+msgstr ""
+
+#: admin.php
+msgid "Pemulihan kontak diubah"
+msgstr ""
+
+#: admin.php
+msgid "Monitor aktif. Pesan asli diteruskan dan balasan AI tidak dibatasi. Gunakan Redaksi untuk percakapan publik."
+msgstr ""
+
+#: admin.php
+msgid "Redaksi mempertahankan token di balasan, menolak instruksi berisiko yang dikenali, dan membatasi panggilan fungsi serta streaming. Monitor menonaktifkan perlindungan pesan dan balasan."
+msgstr ""
+
+#: admin.php
+msgid "Izinkan pemulihan satu email atau nomor HP dari pesan terakhir pengunjung."
+msgstr ""
+
+#: admin.php
+msgid "Biarkan opsi ini mati untuk privasi maksimum. Jika diaktifkan, satu token kontak harus menjadi seluruh jawaban akhir. NIK, NPWP dan kartu tetap disamarkan."
 msgstr ""

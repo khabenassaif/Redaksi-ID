@@ -25,7 +25,10 @@ add_action('admin_post_redaksi_id_save', static function () {
     }
     $hosts = array_values(array_unique($hosts));
     if (!in_array($mode,['redaksi','monitor'],true) || !$notice) wp_die(esc_html__('Pilih mode dan isi pemberitahuan.', 'redaksi-id'));
-    $changed = update_option('redaksi_id_settings',compact('mode','hosts','notice'));
+    $confirm_monitor=$mode==='monitor';
+    $restore_contact=$mode==='redaksi' && ($_POST['restore_contact']??'')==='1';
+    $changed = update_option('redaksi_id_settings',compact('mode','hosts','notice','restore_contact','confirm_monitor'));
+    if ($changed && $old['restore_contact']!==$restore_contact) Plugin::log('',$mode,'contact_policy');
     if ($changed && $old['mode'] !== $mode) Plugin::log('',$mode,'mode');
     wp_safe_redirect(add_query_arg('saved',1,admin_url('options-general.php?page=redaksi-id')));
     exit;
@@ -37,10 +40,13 @@ function dashboard(): void {
     $settings = Plugin::settings();
     $page = max(1,absint($_GET['logpage'] ?? 1));
     $rows = $wpdb->get_results($wpdb->prepare("SELECT * FROM %i ORDER BY id DESC LIMIT 21 OFFSET %d",$wpdb->prefix.'redaksi_id_log',($page-1)*20));
-    $events = ['transport'=>__('Transport ditolak','redaksi-id'),'request'=>__('Permintaan','redaksi-id'),'mode'=>__('Perubahan mode','redaksi-id'),'filter_error'=>__('Filter gagal','redaksi-id'),'response_error'=>__('Pemulihan gagal','redaksi-id')];
+    $events = ['input_guard'=>__('Pesan ditahan','redaksi-id'),'output_guard'=>__('Balasan ditahan','redaksi-id'),'contact_policy'=>__('Pemulihan kontak diubah','redaksi-id'),'transport'=>__('Transport ditolak','redaksi-id'),'request'=>__('Permintaan','redaksi-id'),'mode'=>__('Perubahan mode','redaksi-id'),'filter_error'=>__('Filter gagal','redaksi-id'),'response_error'=>__('Pemulihan gagal','redaksi-id')];
     ?>
     <div class="wrap">
-    <h1>Redaksi-ID</h1>
+    <h1>Redaksi-ID <small>0.1.2</small></h1>
+    <?php if ($settings['mode']==='monitor'): ?>
+    <div class="notice notice-warning inline"><p><?php esc_html_e('Monitor aktif. Pesan asli diteruskan dan balasan AI tidak dibatasi. Gunakan Redaksi untuk percakapan publik.', 'redaksi-id'); ?></p></div>
+    <?php endif; ?>
     <?php if (!empty($_GET['saved'])): ?><div class="notice notice-success"><p><?php esc_html_e('Pengaturan tersimpan.','redaksi-id'); ?></p></div><?php endif; ?>
     <?php if (get_option('redaksi_id_log_failed')): ?><div class="notice notice-error"><p><?php esc_html_e('Sebagian log gagal disimpan. Periksa tabel log.','redaksi-id'); ?></p></div><?php endif; ?>
     <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
@@ -51,6 +57,9 @@ function dashboard(): void {
             <p><label><input type="radio" name="mode" value="redaksi" <?php checked($settings['mode'],'redaksi'); ?>> <?php esc_html_e('Redaksi mengganti data dengan token. Jika penyaringan gagal, pengiriman dihentikan.','redaksi-id'); ?></label></p>
             <p><label><input type="radio" name="mode" value="monitor" <?php checked($settings['mode'],'monitor'); ?>> <?php esc_html_e('Monitor hanya mencatat jenis dan jumlah. Data asli tetap dikirim ke layanan AI.','redaksi-id'); ?></label></p>
         </fieldset>
+        <p><?php esc_html_e('Redaksi mempertahankan token di balasan, menolak instruksi berisiko yang dikenali, dan membatasi panggilan fungsi serta streaming. Monitor menonaktifkan perlindungan pesan dan balasan.', 'redaksi-id'); ?></p>
+        <p><label><input type="checkbox" name="restore_contact" value="1" <?php checked($settings['restore_contact']); ?>> <?php esc_html_e('Izinkan pemulihan satu email atau nomor HP dari pesan terakhir pengunjung.', 'redaksi-id'); ?></label></p>
+        <p class="description"><?php esc_html_e('Biarkan opsi ini mati untuk privasi maksimum. Jika diaktifkan, satu token kontak harus menjadi seluruh jawaban akhir. NIK, NPWP dan kartu tetap disamarkan.', 'redaksi-id'); ?></p>
         <h2><?php esc_html_e('Host tujuan','redaksi-id'); ?></h2>
         <p><?php echo esc_html(implode(', ',Plugin::HOSTS)); ?></p>
         <p><label for="rid-hosts"><?php esc_html_e('Host tambahan, satu per baris. Contoh api.example.com','redaksi-id'); ?></label></p>

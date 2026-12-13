@@ -1,6 +1,6 @@
 # Protokol penelitian Redaksi-ID 0.1.1
 
-Hasil pada 13 Desember 2026 menggunakan data fiktif. Baca [laporan](../dist/laporan-redaksi-id.pdf) dan [bagan alur](../dist/alur-redaksi-id.svg). Kode dan berkas hasil dapat dipakai sebagai bahan metode dan pembahasan. Hasil ini tidak menyatakan kepatuhan regulasi, penerimaan pengguna, atau keamanan situs produksi.
+Hasil pada 13 Desember 2026 menggunakan data fiktif. Baca [laporan](../dist/laporan-redaksi-id.pdf) dan [bagan alur terbaru](../dist/alur-redaksi-id.svg). Laporan PDF dan eksperimen di bawah menggunakan v0.1.1. Sejak v0.1.2, pemulihan otomatis umum dinonaktifkan. Hasil tambahan dan prosedur pengujian tercantum di [panduan v0.1.2](../README.md#uji). Kode dan berkas hasil dapat dipakai sebagai bahan metode dan pembahasan. Hasil ini tidak menyatakan kepatuhan regulasi, penerimaan pengguna, atau keamanan situs produksi.
 
 ## Alur dan cakupan
 

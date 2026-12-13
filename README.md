@@ -1,6 +1,12 @@
-# Redaksi-ID v0.1.1
+# Redaksi-ID v0.1.2
 
 Halaman produk, demo yang berjalan lokal, dan plugin PHP untuk penyaringan data pribadi di WordPress. Bahasa utama Indonesia. Katalog terjemahan en_US ada di direktori languages.
+
+## Perlindungan percakapan
+
+Pada host terdaftar dalam mode Redaksi, plugin memeriksa isi permintaan dan balasan, menolak beberapa pola instruksi berisiko maupun rahasia, serta menahan permintaan streaming dan penggunaan alat yang dikenali. Matikan streaming dan pemanggilan fungsi pada chatbot. Data yang dikenali tetap berupa token di balasan secara bawaan. Opsi pemulihan satu kontak pada balasan akhir dibatasi seperti dijelaskan di [panduan plugin](plugin/redaksi-id/readme.txt). Biarkan nonaktif di chatbot publik. Mode Monitor meneruskan data asli dan hanya ditujukan untuk diagnosis. Setelah pembaruan dari versi lama, Redaksi menjadi mode awal.
+
+Filter pola bisa salah mendeteksi atau melewatkan instruksi. Perlindungan hanya berlaku pada jalur WordPress HTTP API yang tercakup. Batasi wewenang chatbot dan pisahkan rahasia dari percakapan. Acuan desain dari OWASP meliputi [prompt injection](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html) dan [penanganan keluaran model](https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/).
 
 ## Mulai
 
@@ -33,7 +39,7 @@ Root repositori memuat direktori dist, plugin, tests, package.py, dan render.yam
 |---|---|
 | FR-01 | Filter http_request_args dan daftar host eksak yang dapat diperluas |
 | FR-02 sampai FR-04 | Filter.php, daftar wilayah lokal, pemeriksaan tanggal, pola HP, email, NPWP, Luhn |
-| FR-05 dan FR-06 | Peta per permintaan, token yang sudah ada dicadangkan, pemulihan melalui http_response atau respons awal WordPress |
+| FR-05 dan FR-06 | Token acak per permintaan. Pemulihan otomatis umum dinonaktifkan demi privasi. Pemulihan satu kontak memerlukan persetujuan admin dan bentuk akhir yang didukung |
 | FR-07 dan FR-08 | Tabel log dengan halaman, mode dan perubahan mode. Hanya metadata |
 | FR-09 | Shortcode dengan teks yang dapat disunting dan output yang di-escape |
 
@@ -48,11 +54,12 @@ Gunakan **instalasi WordPress uji terpisah**. Pengujian integrasi mengubah penga
 ```sh
 php tests/corpus.php
 php tests/wp.php /path/to/wordpress
+php tests/lab/guard.php /path/to/wordpress
 php tests/admin.php /path/to/wordpress monitor
 php tests/admin.php /path/to/wordpress redaksi
 ```
 
-Pada WordPress 7.2, PHP 8.4.27 dan SQLite dengan respons tiruan, p95 selisih 500 pasangan permintaan adalah 0,5722 ms setelah 20 pasangan pemanasan. Target pada hosting workshop belum diukur.
+Pada v0.1.2, [62 pemeriksaan percakapan](research/results/guard-012.json) dan [28 pemeriksaan kontrol](research/results/controls-012.json) lulus secara lokal. Pada WordPress 7.2, PHP 8.4.27 dan SQLite dengan respons tiruan, [p95 selisih 500 pasangan permintaan](research/results/latency-012.json) adalah 0,6665 ms setelah 20 pasangan pemanasan. Target pada hosting workshop belum diukur.
 
 Lihat [protokol dan bukti](research/README.md), [laporan penelitian](dist/laporan-redaksi-id.pdf), [bagan sistem](dist/alur-redaksi-id.svg), dan [prediksi per kasus](dist/prediksi.csv). Dashboard menampilkan rekaman eksperimen [machine learning](https://redaksi-id.windynarwhal128.chatgpt.site/#log/ml) dan [keamanan](https://redaksi-id.windynarwhal128.chatgpt.site/#log/security). ML tidak dipasang di server WordPress.
 

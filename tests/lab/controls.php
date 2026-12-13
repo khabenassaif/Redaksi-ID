@@ -20,7 +20,7 @@ $input=['body'=>wp_json_encode(['message'=>$email]),'blocking'=>true,'method'=>'
 $filters=static fn($args,$where)=>apply_filters('http_request_args',$args,$where);
 $stopped=static fn($a)=>is_wp_error(apply_filters('pre_http_request',false,$a,$url)) && empty($a['body']);
 foreach(['redaksi','monitor'] as $mode){
-    update_option('redaksi_id_settings', ['mode'=>$mode,'hosts'=>[],'notice'=>'<b>Contoh</b>']);
+    update_option('redaksi_id_settings', ['mode'=>$mode,'confirm_monitor'=>true,'hosts'=>[],'notice'=>'<b>Contoh</b>']);
     $a=$filters($input+['sslverify'=>false,'redirection'=>4,'cookies'=>['fixture'=>'demo'],
         'headers'=>['cOoKiE'=>'fixture=demo','Authorization'=>'fixture-opaque','Content-Type'=>'application/json']],$url.'?key=fixture-opaque');
     test_case("$mode.tls",$a['sslverify']===true);
@@ -29,7 +29,7 @@ foreach(['redaksi','monitor'] as $mode){
     test_case("$mode.auth_untouched",($a['headers']['Authorization']??null)==='fixture-opaque');
     test_case("$mode.body",$mode==='monitor'?$a['body']===$input['body']:$a['body']==='{"message":"[EMAIL_1]"}');
     $response=apply_filters('http_response',['body'=>$a['body']],$a,$url);
-    test_case("$mode.restore",$response['body']===$input['body']);
+    test_case("$mode.reply_policy",$response['body']===$a['body']);
     $b=$filters($input,'http://api.openai.com/mock');
     test_case("$mode.https_only",$stopped($b));
     $bad=$filters(['body'=>'{"incomplete":']+$input,$url);

@@ -27,7 +27,7 @@ function travel($on){
         $t=hrtime(true);
         $r=wp_remote_post('https://api.openai.com/mock',['body'=>$body]);
         $ms=(hrtime(true)-$t)/1e6;
-        if($filtered!==$on||is_wp_error($r)||$r['body']!==$body)throw new RuntimeException('invalid pair');
+        if($filtered!==$on||is_wp_error($r)||($on ? (!str_contains($r['body'],'[EMAIL_1]')||str_contains($r['body'],'@example.test')) : $r['body']!==$body))throw new RuntimeException('invalid pair');
         return $ms;
     }finally{
         if(!$on)foreach($hooks as [$hook,$method,$priority]) add_filter($hook,[Plugin::class,$method],$priority,$method==='cleanup'?4:2);

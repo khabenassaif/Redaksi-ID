@@ -17,6 +17,7 @@ $sample='Kontak 0812-3456-7890, saya@example.test, NIK 3171015102990001';
 $masked='Kontak [HP_1], [EMAIL_1], NIK [NIK_1]';
 $payload=['messages'=>[['role'=>'user','content'=>$sample]]];
 $raw=wp_json_encode($payload);
+$expected=['messages'=>[['role'=>'user','content'=>$masked]]];
 $sent='';
 add_filter('pre_http_request',static function($pre,$args,$url) use (&$sent) {
     $sent=$args['body'];
@@ -24,13 +25,13 @@ add_filter('pre_http_request',static function($pre,$args,$url) use (&$sent) {
 },10,3);
 foreach ([...Plugin::HOSTS,'api.example.test'] as $host) {
     $r=wp_remote_post("https://$host/path?key=synthetic-test",['body'=>$raw]);
-    check(str_contains($sent,$masked) && $r['body']===$raw,'round trip');
+    check(str_contains($sent,$masked) && json_decode($r['body'],true)===$expected,'round trip');
 }
 wp_remote_post('https://api.openai.com.example.test',['body'=>$raw]);
 check($sent===$raw,'unlisted host');
 $r=wp_remote_post($url,['body'=>'{"bad":']);
 check(is_wp_error($r) && $sent==='','closed');
-update_option('redaksi_id_settings',['mode'=>'monitor']);
+update_option('redaksi_id_settings',['mode'=>'monitor','confirm_monitor'=>true]);
 wp_remote_post($url,['body'=>$raw]);
 check($sent===$raw,'monitor');
 wp_remote_post($url,['body'=>'{"bad":']);
@@ -40,7 +41,7 @@ $one=apply_filters('http_request_args',['body'=>['text'=>'a@example.test'],'bloc
 $two=apply_filters('http_request_args',['body'=>['text'=>'b@example.test'],'blocking'=>true],$url);
 foreach (['b'=>$two,'a'=>$one] as $prefix=>$args) {
     $result=apply_filters('http_response',['body'=>'[EMAIL_1]'],$args,$url);
-    check($result['body']===$prefix.'@example.test','concurrent responses');
+    check($result['body']==='[EMAIL_1]','masked response remains masked');
     check(apply_filters('http_response',['body'=>'[EMAIL_1]'],$args,$url)['body']==='[EMAIL_1]','map disposed');
 }
 require_once WP_PLUGIN_DIR.'/ai-engine/classes/engines/core.php';
@@ -50,9 +51,9 @@ if (!defined('MWAI_TIMEOUT')) define('MWAI_TIMEOUT',5);
 if (!defined('MWAI_SSL_VERIFY')) define('MWAI_SSL_VERIFY',true);
 $engine=new Meow_MWAI_Engines_ChatML(new class {function get_option($k){return false;}},['type'=>'openai','apikey'=>'mock']);
 $answer=$engine->execute('POST','/chat/completions',$payload);
-check(str_contains($sent,$masked) && $answer===$payload,'AI Engine');
+check(str_contains($sent,$masked) && $answer===$expected,'AI Engine');
 $answer=WPAICG\Core\AIPKit_HTTP_Request::request($url,['method'=>'POST','body'=>$raw]);
-check(str_contains($sent,$masked) && $answer['body']===$raw,'AI Puffer');
+check(str_contains($sent,$masked) && json_decode($answer['body'],true)===$expected,'AI Puffer');
 global $wpdb;
 $rows=$wpdb->get_results("SELECT * FROM {$wpdb->prefix}redaksi_id_log");
 check(count($rows)>=11,'log count');

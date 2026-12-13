@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Redaksi-ID
  * Description: Saring data pribadi pada permintaan AI melalui WordPress HTTP API.
- * Version: 0.1.1
+ * Version: 0.1.2
  * Requires at least: 6.5
  * Requires PHP: 8.0
  * License: GPL v2 or later
@@ -13,6 +13,7 @@
 namespace RedaksiID;
 defined('ABSPATH') || exit;
 require_once __DIR__ . '/Filter.php';
+require_once __DIR__ . '/Guard.php';
 
 final class Plugin {
     public const HOSTS = ['api.openai.com','api.anthropic.com','generativelanguage.googleapis.com'];
@@ -37,6 +38,9 @@ final class Plugin {
         $s = (array)get_option('redaksi_id_settings', []) + ['mode'=>'redaksi','hosts'=>[],'notice'=>self::notice()];
         if ($s['mode'] !== 'monitor') $s['mode'] = 'redaksi';
         if (!is_array($s['hosts'])) $s['hosts'] = [];
+        $s['restore_contact'] = ($s['restore_contact']??false) === true;
+        // Legacy Monitor installations need explicit reconfirmation after the safety upgrade.
+        if ($s['mode']==='monitor' && ($s['confirm_monitor']??false)!==true) $s['mode']='redaksi';
         return $s;
     }
     public static function notice(): string {
@@ -45,7 +49,7 @@ final class Plugin {
     public static function log(string $host, string $mode, string $event, array $counts = []): void {
         global $wpdb;
         // Constrain all fields at the database boundary, including external calls.
-        if (!in_array($event, ['mode','request','filter_error','response_error','transport'], true)
+        if (!in_array($event, ['mode','request','filter_error','response_error','transport','input_guard','output_guard','contact_policy'], true)
             || !in_array($mode, ['monitor','redaksi'], true)) return;
         if ($host !== '' && (!filter_var($host,FILTER_VALIDATE_DOMAIN,FILTER_FLAG_HOSTNAME)
             || !in_array($host, array_merge(self::HOSTS,self::settings()['hosts']), true))) return;
@@ -63,7 +67,7 @@ final class Plugin {
         if (!in_array($host, array_merge(self::HOSTS, $settings['hosts']), true)) return $args;
         $mode = $settings['mode'];
         // Apply transport policy even when Monitor passes the unmodified body.
-        unset($args['_redaksi_id'], $args['_redaksi_stop']);
+        unset($args['_redaksi_id'], $args['_redaksi_stop'], $args['_redaksi_guard']);
         $args['redirection'] = $args['_redirection'] = 0;
         $args['sslverify'] = true;
         $args['sslcertificates'] = ABSPATH . WPINC . '/certificates/ca-bundle.crt';
@@ -93,25 +97,37 @@ final class Plugin {
         }
         $original = $args;
         try {
-            $filter = new Filter();
+            $protect=$mode==='redaksi';
+            $recover=$protect && $settings['restore_contact'];
+            $filter = new Filter($recover);
             $body = $args['body'] ?? null;
             if ($encoded || (is_string($body) && strlen($body)>1048576)) throw new \RuntimeException('format');
+            if ($protect && $body!==null && $body!=='') {
+                if (!empty($args['stream']) || preg_match('~:streamGenerateContent(?:/|$)~i',(string)wp_parse_url($url,PHP_URL_PATH)))
+                    throw new \DomainException('stream');
+                Guard::input($body);
+                $args['_redaksi_guard']=$host;
+            }
             $result = $filter->body($body);
-            if ($mode === 'redaksi' && $filter->counts()) {
+            if ($protect && $filter->counts()) {
                 $args['body'] = $result;
-                if (!empty($args['blocking']) && empty($args['stream'])) {
-                    $id = wp_generate_uuid4();
-                    $args['_redaksi_id'] = $id;
-                    self::$maps[$id] = [$filter,$host];
+                if ($recover && !empty($args['blocking'])) {
+                    $contacts=Guard::recovery($result,$filter);
+                    if ($contacts) {
+                        $id=wp_generate_uuid4();
+                        $args['_redaksi_id']=$id;
+                        self::$maps[$id]=[$contacts,$host];
+                    }
                 }
             }
             self::log($host,$mode,'request',$filter->counts());
         } catch (\Throwable $error) {
             unset(self::$maps[$args['_redaksi_id'] ?? ''], $args['_redaksi_id']);
-            self::log($host,$mode,'filter_error');
+            self::log($host,$mode,$error instanceof \DomainException?'input_guard':'filter_error');
             if ($mode === 'monitor') return $original;
             // Fail closed. Clear the outgoing body even before the preflight filter.
             $args['body'] = '';
+            $args['headers'] = [];
             $args['_redaksi_stop'] = true;
         }
         return $args;
@@ -121,15 +137,25 @@ final class Plugin {
         return $pre === false ? false : self::response($pre,$args);
     }
     public static function response($response, array $args) {
-        $id = $args['_redaksi_id'] ?? '';
-        if (!isset(self::$maps[$id])) return $response;
-        [$filter,$host] = self::$maps[$id];
+        $host=$args['_redaksi_guard']??'';
+        if (!is_string($host)||$host==='') return $response;
+        $id=$args['_redaksi_id']??'';
+        $map=self::$maps[$id]??null;
         unset(self::$maps[$id]);
-        if (is_wp_error($response) || empty($response['body'])) return $response;
+        if (is_wp_error($response) || !isset($response['body']) || $response['body']==='') return $response;
         try {
-            $response['body'] = $filter->body($response['body'],true);
+            $ok=($response['response']['code']??0)===200;
+            $contacts=$ok && $map && $map[1]===$host?$map[0]:[];
+            $filtered=Guard::output($response['body'],$contacts);
+            if ($filtered!==$response['body']) {
+                $response['body']=$filtered;
+                // Do not leave a second unfiltered copy available through WP_HTTP_Requests_Response.
+                if (isset($response['http_response']) && is_callable([$response['http_response'],'set_data']))
+                    $response['http_response']->set_data($filtered);
+            }
         } catch (\Throwable $error) {
-            self::log($host,'redaksi','response_error');
+            self::log($host,'redaksi','output_guard');
+            return new \WP_Error('redaksi_output',__('Balasan dibatasi oleh kebijakan privasi.', 'redaksi-id'));
         }
         return $response;
     }

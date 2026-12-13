@@ -586,6 +586,10 @@ progress::-webkit-progress-value{background:var(--blue);transition:width .4s}
 #scores{color:var(--ink);font-weight:650}
 #security dl{min-width:46%}
 #security dd{white-space:nowrap}
+.guardRelease{display:flex;align-items:center;justify-content:space-between;gap:18px 36px;flex-wrap:wrap;padding:8px 0 30px}
+.guardRelease div{flex:1 1 560px;max-width:740px}
+.guardRelease p{font-size:1rem;line-height:1.65;margin:10px 0 0}
+.guardRelease .btn{max-width:100%;white-space:normal;text-align:center}
 .securityNotes details{border-bottom:1px solid var(--rule)}
 .securityNotes p{max-width:870px}
 @media(max-width:960px){
