@@ -3,7 +3,7 @@ Tags: privacy, redaction, indonesia, ai
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.1.2
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -11,7 +11,7 @@ Samarkan data pribadi di isi permintaan plugin AI melalui WordPress HTTP API.
 
 == Description ==
 
-Redaksi-ID v0.1 mendeteksi NIK dengan kode wilayah dan tanggal lahir, nomor HP Indonesia, email, NPWP serta nomor kartu dengan pemeriksaan Luhn. Tidak ada panggilan analitik atau layanan AI tambahan. Redaksi-ID tidak menyediakan chatbot.
+Redaksi-ID v0.2 mendeteksi NIK dengan kode wilayah dan tanggal lahir, nomor HP Indonesia, email, NPWP serta nomor kartu dengan pemeriksaan Luhn. Tidak ada panggilan analitik atau layanan AI tambahan. Redaksi-ID tidak menyediakan chatbot.
 
 Host bawaan adalah api.openai.com, api.anthropic.com dan generativelanguage.googleapis.com. Pencocokan menggunakan nama host utuh. Tambahkan nama host lain melalui pengaturan. Pilih satu mode untuk semua host tersebut.
 
@@ -21,6 +21,27 @@ Host bawaan adalah api.openai.com, api.anthropic.com dan generativelanguage.goog
 Kedua mode mengharuskan HTTPS dengan verifikasi sertifikat bawaan WordPress pada host terdaftar. Cookie keluar dihapus dan pengalihan dinonaktifkan. Gunakan URL akhir penyedia AI. Periksa layanan khusus yang memerlukan cookie, sertifikat privat, atau pengalihan di lingkungan uji sebelum memperbarui.
 
 Mode Redaksi menghentikan pengiriman bila format tidak didukung, isi string melebihi 1 MiB, struktur terlalu dalam, atau filter gagal. Mode Monitor meneruskan isi asli bila filter gagal dan koneksi memenuhi kebijakan transport. Gunakan data fiktif saat menguji.
+
+== Cakupan 18 jenis data ==
+
+Selain lima pola dasar, Redaksi menyamarkan 13 jenis data dengan label atau nama kolom yang dikenali. Gunakan data fiktif dan pisahkan setiap isian dengan titik koma atau baris baru.
+
+* Identitas meliputi KK, paspor, SIM, nama, tanggal lahir, dan alamat.
+* Pendidikan meliputi NISN dan NIM.
+* Keuangan meliputi nomor rekening dan virtual account (VA).
+* Kesehatan meliputi BPJS/JKN/KIS, nomor rekam medis dan diagnosis atau riwayat penyakit.
+
+Contoh pesan fiktif sebelum penyaringan
+
+Nama pasien: Sari Contoh; No. RM: 00-01-02; Diagnosis: Kondisi fiktif X
+
+Contoh setelah penyaringan dengan pemulihan kontak mati
+
+Nama pasien: [NAMA_1]; No. RM: [RM_1]; Diagnosis: [DIAGNOSIS_1]
+
+Pemeriksaan mencakup kolom JSON tertentu seperti nama_pasien, fullName, no_rekening dan medicalRecordNumber. Nilai pada kolom sensitif yang dikenal dapat disamarkan seluruhnya tanpa validasi format. Nilai diagnosis, nama atau alamat yang berbentuk teks bisa meliputi kata lain hingga pemisah. Teks bebas dan foto dokumen tidak dikenali secara umum.
+
+Mode Redaksi menahan pesan atau balasan ketika mendeteksi OTP, PIN, CVV/CVC, kata sandi, kunci API atau token sesi. Hal ini mencakup beberapa format kredensial berlabel dan kolom JSON. Jangan menaruh rahasia di dalam pesan. Kredensial layanan pada header atau kolom autentikasi utama yang dikecualikan tetap menjadi tanggung jawab plugin AI. Monitor meneruskan data asli.
 
 == Perlindungan percakapan ==
 
@@ -45,13 +66,16 @@ Data selain temuan tetap diteruskan oleh plugin AI yang sudah terpasang. Pengelo
 
 Perlindungan berlaku untuk nilai teks di isi permintaan, terutama JSON chat, teks biasa dan larik WordPress. Tidak mencakup header, alamat URL, bidang kredensial, nama kunci JSON, berkas, data yang disandi atau dikompresi, permintaan langsung lewat cURL, SDK yang melewati WordPress, atau JavaScript di browser. Pemulihan memerlukan token yang tetap utuh, respons non-streaming, dan permintaan blocking.
 
-Angka 15 atau 16 digit tanpa tanda pemisah bisa dianggap NPWP jika pola lain tidak cocok. Nama orang, alamat dan rekening di luar cakupan. Redaksi berbasis pola bisa melewatkan data atau menyamarkan angka lain. Ini bukan jaminan kepatuhan hukum.
+Angka 15 atau 16 digit tanpa tanda pemisah bisa dianggap NPWP jika pola lain tidak cocok. Nama, alamat dan rekening tanpa label bisa luput. Redaksi berbasis pola bisa melewatkan data atau menyamarkan angka lain. Ini bukan jaminan kepatuhan hukum.
 
 == Credits ==
 
 Kode kecamatan disarikan dari cahyadsn/wilayah (lisensi MIT). Lihat wilayah-LICENSE.txt.
 
 == Changelog ==
+
+= 0.2.0 =
+Tambahan 13 jenis data, deteksi rahasia dalam percakapan, penyaringan kolom JSON dan pemeriksaan balasan yang lebih luas. Hanya kontak yang memenuhi kebijakan lama dapat dipulihkan secara opsional.
 
 = 0.1.2 =
 Perlindungan instruksi dan balasan, privasi bawaan tanpa pemulihan otomatis, dan pemulihan kontak opsional dengan token sekali pakai.

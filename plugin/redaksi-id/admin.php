@@ -43,7 +43,7 @@ function dashboard(): void {
     $events = ['input_guard'=>__('Pesan ditahan','redaksi-id'),'output_guard'=>__('Balasan ditahan','redaksi-id'),'contact_policy'=>__('Pemulihan kontak diubah','redaksi-id'),'transport'=>__('Transport ditolak','redaksi-id'),'request'=>__('Permintaan','redaksi-id'),'mode'=>__('Perubahan mode','redaksi-id'),'filter_error'=>__('Filter gagal','redaksi-id'),'response_error'=>__('Pemulihan gagal','redaksi-id')];
     ?>
     <div class="wrap">
-    <h1>Redaksi-ID <small>0.1.2</small></h1>
+    <h1>Redaksi-ID <small>0.2.0</small></h1>
     <?php if ($settings['mode']==='monitor'): ?>
     <div class="notice notice-warning inline"><p><?php esc_html_e('Monitor aktif. Pesan asli diteruskan dan balasan AI tidak dibatasi. Gunakan Redaksi untuk percakapan publik.', 'redaksi-id'); ?></p></div>
     <?php endif; ?>
@@ -58,8 +58,12 @@ function dashboard(): void {
             <p><label><input type="radio" name="mode" value="monitor" <?php checked($settings['mode'],'monitor'); ?>> <?php esc_html_e('Monitor hanya mencatat jenis dan jumlah. Data asli tetap dikirim ke layanan AI.','redaksi-id'); ?></label></p>
         </fieldset>
         <p><?php esc_html_e('Redaksi mempertahankan token di balasan, menolak instruksi berisiko yang dikenali, dan membatasi panggilan fungsi serta streaming. Monitor menonaktifkan perlindungan pesan dan balasan.', 'redaksi-id'); ?></p>
+        <details><summary><?php esc_html_e('Cakupan data sensitif', 'redaksi-id'); ?></summary>
+            <p><?php esc_html_e('Redaksi mengenali 18 jenis data. Gunakan label seperti Nama, Alamat, Tanggal lahir, KK, Paspor, SIM, NISN, NIM, Rekening, VA, BPJS, Nomor RM dan Diagnosis diikuti tanda titik dua. Pisahkan setiap kolom dengan titik koma atau baris baru.', 'redaksi-id'); ?></p>
+            <p><?php esc_html_e('Pesan dan balasan yang terdeteksi memuat OTP, PIN, CVV, kata sandi, kunci API atau token sesi ditahan di mode Redaksi. Hindari memasukkan data asli. Pola tanpa label bisa luput.', 'redaksi-id'); ?></p>
+        </details>
         <p><label><input type="checkbox" name="restore_contact" value="1" <?php checked($settings['restore_contact']); ?>> <?php esc_html_e('Izinkan pemulihan satu email atau nomor HP dari pesan terakhir pengunjung.', 'redaksi-id'); ?></label></p>
-        <p class="description"><?php esc_html_e('Biarkan opsi ini mati untuk privasi maksimum. Jika diaktifkan, satu token kontak harus menjadi seluruh jawaban akhir. NIK, NPWP dan kartu tetap disamarkan.', 'redaksi-id'); ?></p>
+        <p class="description"><?php esc_html_e('Biarkan opsi ini mati untuk privasi maksimum. Jika diaktifkan, hanya satu token email atau nomor HP yang dapat dipulihkan sebagai seluruh jawaban akhir. Semua jenis lain tetap disamarkan.', 'redaksi-id'); ?></p>
         <h2><?php esc_html_e('Host tujuan','redaksi-id'); ?></h2>
         <p><?php echo esc_html(implode(', ',Plugin::HOSTS)); ?></p>
         <p><label for="rid-hosts"><?php esc_html_e('Host tambahan, satu per baris. Contoh api.example.com','redaksi-id'); ?></label></p>

@@ -1,17 +1,16 @@
 <?php
 namespace RedaksiID;
 defined('ABSPATH') || exit;
+require_once __DIR__.'/Policy.php';
 
 /** The map never enters the WordPress options, request arguments or audit log. */
 final class Filter {
     private const PATTERN = <<<'REGEX'
-~
   (?<![\w.+%-])[\w.!#$%&'*+/=?^`{|}\~-]+@(?:[\w-]+\.)+[a-z]{2,63}(?![\w-])
  |(?<!\d)(?:\d{2,3}\.\d{3}\.\d{3}\.\d-\d{3}\.\d{3})(?!\d)
  |(?<![\d+])(?:\d{15,16})(?!\d)
  |(?<![\d+])(?:\d{6}-\d{6}-\d{4}|\d{2}[ ]\d{3}[ ]\d{3}[ ]\d[ ]\d{3}[ ]\d{3}|\d{4}[ .-]\d{4}[ .-]\d{4}[ .-]\d{4}(?:[ -]\d{3})?|\d{4}[ -]\d{6}[ -]\d{5}|\d{17,19}|\d{13,14})(?!\d)
  |(?<![\d+])(?:(?:\+?62[ -]?8|08)(?:[ .-]?\d){8,12}|\(08\d{2}\)(?:[ -]?\d){6,10})(?!\d)
-~ix
 REGEX;
     private static array $regions;
     private string $suffix = '';
@@ -61,50 +60,73 @@ REGEX;
         return $tax && ctype_digit($value) ? 'NPWP' : null;
     }
 
+    public static function normalize(string $text): string {
+        $clean=preg_replace('/[\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{206F}\x{FEFF}]/u','',$text);
+        if ($clean===null) throw new \RuntimeException('unicode');
+        return strtr($clean,['０'=>'0','１'=>'1','２'=>'2','３'=>'3','４'=>'4','５'=>'5','６'=>'6','７'=>'7','８'=>'8','９'=>'9']);
+    }
+    public static function key(string $key): string {
+        return strtolower(str_replace(['_','-',' ','.'],'', self::normalize($key)));
+    }
+    public static function startsWithToken(string $text): bool {
+        return preg_match('/^\s*\[(?:'.implode('|',Policy::TYPES).')_\d+(?:_[a-p]{32})?\]/i',$text)===1;
+    }
     public function reserve(string $text): void {
-        preg_match_all('/\[(?:NIK|EMAIL|HP|KARTU|NPWP)_\d+\]/i', $text, $matches);
-        foreach ($matches[0] as $v) $this->reserved[strtoupper($v)] = true;
+        if (preg_match_all('/\[[A-Z]+_\d+(?:_[a-p]{32})?\]/i',$text,$m)===false) throw new \RuntimeException('tokens');
+        foreach ($m[0] as $v) $this->reserved[strtoupper($v)] = true;
     }
 
-    public function redact(string $text): string {
+    private function token(string $type,string $value): string {
+        $this->counts[$type]=1+($this->counts[$type]??0);
+        $key=$type.':'.$value;
+        if(isset($this->lookup[$key]))return $this->lookup[$key];
+        do {
+            $id=$this->next[$type]=1+($this->next[$type]??0);
+            $token="[{$type}_{$id}{$this->suffix}]";
+        }while(isset($this->reserved[strtoupper($token)]));
+        $this->values[$token]=$value;
+        return $this->lookup[$key]=$token;
+    }
+    public function redact(string $text,string $field=''): string {
+        $text=self::normalize($text);
         $this->reserve($text);
-        $out = preg_replace_callback(self::PATTERN, function ($parts) use ($text) {
-            [$value,$pos] = $parts[0];
-            $prefix = substr($text, max(0,$pos-24), min(24,$pos));
-            $type = self::type($value, $prefix);
-            if (!$type) return $value;
-            $this->counts[$type] = 1 + ($this->counts[$type] ?? 0);
-            $key = "$type:$value";
-            if (isset($this->lookup[$key])) return $this->lookup[$key];
-            do {
-                $id = $this->next[$type] = 1 + ($this->next[$type] ?? 0);
-                $token = "[{$type}_{$id}{$this->suffix}]";
-            } while (isset($this->reserved[$token]));
-            $this->values[$token] = $value;
-            return $this->lookup[$key] = $token;
-        }, $text, -1, $unused, PREG_OFFSET_CAPTURE);
-        if ($out === null) throw new \RuntimeException('regex');
+        if(isset(Policy::FIELDS[$field]) && trim($text)!=='' && !preg_match('/^\[[A-Z]+_\d+(?:_[a-p]{32})?\]$/D',$text))
+            return $this->token(Policy::FIELDS[$field],$text);
+        // A specific label wins over a coincidental length, region code or checksum.
+        $out=preg_replace_callback('~'.Policy::CONTEXT.'|(?x:'.self::PATTERN.')~iu',function($parts)use($text){
+            [$whole,$pos]=$parts[0];
+            foreach($parts as $key=>[$value,$offset]){
+                if(!is_string($key)||$offset<0)continue;
+                $clean=rtrim($value);
+                if($clean==='')return $whole;
+                return substr($whole,0,$offset-$pos).$this->token($key,$clean).substr($value,strlen($clean));
+            }
+            $type=self::type($whole,substr($text,max(0,$pos-24),min(24,$pos)));
+            return $type?$this->token($type,$whole):$whole;
+        },$text,-1,$unused,PREG_OFFSET_CAPTURE);
+        if($out===null)throw new \RuntimeException('regex');
         return $out;
     }
     public function restore(string $text): string { return strtr($text, $this->values); }
     public function counts(): array { return $this->counts; }
 
     /** Preserve object/list shape. Treat JSON numbers that look like identifiers as sensitive too. */
-    private function walk($node, string $operation, int $depth = 0) {
+    private function walk($node, string $operation, int $depth = 0, string $field = '') {
         if ($depth > 64 || ++$this->nodes > 20000) throw new \RuntimeException('depth');
         if (is_string($node) && ($this->bytes += strlen($node)) > 1048576) throw new \RuntimeException('size');
         if (is_array($node) || $node instanceof \stdClass) {
             if (is_object($node)) $node = clone $node;
             foreach ($node as $k => $v) {
                 if ($depth === 0 && preg_match('/^(?:api[_-]?key|authorization|x-api-key|access_token|secret|password)$/i', (string)$k)) continue;
-                $item = $this->walk($v, $operation, $depth + 1);
+                $next=isset(Policy::FIELDS[$field])?$field:self::key((string)$k);
+                $item = $this->walk($v, $operation, $depth + 1,$next);
                 if (is_array($node)) $node[$k] = $item;
                 else $node->{$k} = $item;
             }
             return $node;
         }
-        if (is_string($node) || is_int($node)) {
-            $result = $this->{$operation}((string)$node);
+        if (is_string($node) || is_int($node) || (is_float($node)&&isset(Policy::FIELDS[$field]))) {
+            $result = $operation==='redact'?$this->redact((string)$node,$field):$this->{$operation}((string)$node);
             if ($result !== null && $result !== (string)$node) return $result;
         } elseif (is_resource($node) || is_object($node)) {
             throw new \RuntimeException('unsupported');
@@ -122,7 +144,7 @@ REGEX;
                 $json = true;
             } catch (\JsonException $e) {
                 // A plain-text answer can start with a token. Never forward broken JSON as if it were checked.
-                if (!$restore && !preg_match('/^\s*\[(NIK|HP|EMAIL|NPWP|KARTU)_\d+\]/', $body)) throw $e;
+                if (!$restore && !self::startsWithToken($body)) throw $e;
             }
         }
         $this->nodes = $this->bytes = 0;

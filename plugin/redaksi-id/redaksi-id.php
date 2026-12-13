@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Redaksi-ID
  * Description: Saring data pribadi pada permintaan AI melalui WordPress HTTP API.
- * Version: 0.1.2
+ * Version: 0.2.0
  * Requires at least: 6.5
  * Requires PHP: 8.0
  * License: GPL v2 or later
@@ -53,7 +53,7 @@ final class Plugin {
             || !in_array($mode, ['monitor','redaksi'], true)) return;
         if ($host !== '' && (!filter_var($host,FILTER_VALIDATE_DOMAIN,FILTER_FLAG_HOSTNAME)
             || !in_array($host, array_merge(self::HOSTS,self::settings()['hosts']), true))) return;
-        $counts = array_filter(array_intersect_key($counts,array_flip(['HP','EMAIL','NIK','NPWP','KARTU'])),
+        $counts = array_filter(array_intersect_key($counts,array_flip(Policy::TYPES)),
             static fn($v) => is_int($v) && $v > 0);
         $saved = $wpdb->insert($wpdb->prefix . 'redaksi_id_log', [
             'waktu'=>current_time('mysql',true),'host'=>$host,'mode'=>$mode,

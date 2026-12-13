@@ -1,0 +1,40 @@
+{
+  "version": "0.2.0",
+  "scope": "isolated WordPress with synthetic HTTP responses",
+  "wordpress": "7.2",
+  "php": "8.4.28",
+  "types": 18,
+  "added": [
+    "KK",
+    "PASPOR",
+    "SIM",
+    "NISN",
+    "NIM",
+    "LAHIR",
+    "NAMA",
+    "ALAMAT",
+    "REKENING",
+    "VA",
+    "BPJS",
+    "RM",
+    "DIAGNOSIS"
+  ],
+  "passed": 317,
+  "checks": {
+    "request": 64,
+    "reply": 64,
+    "mixed": 8,
+    "mixed_reply": 8,
+    "secret_input": 20,
+    "secret_reply": 20,
+    "ordinary": 8,
+    "field_hold": 12,
+    "field_reply_hold": 12,
+    "typed_input": 13,
+    "typed_reply": 13,
+    "log_absence": 10,
+    "log_category": 13,
+    "no_recovery": 52
+  },
+  "audit_rows_reviewed": 158
+}

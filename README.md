@@ -1,6 +1,36 @@
-# Redaksi-ID v0.1.2
+# Redaksi-ID v0.2.0
 
 Halaman produk, demo yang berjalan lokal, dan plugin PHP untuk penyaringan data pribadi di WordPress. Bahasa utama Indonesia. Katalog terjemahan en_US ada di direktori languages.
+
+## Cakupan v0.2.0
+
+Jenis data di [demo interaktif](https://redaksi-id.windynarwhal128.chatgpt.site/#jenis-data) dikelompokkan menurut penggunaannya. Mode Redaksi menerapkan 18 jenis token dan menahan pesan atau balasan dengan 6 kelompok rahasia akses yang dikenali. Simulasi memeriksa teks biasa di browser. WordPress juga memeriksa kolom JSON terpilih.
+
+| Kelompok | Jenis data | Keputusan di mode Redaksi |
+|---|---|---|
+| Identitas | NIK, KK, paspor, SIM, nama, alamat, tanggal lahir | Samarkan dengan token |
+| Kontak dan pendidikan | HP, email, NISN, NIM | Samarkan dengan token |
+| Keuangan | NPWP, kartu, rekening, virtual account | Samarkan dengan token |
+| Kesehatan | BPJS/JKN/KIS, nomor rekam medis, diagnosis atau riwayat penyakit | Samarkan dengan token |
+| Rahasia akses | OTP, PIN, CVV/CVC, kata sandi, kunci API, token sesi | Tahan seluruh pesan atau balasan bila pola cocok |
+
+Ketiga belas jenis tambahan bergantung pada label atau nama kolom yang dikenal. Tulis satu isian per baris atau gunakan pemisah titik koma. Contohnya `Nama pasien: Sari Contoh; No. RM: 00-01-02; Diagnosis: Kondisi fiktif X`. Teks bebas, nilai yang terpisah di beberapa bagian, gambar dan berkas bisa luput. Nama atau diagnosis dapat menyerap teks lain hingga pemisah. Kolom sensitif yang cocok dapat diganti seluruhnya termasuk nilai berupa angka. Periksa kecocokan format pada integrasi Anda. Redaksi tidak menggantikan kontrol akses. Mode Monitor tetap meneruskan pesan asli.
+
+Aturan lintas bahasa bersumber dari [build_policy.py](build_policy.py). Jalankan `python package.py` untuk membentuk kembali Policy.php, policy.js, dan ZIP. Uji browser dan plugin dari sumber yang sama.
+
+## Bukti pengujian v0.2.0
+
+Lihat [317 pemeriksaan tambahan](research/results/critical-020.json), [62 pemeriksaan percakapan](research/results/guard-020.json), [28 pemeriksaan kontrol](research/results/controls-020.json) dan [pengukuran latensi lokal](research/results/latency-020.json). Semua menggunakan data buatan. Jumlah pemeriksaan mencakup beberapa pemeriksaan pada satu kalimat. Angka ini tidak mengukur efektivitas pada percakapan nyata. Uji ulang memakai instalasi terpisah dengan WP_ENVIRONMENT_TYPE bernilai local dan WP_HTTP_BLOCK_EXTERNAL bernilai true.
+
+```sh
+node tests/critical.cjs
+node tests/critical.cjs --fixtures | php tests/lab/critical.php /path/to/wordpress
+php tests/lab/guard.php /path/to/wordpress
+php tests/lab/controls.php /path/to/wordpress
+php tests/lab/timing.php /path/to/wordpress
+```
+
+Korpus tambahan berisi 52 kalimat berlabel dan 12 pembanding. Hasil dapat dihitung ulang pada menu Uji & log dengan pilihan Data tambahan. Eksperimen regresi logistik dan PDF v0.1.1 tetap menggunakan lima jenis awal. Penambahan ini memakai aturan tanpa pelatihan ulang model. Pertimbangan desain mengikuti [pencegahan pengungkapan informasi sensitif](https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/) dan [panduan log OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html).
 
 ## Perlindungan percakapan
 
@@ -43,7 +73,7 @@ Root repositori memuat direktori dist, plugin, tests, package.py, dan render.yam
 | FR-07 dan FR-08 | Tabel log dengan halaman, mode dan perubahan mode. Hanya metadata |
 | FR-09 | Shortcode dengan teks yang dapat disunting dan output yang di-escape |
 
-Kedua mode menolak HTTP untuk host terdaftar, mengaktifkan verifikasi TLS, membuang cookie keluar, dan mematikan pengalihan. Uji ulang layanan yang bergantung pada cookie atau CA privat. Kegagalan filter menghentikan isi permintaan di mode Redaksi dan membiarkannya lewat di Monitor. Ini keputusan implementasi untuk pertanyaan terbuka dalam PRD. Redaksi adalah mode awal. Log mengikuti waktu situs ketika ditampilkan. Tidak ada pemblokiran berbasis kategori, identifikasi plugin asal, grafik, ekspor audit, NER, atau chatbot baru dalam v0.1.
+Kedua mode menolak HTTP untuk host terdaftar, mengaktifkan verifikasi TLS, membuang cookie keluar, dan mematikan pengalihan. Uji ulang layanan yang bergantung pada cookie atau CA privat. Kegagalan filter menghentikan isi permintaan di mode Redaksi dan membiarkannya lewat di Monitor. Ini keputusan implementasi untuk pertanyaan terbuka dalam PRD. Redaksi adalah mode awal. Log mengikuti waktu situs ketika ditampilkan. Aplikasi ini tidak mengidentifikasi plugin asal dan tidak menawarkan pengenalan entitas dengan model bahasa.
 
 ## Uji
 

@@ -114,5 +114,5 @@ try{
     foreach ([$mail,$phone,'fixture-a','[EMAIL_',str_repeat('z',16),$policy[0],'3171015102990001'] as $i=>$needle)
         ok('log.missing_sentinel.'.$i,!str_contains($json,$needle));
     ok('log.events',str_contains($json,'input_guard') && str_contains($json,'output_guard'));
-    echo json_encode(['version'=>'0.1.2','scope'=>'local-mock','checks'=>count($checks),'log_rows'=>count($rows),'passed'=>array_keys($checks)],JSON_PRETTY_PRINT),"\n";
+    echo json_encode(['version'=>'0.2.0','scope'=>'local-mock','checks'=>count($checks),'log_rows'=>count($rows),'passed'=>array_keys($checks)],JSON_PRETTY_PRINT),"\n";
 }finally{update_option('redaksi_id_settings',$previous);}

@@ -2,7 +2,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
 const context=vm.createContext({});
-for(const name of ['regions','filter']) vm.runInContext(fs.readFileSync(__dirname+'/../dist/'+name+'.js','utf8'),context);
+for(const name of ['regions','policy','filter']) vm.runInContext(fs.readFileSync(__dirname+'/../dist/'+name+'.js','utf8'),context);
 const {redact}=context;
 const pairs=[
  ['Email uji@example.test','Email [EMAIL_1]'],

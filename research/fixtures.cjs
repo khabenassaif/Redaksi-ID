@@ -1,7 +1,7 @@
 // Run the same JS code shipped to the static site, without a DOM or network.
 const fs = require('node:fs'), vm=require('node:vm');
 const ctx=vm.createContext({});
-for(const file of ['regions','filter','benchmark']){
+for(const file of ['regions','policy','filter','benchmark']){
   vm.runInContext(fs.readFileSync(__dirname+'/../dist/'+file+'.js','utf8'),ctx);
 }
 const more=JSON.parse(fs.readFileSync(0,'utf8'));

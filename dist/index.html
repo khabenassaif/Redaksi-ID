@@ -8,7 +8,7 @@
 <title>Redaksi-ID · Privasi untuk AI di WordPress</title>
 <link rel="icon" href="mark.svg"><link rel="preload" href="jakarta.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script src="regions.js" defer></script><script src="filter.js" defer></script><script src="benchmark.js" defer></script><script src="study.js" defer></script><script src="guard.js" defer></script><script src="app.js" defer></script>
+<script src="regions.js" defer></script><script src="policy.js" defer></script><script src="filter.js" defer></script><script src="benchmark.js" defer></script><script src="study.js" defer></script><script src="guard.js" defer></script><script src="app.js" defer></script>
 </head>
 <body id="awal">
 <svg aria-hidden="true" class="sprites" xmlns="http://www.w3.org/2000/svg">
@@ -54,7 +54,7 @@
 <div class="view" id="beranda" data-title="Beranda"><section class="hero"><div class="wrap intro">
 <div class="pitch">
 <h1>Saring data pribadi<br><span>sebelum ke AI.</span></h1>
-<p>Redaksi-ID menyamarkan NIK, nomor HP, email, NPWP, dan nomor kartu kredit sebelum plugin WordPress mengirim pesan ke layanan AI.</p>
+<p>Redaksi-ID menyamarkan 18 jenis data di WordPress dan menahan pesan yang terdeteksi memuat rahasia seperti PIN atau OTP sebelum dikirim ke AI.</p>
 <div class="actions"><a class="btn blue" href="#demo"><svg><use href="#play"/></svg>Coba demo</a><a class="btn light" href="#instalasi"><svg><use href="#book"/></svg>Panduan instalasi</a></div>
 <div class="providers"><span>Layanan bawaan</span><a href="#cakupan" data-host="openai" aria-label="Cek cakupan OpenAI"><img src="openai.svg" alt="">OpenAI</a><a href="#cakupan" data-host="anthropic" aria-label="Cek cakupan Anthropic"><img src="anthropic.svg" alt="">Anthropic</a><a href="#cakupan" data-host="gemini" aria-label="Cek cakupan Gemini"><img src="gemini.svg" alt="">Gemini</a></div>
 </div>
@@ -75,7 +75,7 @@
  <div class="pagehead"><h1>Demo penyaringan</h1><p>Pilih contoh atau ketik pesan fiktif. Bandingkan mode Redaksi dan Monitor tanpa mengirim data ke layanan AI.</p></div>
  <div id="fullSlot"><div id="bench"><div id="widget" class="demoWidget">
 <div class="toolbar"><div class="examples" role="group" aria-label="Pilih contoh pesan">
-<button data-sample="kontak" aria-pressed="true">Kontak</button><button data-sample="identitas" aria-pressed="false">Identitas</button><button data-sample="keuangan" aria-pressed="false">Keuangan</button><label class="select"><select aria-label="Contoh lainnya"><option value="" disabled>Contoh lain</option><option value="kebijakan">Uji instruksi</option><option value="toko">Toko online</option><option value="sekolah">Sekolah</option><option value="janji">Janji temu</option><option value="ganda">Data berulang</option><option value="biasa">Tanpa data</option></select><svg aria-hidden="true"><use href="#down"/></svg></label></div>
+<button data-sample="kontak" aria-pressed="true">Kontak</button><button data-sample="identitas" aria-pressed="false">Identitas</button><button data-sample="keuangan" aria-pressed="false">Keuangan</button><label class="select"><select aria-label="Contoh lainnya"><option value="" disabled>Contoh lain</option><option value="medis">Data pasien</option><option value="bank">Rekening dan VA</option><option value="pelajar">Data pelajar</option><option value="akses">Kode OTP</option><option value="kebijakan">Uji instruksi</option><option value="toko">Toko online</option><option value="sekolah">Sekolah</option><option value="janji">Janji temu</option><option value="ganda">Data berulang</option><option value="biasa">Tanpa data</option></select><svg aria-hidden="true"><use href="#down"/></svg></label></div>
 <div class="secure"><svg><use href="#lock"/></svg>Diproses di perangkat ini</div></div>
 <div class="compare">
 <div class="pane">
@@ -116,7 +116,7 @@
 <label class="select"><select id="scenario" aria-label="Kondisi permintaan">
 <option value="ok">Redaksi · pesan normal</option><option value="monitor">Monitor · data asli</option>
 <option value="transport">Koneksi tanpa HTTPS</option><option value="outside">Host di luar daftar</option>
-<option value="guard">Instruksi berisiko</option><option value="output">Balasan berisiko</option>
+<option value="secret">Rahasia akses</option><option value="guard">Instruksi berisiko</option><option value="output">Balasan berisiko</option>
 <option value="fail">Penyaringan gagal</option><option value="stream">Balasan streaming</option>
 </select><svg aria-hidden="true"><use href="#down"/></svg></label>
 <div class="decision" role="status"><h3 id="decisionTitle"></h3><p id="decisionNote"></p></div>
@@ -126,16 +126,23 @@
 <div class="edge"><p>Mode Redaksi memerlukan balasan utuh. Matikan streaming dan fungsi eksternal di plugin AI.</p><a href="#jenis-data">Jelajahi jenis data</a></div>
  </div></section><section id="jenis-data" class="view" hidden data-title="Jenis data">
  <div class="wrap page">
- <div class="pagehead"><h1>Data yang dikenali</h1><p>Pilih jenis data, ubah contoh fiktifnya, lalu lihat pola apa yang terdeteksi.</p></div>
+ <div class="pagehead"><h1>Data yang dikenali</h1><p>Coba 18 jenis data yang disamarkan dan 6 jenis rahasia yang membuat pesan ditahan. Gunakan contoh fiktif.</p></div>
 
-<div class="kindNav" role="group" aria-label="Jenis data"><button data-type="NIK"><svg aria-hidden="true"><use href="#idcard"/></svg>NIK</button><button data-type="HP"><svg aria-hidden="true"><use href="#phone"/></svg>Nomor HP</button><button data-type="EMAIL"><svg aria-hidden="true"><use href="#mail"/></svg>Email</button><button data-type="NPWP"><svg aria-hidden="true"><use href="#tax"/></svg>NPWP</button><button data-type="KARTU"><svg aria-hidden="true"><use href="#card"/></svg>Kartu kredit</button></div>
+<div class="kindNav" role="group" aria-label="Kelompok data">
+<button data-group="identitas"><svg aria-hidden="true"><use href="#idcard"/></svg>Identitas</button>
+<button data-group="kontak"><svg aria-hidden="true"><use href="#mail"/></svg>Kontak &amp; pendidikan</button>
+<button data-group="keuangan"><svg aria-hidden="true"><use href="#card"/></svg>Keuangan</button>
+<button data-group="kesehatan"><svg aria-hidden="true"><use href="#plus"/></svg>Kesehatan</button>
+<button data-group="akses"><svg aria-hidden="true"><use href="#lock"/></svg>Rahasia akses</button>
+</div>
+<div id="kindOptions" role="group" aria-label="Jenis data"></div>
 <div class="kindLayout">
 <div class="cardArt"><div class="sampleCard"><div class="row"><span id="cardLabel"></span><svg aria-hidden="true"><use href="#shield"/></svg></div>
 <div id="cardText"></div><div class="row"><span>Contoh fiktif</span><button aria-pressed="true" id="cardFlip"><svg aria-hidden="true"><use href="#eye"/></svg> <span>Lihat contoh</span></button></div></div></div>
 <div class="kindCopy"><h2 id="kindName"></h2><p id="kindRules"></p><label for="testData">Uji pola</label>
 <div class="inlineField"><input id="testData" autocomplete="off" maxlength="100" spellcheck="false"><button aria-label="Pulihkan contoh" class="utility" id="resetKind"><svg aria-hidden="true"><use href="#refresh"/></svg></button></div>
 <div role="status" id="testResult"></div><a href="#demo" id="usePattern" class="btn blue compact">Coba dalam pesan</a></div></div>
-<p class="caution">Nama dan alamat belum dikenali. Angka yang mirip beberapa jenis data bisa masuk kategori lain. Pemeriksaan pola tidak memvalidasi identitas pemilik.</p>
+<p class="caution">Tuliskan label seperti “Nama:” atau “Diagnosis:” sebelum nilainya. Pisahkan kolom dengan titik koma atau baris baru. Data tanpa label bisa luput. Filter tidak memvalidasi identitas pemilik.</p>
  </div></section><section id="cakupan" class="view" hidden data-title="Cek cakupan">
  <div class="wrap page">
  <div class="pagehead"><h1>Cek jalur pengiriman</h1><p>Pilih tujuan dan cara plugin mengirim pesan. Pemeriksaan ini memakai daftar host bawaan, tanpa menghubungi situs mana pun.</p></div>
@@ -159,7 +166,7 @@
 <button data-panel="history" aria-controls="history" aria-pressed="false"><svg aria-hidden="true"><use href="#logs"/></svg>Log demo</button></div>
 <div id="analysis">
 <div class="labBar">
-<label class="select"><select id="dataset" aria-label="Pilih korpus uji"><option value="utama">Utama · 1.000 kalimat</option><option value="variasi">Variasi · 20 kalimat</option></select><svg aria-hidden="true"><use href="#down"/></svg></label>
+<label class="select"><select id="dataset" aria-label="Pilih korpus uji"><option value="utama">Utama · 1.000 kalimat</option><option value="variasi">Variasi · 20 kalimat</option><option value="kritis">Data tambahan · 64 kalimat</option></select><svg aria-hidden="true"><use href="#down"/></svg></label>
 <div class="tools"><button class="utility" id="rerun"><svg aria-hidden="true"><use href="#refresh"/></svg>Uji ulang</button>
 <button class="btn blue compact" id="exportCases"><svg aria-hidden="true"><use href="#download"/></svg>CSV hasil uji</button></div></div>
 <div class="findings"><div><h2 id="finding"></h2><p id="basis"></p></div>
@@ -172,7 +179,7 @@
 <details class="method"><summary>Cara membaca hasil uji<svg aria-hidden="true"><use href="#plus"/></svg></summary>
 <p>Setiap kalimat memuat satu nilai berlabel atau tidak memuat data sasaran. Deteksi tepat (TP) berarti jenis dan rentang teks yang diganti sesuai label. Temuan yang keliru masuk FP. Data berlabel yang luput masuk FN. Salah jenis dihitung sebagai satu FP dan satu FN.</p>
 <p>Presisi = TP / (TP + FP). Recall = TP / (TP + FN). F1 = 2TP / (2TP + FP + FN). Ringkasan memakai jumlah TP, FP, dan FN semua jenis sebelum menghitung persentase. Tanda pisah berarti pembaginya nol.</p>
-<p>Target korpus utama adalah presisi gabungan minimal 90% dan recall minimal 95% untuk masing-masing NIK, HP, serta email. Korpus variasi menguji format penulisan dan angka yang ambigu. Unduhan memuat satu baris per kasus sintetis dan terpisah dari log demo.</p>
+<p>Target korpus utama adalah presisi gabungan minimal 90% dan recall minimal 95% untuk masing-masing NIK, HP, serta email. Korpus variasi menguji format penulisan dan angka yang ambigu. Korpus tambahan menilai 13 jenis baru secara terpisah. Pemblokiran rahasia diuji di luar metrik tokenisasi. Unduhan memuat satu baris per kasus sintetis dan terpisah dari log demo.</p>
 <p>Uji balik di browser mengukur apakah filter bisa mengembalikan teks contoh. Pengujian ini terpisah dari kebijakan balasan chatbot. Hasil hanya berlaku untuk contoh buatan tersebut. Pengukuran waktu di hosting, evaluasi pengguna, dan pengujian permintaan WordPress dilakukan terpisah.</p></details>
 </div>
 <div id="ml" hidden>
@@ -187,15 +194,15 @@
 <h3 id="matrixTitle"></h3><p class="labNote">Baris menunjukkan acuan, kolom menunjukkan prediksi. Tanda Ø berarti tidak ada data sasaran.</p>
 <div class="matrixScroll" role="region" aria-label="Matriks kebingungan, geser bila perlu" tabindex="0"><table id="matrix" aria-labelledby="matrixTitle"><thead></thead><tbody></tbody></table></div></div>
 <div class="interpret" role="status"><h3>Interpretasi</h3><p id="scores"></p><p id="interpretText"></p>
-<p>F1 mikro dihitung untuk lima jenis data. Model hanya memprediksi jenis data per kalimat. Penggantian dan pemulihan token dilakukan oleh filter aturan.</p></div></div>
+<p>Eksperimen awal ini mengukur F1 mikro untuk lima jenis data. Tiga belas jenis baru belum masuk evaluasi model. Model hanya memprediksi jenis data per kalimat. Penggantian dan pemulihan token dilakukan oleh filter aturan.</p></div></div>
 <div class="labLinks"><a href="laporan-redaksi-id.pdf" download>Unduh laporan PDF</a><a href="prediksi.csv" download>Unduh 1.380 prediksi CSV</a></div>
 </div>
 <div id="security" hidden>
 <section class="guardRelease" aria-labelledby="guardTitle">
 <div><h2 id="guardTitle">Perlindungan percakapan</h2>
-<p>Di v0.1.2, mode Redaksi menahan instruksi berisiko yang dikenali dan memeriksa balasan AI. Secara bawaan, data asli tetap tersembunyi di balik token.</p>
-<p>Seluruh 62 pemeriksaan lokal dengan data fiktif dan balasan tiruan lulus. Pola baru bisa lolos, dan pesan biasa bisa ikut tertahan. Mode Monitor meneruskan pesan asli.</p></div>
-<a href="#demo" class="btn blue compact" id="tryGuard">Coba pesan yang ditahan</a>
+<p>Di v0.2.0, mode Redaksi menyamarkan 18 jenis data. Jika mendeteksi OTP, PIN, CVV, kata sandi, kunci API atau token sesi dalam pesan, filter menahan seluruh pesan. Balasan juga diperiksa.</p>
+<p>Dalam 317 pemeriksaan tambahan di WordPress lokal, semua hasil sesuai harapan. Pengujian memakai data fiktif dan balasan tiruan. Pola baru bisa lolos dan pesan biasa bisa tertahan. Mode Monitor meneruskan data asli.</p></div>
+<a href="#demo" class="btn blue compact" id="tryGuard">Coba contoh OTP</a>
 </section>
 <div class="findings"><div><h2 id="auditTitle"></h2><p>Hasil pengujian lokal v0.1.1 dengan respons AI tiruan. Konfigurasi situs Anda belum diperiksa.</p></div>
 <dl><div><dt>Sebelum</dt><dd id="auditBefore"></dd></div><div><dt>Sesudah</dt><dd id="auditAfter"></dd></div><div><dt>p95 lokal</dt><dd id="auditTime"></dd></div></dl></div>
@@ -224,7 +231,7 @@
  <div class="wrap page">
  <div class="pagehead"><h1>Pasang di WordPress</h1><p>Gunakan WordPress 6.5 ke atas, PHP 8.0 ke atas, dan akun dengan akses untuk memasang plugin.</p></div>
 
-<div class="installLayout"><div class="downloadPanel"><img src="mark.svg" width="53" height="58" alt=""><h2>Redaksi-ID</h2><p>Versi 0.1.2 · GPLv2+</p><a href="redaksi-id.zip" class="btn blue" download><svg aria-hidden="true"><use href="#download"/></svg>Unduh plugin ZIP</a>
+<div class="installLayout"><div class="downloadPanel"><img src="mark.svg" width="53" height="58" alt=""><h2>Redaksi-ID</h2><p>Versi 0.2.0 · GPLv2+</p><a href="redaksi-id.zip" class="btn blue" download><svg aria-hidden="true"><use href="#download"/></svg>Unduh plugin ZIP</a>
 <label for="progress" id="progressText">0 dari 3 langkah selesai</label><progress id="progress" max="3" value="0"></progress>
 <p class="footnote">Centang langkah yang sudah Anda lakukan di WordPress.</p></div><div><ol class="flow checklist">
 <li><h3><label><input type="checkbox">Unggah berkas ZIP</label></h3><p>Di dasbor WordPress, buka <b>Plugin</b>, pilih <b>Tambah Plugin</b> lalu <b>Unggah Plugin</b>. Pilih berkas ZIP, pasang, dan aktifkan.</p></li>
@@ -246,7 +253,7 @@
 <details><summary>Apa bedanya Monitor dan Redaksi?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Monitor mencatat jenis dan jumlah temuan sambil tetap mengirim data asli. Redaksi mengganti temuan dengan token. Jika penyaringan gagal, Redaksi menghentikan pengiriman, sedangkan Monitor meneruskan isi asli. Kedua mode mensyaratkan HTTPS ke host terdaftar.</p></details>
 <details><summary>Apakah semua plugin AI terlindungi?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Hanya isi permintaan melalui WordPress HTTP API ke host yang didaftarkan yang diperiksa. Layanan bawaan adalah api.openai.com, api.anthropic.com, dan generativelanguage.googleapis.com. Panggilan langsung dari browser, cURL, dan SDK yang melewati API WordPress tidak tercakup. Gunakan respons utuh tanpa streaming dan tanpa fungsi eksternal.</p></details>
 <details><summary>Apa yang tersimpan di log?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Waktu, nama host, mode, jenis peristiwa, serta jenis dan jumlah temuan. Redaksi-ID tidak menyimpan isi pesan, nilai asli, atau kunci API di log. Plugin lain bisa memiliki kebijakan pencatatan sendiri.</p></details>
-<details><summary>Data apa yang belum dikenali?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Versi ini belum mendeteksi nama, alamat, atau nomor rekening berdasarkan konteks. Pola angka bisa tumpang tindih. Misalnya, 16 digit yang tidak cocok dengan NIK atau kartu bisa terbaca sebagai NPWP. Selalu periksa hasil dengan data uji.</p></details>
+<details><summary>Data apa yang belum dikenali?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Nama, alamat, diagnosis, dan sejumlah nomor memerlukan label atau kolom yang dikenali. Misalnya, tulis “Rekening: 0000001234”. Gambar, berkas, dan tulisan bebas tanpa pola yang cocok bisa luput. Pola angka bisa tumpang tindih. Misalnya, 16 digit yang tidak cocok dengan NIK atau kartu bisa terbaca sebagai NPWP. Selalu periksa hasil dengan data uji.</p></details>
 <details><summary>Apakah plugin menjamin kepatuhan hukum?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Tidak. Penyaringan dan log membantu pengelola meninjau aliran data. Tinjau juga kebijakan pemrosesan penyedia AI dan kebutuhan privasi situs Anda.</p></details>
 
 <details><summary>Bagaimana cara menguji chatbot?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Pakai halaman privat dan masukkan alamat fiktif seperti uji@example.test. Minta chatbot mengulang nilai itu. Periksa log pada waktu yang sama untuk memastikan EMAIL terdeteksi.</p></details>

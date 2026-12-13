@@ -622,3 +622,17 @@ progress::-webkit-progress-value{background:var(--blue);transition:width .4s}
   .comparison button progress,.comparison button span:last-child{grid-column:1/-1}
   .comparison button progress{margin:9px 0;height:7px}
 }
+
+#jenis-data .kindNav{margin-bottom:14px}
+#kindOptions{display:flex;align-items:center;justify-content:center;gap:4px 18px;flex-wrap:wrap;border-bottom:1px solid var(--rule);margin-bottom:30px}
+#kindOptions button{min-height:44px;color:var(--muted);font-size:.96rem;font-weight:650;padding:2px 4px 0;border-bottom:3px solid transparent}
+#kindOptions button[aria-pressed=true]{border-color:var(--blue);color:#1345c4}
+#kindOptions button:hover{color:var(--blue)}
+.sampleCard.held{background:linear-gradient(122deg,#294b78,#112846)}
+#testData:read-only{color:#536484}
+@media(max-width:720px){
+  #kindOptions{justify-content:start;gap:0 10px;margin-bottom:22px}
+  #kindOptions button{font-size:.89rem}
+  .kindLayout .cardArt{min-width:0}
+  #jenis-data .kindNav{margin-bottom:6px}
+}

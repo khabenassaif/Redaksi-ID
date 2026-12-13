@@ -1,6 +1,8 @@
 """Build the WordPress plugin for download without bundling tests or draft assets."""
 from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
+from build_policy import generate
+generate()
 
 root = Path(__file__).resolve().parent
 plugin = root / "plugin" / "redaksi-id"

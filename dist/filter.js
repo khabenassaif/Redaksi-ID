@@ -27,13 +27,13 @@ function typeOfValue(value,prefix) {
   if(validCard(digits))return 'KARTU';
   return tax && /^\d+$/.test(value)?'NPWP':null;
 }
+const detectionPattern=new RegExp(contextRule+'|'+pattern.source,'gi');
 function redact(text) {
-  const taken=new Set((text.match(/\[(?:HP|EMAIL|NIK|NPWP|KARTU)_\d+\]/gi)||[]).map(s=>s.toUpperCase()));
+  text=normalizeSensitive(text);
+  const taken=new Set((text.match(/\[[A-Z]+_\d+\]/gi)||[]).map(s=>s.toUpperCase()));
   const seq={}, values=new Map(), lookup=new Map();
   let count=0;
-  const masked=text.replace(pattern,(v,pos)=>{
-    const type=typeOfValue(v,text.slice(Math.max(0,pos-24),pos));
-    if(!type)return v;
+  function substitute(type,v){
     count++;
     const key=type+':'+v;
     if(lookup.has(key))return lookup.get(key);
@@ -45,6 +45,16 @@ function redact(text) {
     lookup.set(key,token);
     values.set(token,v);
     return token;
+  }
+  const masked=text.replace(detectionPattern,(whole,...args)=>{
+    const groups=args.at(-1),pos=args.at(-3);
+    for(const [type,value] of Object.entries(groups)){
+      if(value===undefined)continue;
+      const v=value.trimEnd();
+      return v?whole.slice(0,-value.length)+substitute(type,v)+value.slice(v.length):whole;
+    }
+    const type=typeOfValue(whole,text.slice(Math.max(0,pos-24),pos));
+    return type?substitute(type,whole):whole;
   });
   return {masked,values,count};
 }

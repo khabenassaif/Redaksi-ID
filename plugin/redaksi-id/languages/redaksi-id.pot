@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Redaksi-ID 0.1.2\n"
+"Project-Id-Version: Redaksi-ID 0.2.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "X-Domain: redaksi-id\n"
 
@@ -152,5 +152,17 @@ msgid "Izinkan pemulihan satu email atau nomor HP dari pesan terakhir pengunjung
 msgstr ""
 
 #: admin.php
-msgid "Biarkan opsi ini mati untuk privasi maksimum. Jika diaktifkan, satu token kontak harus menjadi seluruh jawaban akhir. NIK, NPWP dan kartu tetap disamarkan."
+msgid "Biarkan opsi ini mati untuk privasi maksimum. Jika diaktifkan, hanya satu token email atau nomor HP yang dapat dipulihkan sebagai seluruh jawaban akhir. Semua jenis lain tetap disamarkan."
+msgstr ""
+
+#: admin.php
+msgid "Cakupan data sensitif"
+msgstr ""
+
+#: admin.php
+msgid "Redaksi mengenali 18 jenis data. Gunakan label seperti Nama, Alamat, Tanggal lahir, KK, Paspor, SIM, NISN, NIM, Rekening, VA, BPJS, Nomor RM dan Diagnosis diikuti tanda titik dua. Pisahkan setiap kolom dengan titik koma atau baris baru."
+msgstr ""
+
+#: admin.php
+msgid "Pesan dan balasan yang terdeteksi memuat OTP, PIN, CVV, kata sandi, kunci API atau token sesi ditahan di mode Redaksi. Hindari memasukkan data asli. Pola tanpa label bisa luput."
 msgstr ""

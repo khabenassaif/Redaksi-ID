@@ -8,6 +8,7 @@ final class Guard {
     private int $bytes = 0;
     private string $tail = '';
     private bool $changed = false;
+    private ?Filter $redactor = null;
 
     // Narrow signals only. The privacy boundary does not depend on matching these phrases.
     private const RULES = [
@@ -20,7 +21,7 @@ final class Guard {
         if (!is_string($body)) return $body;
         if (strlen($body)>1048576) throw new \RuntimeException('limit');
         if (!preg_match('/^\s*[\[\{"]/', $body)) return $body;
-        if (preg_match('/^\s*\[(?:HP|EMAIL|NIK|NPWP|KARTU)_\d+\]/', $body)) return $body;
+        if (Filter::startsWithToken($body)) return $body;
         return json_decode($body,false,64,JSON_THROW_ON_ERROR | JSON_BIGINT_AS_STRING);
     }
 
@@ -29,6 +30,7 @@ final class Guard {
         if (!preg_match('//u',$text)) throw new \RuntimeException('format');
         $clean = preg_replace('/[\p{Cf}\x00-\x08\x0b\x0c\x0e-\x1f]/u','',html_entity_decode($text,ENT_QUOTES|ENT_HTML5,'UTF-8'));
         if ($clean===null) throw new \RuntimeException('format');
+        $clean = Filter::normalize($clean);
         $normalized = preg_replace('/[^a-z0-9]+/', ' ', strtolower($clean));
         if ($normalized===null) throw new \RuntimeException('format');
         $phrase = trim($this->tail.' '.$normalized);
@@ -36,7 +38,7 @@ final class Guard {
             if (preg_match($rule,$phrase)!==0) throw new \DomainException('policy');
         }
         $this->tail=substr($phrase,-120);
-        if (preg_match('~(?:\b(?:bearer|api[_ -]?key|access[_ -]?token|password|kata sandi)(?:\s*[:=]\s*|\s+)[a-z0-9_.-]{16,}|\b(?:sk-|AIza|AQ\.|ghp_)[a-z0-9_-]{24,}|-----BEGIN (?:RSA |EC )?PRIVATE KEY-----)~i',$clean)!==0)
+        if (preg_match('~'.Policy::SECRETS.'~iu',$clean)!==0)
             throw new \DomainException('secret');
         if ($reply && preg_match('~(?:<\s*(?:script|iframe|img|svg|object|embed|form|link|meta|style)\b|!\s*\[|\]\s*\(\s*(?:javascript|data):|\bon(?:load|error)\s*=)~i',$clean)!==0)
             throw new \DomainException('active');
@@ -44,25 +46,29 @@ final class Guard {
 
     private function inspect($node, bool $reply, int $depth=0, string $field='') {
         if (++$this->nodes>20000 || $depth>64) throw new \RuntimeException('limit');
-        if (is_string($node)) {
-            $this->checkText($node,$reply);
-            if ($reply && in_array($field,['text','content','outputtext','message','refusal',''],true)) {
-                $result=(new Filter())->redact($node);
+        if (in_array($field,Policy::BLOCK,true) && !in_array($node,[null,'',false,[]],true))
+            throw new \DomainException('secret');
+        $typed=isset(Policy::FIELDS[$field]);
+        if (is_string($node)||($typed&&(is_int($node)||is_float($node)))) {
+            $this->checkText((string)$node,$reply);
+            if ($reply && ($typed || in_array($field,['text','content','outputtext','message','refusal','answer','reply','output','summary','description','result',''],true))) {
+                $this->redactor??=new Filter();
+                $result=$this->redactor->redact((string)$node,$field);
                 if ($node!==$result) $this->changed=true;
                 return $result;
             }
         } elseif (is_array($node)||$node instanceof \stdClass) {
             if (is_object($node)) $node=clone $node;
             foreach ($node as $key=>$value) {
-                $k=strtolower(str_replace(['_','-'],'',(string)$key));
-                if (!$reply && $depth===0 && in_array($k,['authorization','apikey','xapikey','accesstoken','secret','password'],true)) continue;
+                $k=Filter::key((string)$key);
+                if (!$reply && $depth===0 && in_array($k,['authorization','apikey','xapikey','accesstoken','secret'],true)) continue;
                 if (!empty($value) && in_array($k,['toolcalls','toolcall','functioncall','executablecode','codeexecutionresult','tooluse','servertooluse','mcpcall'],true))
                     throw new \DomainException('action');
                 if (!$reply && $depth===0 && !empty($value) && in_array($k,['stream','tools','functions'],true))
                     throw new \DomainException('unsupported');
                 if ($k==='type' && is_string($value) && preg_match('/(?:^|_)(?:tool_use|tool_call|function_call|computer_call|mcp_call|code_interpreter_call|web_search_call|file_search_call|custom_tool_call)(?:_|$)/i',$value))
                     throw new \DomainException('action');
-                $item=$this->inspect($value,$reply,$depth+1,is_int($key)?$field:$k);
+                $item=$this->inspect($value,$reply,$depth+1,is_int($key)||($typed&&!in_array($k,Policy::BLOCK,true))?$field:$k);
                 if ($reply) {
                     if (is_array($node)) $node[$key]=$item;
                     else $node->{$key}=$item;

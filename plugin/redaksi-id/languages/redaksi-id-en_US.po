@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Redaksi-ID 0.1.2\n"
+"Project-Id-Version: Redaksi-ID 0.2.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "X-Domain: redaksi-id\n"
 "Language: en_US\n"
@@ -153,5 +153,17 @@ msgid "Izinkan pemulihan satu email atau nomor HP dari pesan terakhir pengunjung
 msgstr "Allow recovery of a single email address or phone number from the last visitor message."
 
 #: admin.php
-msgid "Biarkan opsi ini mati untuk privasi maksimum. Jika diaktifkan, satu token kontak harus menjadi seluruh jawaban akhir. NIK, NPWP dan kartu tetap disamarkan."
-msgstr "Leave this off for maximum privacy. If enabled, the entire final answer must consist of one contact token. National IDs, tax IDs and card numbers stay masked."
+msgid "Biarkan opsi ini mati untuk privasi maksimum. Jika diaktifkan, hanya satu token email atau nomor HP yang dapat dipulihkan sebagai seluruh jawaban akhir. Semua jenis lain tetap disamarkan."
+msgstr "Leave this off for maximum privacy. When enabled, only one email or phone token can be recovered as the entire final response. All other types stay masked."
+
+#: admin.php
+msgid "Cakupan data sensitif"
+msgstr "Sensitive data coverage"
+
+#: admin.php
+msgid "Redaksi mengenali 18 jenis data. Gunakan label seperti Nama, Alamat, Tanggal lahir, KK, Paspor, SIM, NISN, NIM, Rekening, VA, BPJS, Nomor RM dan Diagnosis diikuti tanda titik dua. Pisahkan setiap kolom dengan titik koma atau baris baru."
+msgstr "Redaction recognizes 18 data types. Label names, addresses, dates of birth, family cards, passports, driver licenses, student IDs, bank and virtual accounts, health insurance, medical record numbers and diagnoses. Follow each Indonesian label with a colon and separate fields with a semicolon or line break."
+
+#: admin.php
+msgid "Pesan dan balasan yang terdeteksi memuat OTP, PIN, CVV, kata sandi, kunci API atau token sesi ditahan di mode Redaksi. Hindari memasukkan data asli. Pola tanpa label bisa luput."
+msgstr "Redaction holds messages and replies with recognized one-time codes, PINs, CVV codes, passwords, API keys or session tokens. Use synthetic data. Unlabelled values can be missed."
