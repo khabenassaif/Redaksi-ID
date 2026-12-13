@@ -1,0 +1,74 @@
+'use strict';
+(()=>{
+  const el=id=>document.getElementById(id);
+  const kit='redaksi-kit.zip',download='Unduh kit Node.js',version='Node.js 22+ · Kit v0.3.0';
+  const platforms={
+    web:{title:'Draf privat di browser',version:'Chrome dan Edge desktop · v0.3.0',file:'redaksi-extension.zip',download:'Unduh ekstensi ZIP',
+      what:'Tulis di jendela ekstensi. Periksa token yang menggantikan data pribadi sebelum memindahkan hasilnya ke ChatGPT atau Gemini.',
+      steps:['Ekstrak ZIP, lalu buka halaman Ekstensi di browser.','Aktifkan Mode pengembang dan pilih Load unpacked. Pilih folder yang berisi manifest.json.','Buka chatgpt.com atau gemini.google.com. Klik ikon Redaksi-ID dan pilih Isi contoh.'],
+      hint:'Ubah contoh untuk melihat teks yang bisa Anda masukkan ke kolom chat.',
+      limit:'Teks yang langsung diketik di situs, lampiran, dan balasan berada di luar jangkauan ekstensi. Periksa hasil sebelum menyalin.'},
+    agent:{title:'Middleware dan MCP',version,file:kit,download,
+      what:'Gunakan middleware sebelum model membaca pesan. Alat MCP dapat menyaring teks lokal atau mengirim hasil melalui gateway yang memiliki izin.',
+      steps:['Ekstrak kit dan jalankan node smoke.mjs di terminal.','Salin entri mcp.example.json ke klien MCP. Sesuaikan jalur absolut menuju mcp.mjs.','Mulai dengan redact_text. Untuk send_protected, konfigurasikan token klien dan penyedia sesuai README.md.'],
+      hint:'Coba ubah izin klien. Permintaan hanya boleh menuju penyedia yang sama dengan izinnya.',
+      limit:'Pemanggilan alat MCP setelah prompt dibaca model tidak menghapus paparan sebelumnya. Mulai penyaringan di aplikasi pengirim.'},
+    local:{title:'Proxy lokal untuk teks',version,file:kit,download,
+      what:'Hubungkan aplikasi ke layanan di perangkat Anda. Rute /v1/redact hanya menyaring teks dan tidak memerlukan kunci penyedia.',
+      steps:['Ekstrak kit. Jalankan node setup.mjs grant redact di terminal privat.','Jalankan node server.mjs untuk membuka 127.0.0.1 pada port 8787.','Ikuti README.md untuk mengatur token klien, lalu uji dengan node client.mjs.'],
+      hint:'Lihat contoh keluaran JSON dari rute penyaringan lokal.',
+      limit:'Proxy hanya memproses aplikasi yang diarahkan kepadanya. Format chat mendukung satu pesan teks tanpa streaming.'},
+    gateway:{title:'Gateway HTTPS untuk backend',version,file:kit,download,
+      what:'Backend situs mengirim teks dan alias penyedia. Gateway memeriksa izin klien, memilih kunci dari penyimpanan terenkripsi, lalu menyaring jawaban.',
+      steps:['Siapkan sertifikat TLS dan nama host sesuai README.md.','Daftarkan kunci di terminal gateway dan buat izin terpisah untuk setiap klien.','Jalankan node server.mjs --https. Panggil /v1/chat dari backend Anda.'],
+      hint:'Bandingkan izin klien dan tujuan. Kunci penyedia tidak dimasukkan ke dalam isi pesan.',
+      limit:'Gateway perlu dijalankan di server Anda. Jangan simpan token klien di JavaScript publik. Permintaan penyedia bisa berbiaya.'},
+    wp:{title:'Plugin untuk WordPress',version:'WordPress 6.5+ · Plugin v0.2.0',file:'redaksi-id.zip',download:'Unduh plugin ZIP',
+      what:'Saring isi permintaan dari plugin AI yang memakai WordPress HTTP API. Gunakan mode Redaksi agar data yang dikenali diganti dengan token.',
+      steps:['Unggah ZIP melalui menu Plugin, lalu aktifkan.','Periksa daftar host di Pengaturan › Redaksi-ID.','Matikan streaming dan fungsi eksternal di plugin AI. Periksa log menggunakan pesan fiktif.'],
+      hint:'Ilustrasi pesan keluar dalam mode Redaksi tanpa pemulihan kontak.',
+      limit:'Plugin hanya memeriksa host terdaftar. Mode Monitor mengirim pesan asli. Gunakan Redaksi untuk percakapan publik.'}
+  };
+  let selected='web';
+  const sample='Kirim bukti ke uji@example.test untuk rekening 0000012345.',secret='Kode OTP: 000000';
+  const draft=el('draftSample');
+  function preview(){
+    const text=draft.value,ref=el('target').value,scope=el('scope').value;
+    const denied=!el('scopeSelectors').hidden&&ref!==scope;
+    const data=screenText(text);
+    const held=data.status==='blocked';
+    const empty=!text.trim();
+    el('toggleSecret').textContent=text===secret?'Contoh biasa':'Coba OTP';
+    el('accessResult').classList.toggle('refused',!empty&&(denied||held));
+    el('verdictTitle').textContent=empty?'Menunggu contoh':denied?'Izin ditolak':held?'Pesan ditahan':selected==='local'?'Hasil JSON':
+      el('scopeSelectors').hidden?'Pratinjau hasil':'Izin sesuai · '+(ref==='gemini'?'Gemini':'OpenAI');
+    el('verdictBody').textContent=empty?'Masukkan pesan fiktif.':denied?'Pilih izin yang sesuai dengan tujuan sebelum mengirim.':
+      held?'Periksa rahasia akses, format, atau instruksi berisiko.':selected==='local'?JSON.stringify(data,null,2):data.text;
+  }
+  function show(key){
+    selected=Object.hasOwn(platforms,key)?key:'web';
+    const p=platforms[selected];
+    for(const btn of document.querySelectorAll('[data-platform]'))btn.setAttribute('aria-pressed',String(btn.dataset.platform===selected));
+    for(const [name,value] of Object.entries({channel:p.title,release:p.version,what:p.what,scopeHelp:p.hint,limitNote:p.limit}))
+      el(name).textContent=value;
+    el('how').replaceChildren(...p.steps.map(t=>{const li=document.createElement('li');li.textContent=t;return li;}));
+    el('getPackage').href=p.file;
+    el('getPackage').querySelector('span').textContent=p.download;
+    el('specific').hidden=selected!=='wp';
+    el('scopeSelectors').hidden=!['gateway','agent'].includes(selected);
+    el('scenarioTitle').textContent=el('scopeSelectors').hidden?'Simulasi lokal':'Simulasi izin akses';
+    preview();
+  }
+  for(const b of document.querySelectorAll('[data-platform]'))b.onclick=()=>{
+    history.replaceState(null,'','#integrasi/'+b.dataset.platform);
+    show(b.dataset.platform);
+  };
+  draft.value=sample;
+  draft.oninput=el('scope').onchange=el('target').onchange=preview;
+  el('toggleSecret').onclick=()=>{draft.value=draft.value===secret?sample:secret;preview();};
+  function refresh(){
+    const [route,key]=location.hash.slice(1).split('/');
+    if(route==='integrasi')show(key);
+  }
+  window.addEventListener('hashchange',refresh);refresh();
+})();

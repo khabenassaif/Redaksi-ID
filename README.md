@@ -1,6 +1,55 @@
-# Redaksi-ID v0.2.0
+# Redaksi-ID • Integrasi v0.3.0 dan plugin WordPress v0.2.0
 
-Halaman produk, demo yang berjalan lokal, dan plugin PHP untuk penyaringan data pribadi di WordPress. Bahasa utama Indonesia. Katalog terjemahan en_US ada di direktori languages.
+[Buka halaman Integrasi](https://redaksi-id.windynarwhal128.chatgpt.site/#integrasi) untuk mencoba penyaringan dan simulasi izin dengan contoh fiktif. Pengujian di situs berlangsung lokal. Situs unduhan tidak menyimpan kunci dan tidak menyediakan API publik.
+
+| Pemakaian | Sumber dan panduan | Paket |
+|---|---|---|
+| WordPress | [Pengaturan dan cakupan](plugin/redaksi-id/readme.txt) | [Plugin v0.2.0](dist/redaksi-id.zip) |
+| ChatGPT dan Gemini Web | [Draf privat untuk Chrome dan Edge](extension/README.md) | [Ekstensi MV3](dist/redaksi-extension.zip) |
+| Agen AI | [Middleware dan MCP stdio](platform/README.md#mcp-melalui-stdio) | [Kit Node.js](dist/redaksi-kit.zip) |
+| Aplikasi lokal | [Proxy aplikasi di loopback](platform/README.md#mulai-dari-penyaringan-lokal) | [Kit Node.js](dist/redaksi-kit.zip) |
+| Backend web | [Gateway HTTPS dengan token klien](platform/README.md#api-gateway-untuk-backend-website) | [Kit Node.js](dist/redaksi-kit.zip) |
+
+Plugin WordPress tetap independen. Ekstensi hanya memproses teks yang ditulis di pop-up. Middleware menyaring teks sebelum model menerimanya. Alat MCP tidak dapat membatalkan paparan prompt yang sudah lebih dahulu dibaca model. Integrasi baru menerima teks biasa hingga 8.192 unit UTF-16, satu pesan per permintaan. Lampiran, riwayat, streaming, serta penerusan pemanggilan fungsi berada di luar cakupan. Filter berbasis pola bisa luput atau menahan teks biasa.
+
+### Keputusan akses agen
+
+~~~mermaid
+flowchart TD
+    A[Pesan aplikasi] --> B{Izin klien sesuai?}
+    B -->|Tidak| C[Tolak tanpa meneruskan]
+    B -->|Ya| D{Pemeriksaan teks}
+    D -->|Ditahan| C
+    D -->|Lolos| E[Samarkan temuan]
+    E --> F{Hanya penyaringan?}
+    F -->|Ya| G[Kembalikan hasil lokal]
+    F -->|Tidak| H[Gunakan kunci penyedia di server]
+    H --> I[Periksa balasan]
+    I -->|Ditahan| C
+    I -->|Lolos| J[Kembalikan teks tersaring]
+~~~
+
+Gateway tidak menerima URL tujuan dari model. Izin redact tidak dapat memanggil penyedia. Izin gemini atau openai hanya mengaktifkan penyedia yang sesuai jika operator menyiapkan model dan kunci di vault lokal. Alat MCP untuk pengiriman memerlukan konfigurasi terpisah. Batasi akses host agen ke berkas server, shell dan lingkungan proses.
+
+### Membangun dan menguji paket
+
+Diperlukan Python 3, Node.js 22+ dan OpenSSL untuk pengujian HTTPS. Jalankan dari akar repo. Berkas engine.mjs dibentuk secara lokal dari sumber web dan disertakan di kedua ZIP.
+
+~~~sh
+python build_platform.py
+node platform/smoke.mjs
+node --test tests/platform/integration.mjs
+node tests/demo.cjs
+node tests/critical.cjs
+~~~
+
+Untuk mengecek interoperabilitas dengan SDK resmi, pasang @modelcontextprotocol/sdk versi 1.x dalam lingkungan uji dan jalankan perintah berikut.
+
+~~~sh
+node tests/platform/sdk.mjs platform/mcp.mjs
+~~~
+
+[Hasil uji v0.3.0](research/results/platform-030.json) mencakup pengujian lokal dengan editor tiruan dan respons AI buatan. Uji CLI menggunakan vault sementara. Pengujian paket ini tidak memverifikasi akun, editor produksi, HTTPS pada hosting atau Docker. Rujukan implementasi meliputi [izin activeTab](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab), [transport MCP](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports), [alat MCP](https://modelcontextprotocol.io/specification/2025-11-25/server/tools), [panduan pengelolaan rahasia OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html) dan [keamanan REST](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html).
 
 ## Cakupan v0.2.0
 
@@ -47,7 +96,7 @@ Filter pola bisa salah mendeteksi atau melewatkan instruksi. Perlindungan hanya 
 
 ## Demo publik
 
-[Buka Redaksi-ID](https://redaksi-id.windynarwhal128.chatgpt.site/). Delapan layar dapat dibuka dengan tautan langsung di browser. Gunakan `#awal`, `#demo`, `#cara-kerja`, `#jenis-data`, `#cakupan`, `#log`, `#instalasi` dan `#faq`. Tombol kembali dan maju mengikuti perpindahan layar.
+[Buka Redaksi-ID](https://redaksi-id.windynarwhal128.chatgpt.site/). Sembilan layar dapat dibuka dengan tautan langsung di browser. Gunakan `#awal`, `#demo`, `#cara-kerja`, `#jenis-data`, `#cakupan`, `#log`, `#instalasi`, `#integrasi` dan `#faq`. Tombol kembali dan maju mengikuti perpindahan layar.
 
 Gunakan pesan fiktif. Simulasi berjalan di browser tanpa memanggil penyedia AI. Mode Monitor memperlihatkan teks asli. Saat kembali ke beranda, pratinjau kembali menyamarkan data. Log demo menyimpan maksimal 100 catatan metadata dalam memori hingga halaman dimuat ulang. Unduhan CSV hanya memuat baris yang lolos filter. Fitur ini khusus demo dan tidak mengubah log WordPress.
 

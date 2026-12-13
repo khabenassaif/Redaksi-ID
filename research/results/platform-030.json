@@ -1,0 +1,37 @@
+{
+  "version": "0.3.0",
+  "node": "v24.24.0",
+  "scope": "loopback, temporary vault, synthetic texts, AI responses and editor fixtures",
+  "passed_groups": 12,
+  "groups": [
+    "Shared JavaScript engine passes the historical and critical examples",
+    "Middleware withholds blocked input and protects returned text",
+    "Vault uses randomized authenticated encryption, separate references and explicit rotation",
+    "Grant files contain only token hash and scope, revocation applies without restart",
+    "Gateway denies absent token, wrong privileges, browser requests, wrong shapes and oversized texts",
+    "Local privacy proxy and both chat formats send only masked data",
+    "Rate limit and provider-disabled defaults enforced",
+    "Fixed provider adapters handle signed headers, safe errors and no untrusted function execution",
+    "HTTPS gateway validates a test certificate on loopback and filters the body",
+    "MCP defaults to local redaction, blocked calls do not echo sensitive text",
+    "MCP opt-in forwards only the protected text to the authorized reference",
+    "Extension restricts destinations, does not replace existing drafts or send messages (fixture editors)"
+  ],
+  "additional": [
+    "MCP SDK 1.32.2 initialize, list tools, redaction and blocked input",
+    "Unpacked CLI grant, concealed input, unlock, local client, revoke and 401",
+    "Popup HTML preview, synthetic input and OTP blocking",
+    "Web preview at desktop and 360 px"
+  ],
+  "untested": [
+    "live provider calls",
+    "extension installation and third-party editor behavior",
+    "public gateway hosting",
+    "Docker runtime"
+  ],
+  "sha256": {
+    "redaksi-id.zip": "e3062fea04261bcff3c98ce471010f0c5895bd602c5dd80a685bab743afc91da",
+    "redaksi-extension.zip": "dc47edc2ae61bb2426f1c9945f3a270d85f881ec56a08059583be30faf55565b",
+    "redaksi-kit.zip": "01eaa0e7413a4db7c4a2660d14d87162c145c354bb165907356eb97e00e88aaf"
+  }
+}

@@ -4,11 +4,11 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'">
-<meta name="description" content="Coba penyaringan NIK, nomor HP, email, NPWP, dan kartu kredit secara lokal. Pasang Redaksi-ID untuk plugin AI di WordPress.">
-<title>Redaksi-ID · Privasi untuk AI di WordPress</title>
+<meta name="description" content="Saring data pribadi untuk WordPress, ChatGPT, Gemini, agen AI dan aplikasi Anda. Coba simulasi lokal dan unduh paket integrasi.">
+<title>Redaksi-ID · Privasi untuk percakapan AI</title>
 <link rel="icon" href="mark.svg"><link rel="preload" href="jakarta.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script src="regions.js" defer></script><script src="policy.js" defer></script><script src="filter.js" defer></script><script src="benchmark.js" defer></script><script src="study.js" defer></script><script src="guard.js" defer></script><script src="app.js" defer></script>
+<script src="regions.js" defer></script><script src="policy.js" defer></script><script src="filter.js" defer></script><script src="benchmark.js" defer></script><script src="study.js" defer></script><script src="guard.js" defer></script><script src="portable.js" defer></script><script src="app.js" defer></script><script src="integrations.js" defer></script>
 </head>
 <body id="awal">
 <svg aria-hidden="true" class="sprites" xmlns="http://www.w3.org/2000/svg">
@@ -45,8 +45,8 @@
 <nav id="nav" aria-label="Utama">
 <a href="#awal">Beranda</a><a href="#demo">Demo</a><a href="#log">Uji &amp; log</a>
 <div class="more"><button id="more" aria-expanded="false" aria-controls="sub">Jelajahi <svg aria-hidden="true"><use href="#down"/></svg></button>
-<div id="sub"><a href="#cara-kerja"><svg aria-hidden="true"><use href="#layers"/></svg>Cara kerja</a><a href="#jenis-data"><svg aria-hidden="true"><use href="#idcard"/></svg>Jenis data</a><a href="#cakupan"><svg aria-hidden="true"><use href="#world"/></svg>Cek cakupan</a></div></div>
-<a href="#instalasi">Instalasi</a><a href="#faq">FAQ</a></nav>
+<div id="sub"><a href="#cara-kerja"><svg aria-hidden="true"><use href="#layers"/></svg>Cara kerja</a><a href="#jenis-data"><svg aria-hidden="true"><use href="#idcard"/></svg>Jenis data</a><a href="#cakupan"><svg aria-hidden="true"><use href="#world"/></svg>Cek cakupan</a><a href="#faq"><svg aria-hidden="true"><use href="#info"/></svg>FAQ</a></div></div>
+<a href="#integrasi">Integrasi</a><a href="#instalasi">Instalasi</a></nav>
 <a class="btn dark" download href="redaksi-id.zip"><svg><use href="#download"/></svg>Unduh plugin</a>
 <button id="hamburger" aria-controls="nav" aria-label="Buka navigasi" aria-expanded="false"><svg><use href="#menu"/></svg></button>
 </div></header>
@@ -54,8 +54,8 @@
 <div class="view" id="beranda" data-title="Beranda"><section class="hero"><div class="wrap intro">
 <div class="pitch">
 <h1>Saring data pribadi<br><span>sebelum ke AI.</span></h1>
-<p>Redaksi-ID menyamarkan 18 jenis data di WordPress dan menahan pesan yang terdeteksi memuat rahasia seperti PIN atau OTP sebelum dikirim ke AI.</p>
-<div class="actions"><a class="btn blue" href="#demo"><svg><use href="#play"/></svg>Coba demo</a><a class="btn light" href="#instalasi"><svg><use href="#book"/></svg>Panduan instalasi</a></div>
+<p>Samarkan 18 jenis data dan tahan pesan yang memuat pola rahasia seperti PIN atau OTP. Gunakan di WordPress, browser, agen AI, atau aplikasi Anda.</p>
+<div class="actions"><a class="btn blue" href="#demo"><svg><use href="#play"/></svg>Coba demo</a><a class="btn light" href="#integrasi"><svg><use href="#layers"/></svg>Pilih integrasi</a></div>
 <div class="providers"><span>Layanan bawaan</span><a href="#cakupan" data-host="openai" aria-label="Cek cakupan OpenAI"><img src="openai.svg" alt="">OpenAI</a><a href="#cakupan" data-host="anthropic" aria-label="Cek cakupan Anthropic"><img src="anthropic.svg" alt="">Anthropic</a><a href="#cakupan" data-host="gemini" aria-label="Cek cakupan Gemini"><img src="gemini.svg" alt="">Gemini</a></div>
 </div>
 <div class="diagram" role="group" aria-label="Redaksi-ID melindungi pesan dengan mengganti data pribadi menjadi token NIK, email, dan nomor HP.">
@@ -227,7 +227,44 @@
 <p id="noHelp">Jalankan demo atau muat tiga contoh untuk melihat cara membaca log.</p>
 <button class="btn light compact" id="seed">Muat contoh</button></div></div>
 <div class="edge"><p role="status" id="rowCount"></p><a href="#demo">Buka demo</a></div></div>
- </div></section><section id="instalasi" class="view" hidden data-title="Instalasi">
+ </div></section><section class="view" id="integrasi" data-title="Integrasi" hidden>
+<div class="wrap page">
+<div class="pagehead"><h1>Pilih jalur integrasi</h1>
+<p>Saring teks sebelum sampai ke model. Pilih tempat Anda menulis pesan atau aplikasi yang mengirimnya.</p></div>
+<div role="group" aria-label="Pilih platform" class="platforms">
+<button data-platform="web"><svg aria-hidden="true"><use href="#world"/></svg>ChatGPT &amp; Gemini</button>
+<button data-platform="agent"><svg aria-hidden="true"><use href="#layers"/></svg>Agen AI</button>
+<button data-platform="local"><svg aria-hidden="true"><use href="#panel"/></svg>Aplikasi lokal</button>
+<button data-platform="gateway"><svg aria-hidden="true"><use href="#lock"/></svg>API Gateway</button>
+<button data-platform="wp"><svg aria-hidden="true"><use href="#book"/></svg>WordPress</button>
+</div>
+<div class="setupSplit">
+<div class="platformGuide">
+<span id="release"></span>
+<h2 id="channel"></h2><p id="what"></p>
+<ol id="how"></ol>
+<a id="getPackage" download class="btn blue compact"><svg aria-hidden="true"><use href="#download"/></svg><span></span></a>
+<a id="specific" href="#instalasi" hidden>Panduan WordPress</a>
+</div>
+<div class="accessDemo">
+<h2 id="scenarioTitle">Simulasi lokal</h2><p id="scopeHelp"></p>
+<div id="scopeSelectors" hidden>
+<label>Izin klien<span class="select"><select id="scope"><option value="redact">Hanya saring</option><option value="gemini">Gemini</option><option value="openai">OpenAI</option></select><svg aria-hidden="true"><use href="#down"/></svg></span></label>
+<label>Tujuan<span class="select"><select id="target"><option value="gemini">Gemini</option><option value="openai">OpenAI</option></select><svg aria-hidden="true"><use href="#down"/></svg></span></label>
+</div>
+<div class="demoInputTitle"><label for="draftSample">Pesan fiktif</label><button id="toggleSecret" class="utility">Coba OTP</button></div>
+<textarea rows="3" autocomplete="off" spellcheck="false" maxlength="1500" id="draftSample"></textarea>
+<div id="accessResult" role="status"><strong id="verdictTitle"></strong><p id="verdictBody"></p></div>
+<p class="localOnly">Simulasi ini tidak mengirim pesan atau mengakses kunci API.</p>
+</div></div>
+<div class="edge"><p id="limitNote"></p><a href="#jenis-data">Lihat pola data</a></div>
+<details><summary>Bagaimana agen memakai kunci tanpa melihat isinya?<svg aria-hidden="true"><use href="#plus"/></svg></summary>
+<p>Pengelola memasukkan kunci lewat terminal server. Server menyimpannya dalam berkas terenkripsi. Ketika klien mengirim pesan, gateway memeriksa izin lalu memilih kunci untuk penyedia yang disetujui. Model hanya menerima isi pesan yang lolos penyaringan. Jangan beri agen akses ke terminal atau berkas server.</p></details>
+<details><summary>Apa yang sudah diuji?<svg aria-hidden="true"><use href="#plus"/></svg></summary>
+<p>Pengujian lokal mencakup penyaringan dua arah, penyimpanan kunci, pencabutan izin klien, koneksi HTTPS, pembatasan permintaan, dan klien MCP. Balasan penyedia dan editor web diuji dengan simulasi. ZIP ekstensi perlu dipasang sendiri. Server dan akun penyedia tidak disediakan oleh demo ini.</p></details>
+</div>
+</section>
+<section id="instalasi" class="view" hidden data-title="Instalasi">
  <div class="wrap page">
  <div class="pagehead"><h1>Pasang di WordPress</h1><p>Gunakan WordPress 6.5 ke atas, PHP 8.0 ke atas, dan akun dengan akses untuk memasang plugin.</p></div>
 
@@ -250,6 +287,7 @@
 <div class="faqlayout"><div><label class="search"><svg aria-hidden="true"><use href="#magnifier"/></svg><input type="search" id="search" aria-label="Cari pertanyaan" placeholder="Cari pertanyaan…"></label>
 <p class="footnote" id="matches" role="status"></p><a class="deep" href="#cakupan">Cek cakupan plugin</a></div>
 <div class="questions">
+<details><summary>Apakah bisa dipakai di luar WordPress?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Ya. Gunakan ekstensi untuk menyiapkan draf ChatGPT dan Gemini Web. Untuk agen AI, aplikasi lokal atau backend web, unduh kit Node.js di <a href="#integrasi">halaman integrasi</a>. Setiap jalur harus diaktifkan terpisah.</p></details>
 <details><summary>Apa bedanya Monitor dan Redaksi?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Monitor mencatat jenis dan jumlah temuan sambil tetap mengirim data asli. Redaksi mengganti temuan dengan token. Jika penyaringan gagal, Redaksi menghentikan pengiriman, sedangkan Monitor meneruskan isi asli. Kedua mode mensyaratkan HTTPS ke host terdaftar.</p></details>
 <details><summary>Apakah semua plugin AI terlindungi?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Hanya isi permintaan melalui WordPress HTTP API ke host yang didaftarkan yang diperiksa. Layanan bawaan adalah api.openai.com, api.anthropic.com, dan generativelanguage.googleapis.com. Panggilan langsung dari browser, cURL, dan SDK yang melewati API WordPress tidak tercakup. Gunakan respons utuh tanpa streaming dan tanpa fungsi eksternal.</p></details>
 <details><summary>Apa yang tersimpan di log?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Waktu, nama host, mode, jenis peristiwa, serta jenis dan jumlah temuan. Redaksi-ID tidak menyimpan isi pesan, nilai asli, atau kunci API di log. Plugin lain bisa memiliki kebijakan pencatatan sendiri.</p></details>
@@ -261,5 +299,5 @@
 <details><summary>Apakah demo memerlukan kunci API?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Tidak. Demo menggunakan simulasi di browser. Koneksi ke penyedia AI sungguhan diatur terpisah pada plugin AI Anda. Jangan tulis kunci API di kolom pesan.</p></details>
 <button class="btn light compact" id="resetSearch" hidden>Hapus pencarian</button></div></div>
  </div></section></main>
-<footer><div class="wrap"><a class="brand" href="#awal"><img src="mark.svg" alt="" width="27" height="30">Redaksi-ID</a><span>Plugin privasi untuk WordPress · GPLv2+</span><button id="toTop">Kembali ke atas</button></div></footer>
+<footer><div class="wrap"><a class="brand" href="#awal"><img src="mark.svg" alt="" width="27" height="30">Redaksi-ID</a><span>Privasi untuk percakapan AI · GPLv2+</span><button id="toTop">Kembali ke atas</button></div></footer>
 </body></html>

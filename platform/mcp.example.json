@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "redaksi-id": {
+      "command": "node",
+      "args": ["/absolute/path/to/redaksi-kit/mcp.mjs"]
+    }
+  }
+}

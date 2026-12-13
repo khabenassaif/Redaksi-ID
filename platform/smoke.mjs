@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {screen,protect} from './middleware.mjs';
+let sent=[];
+const run=protect(async text=>{sent.push(text);return 'Kontak: balik@example.test';});
+assert.equal((await run('OTP: 000000')).status,'blocked');
+assert.equal(sent.length,0);
+assert.equal((await run('Halo uji@example.test')).text,'Kontak: [EMAIL_1]');
+assert.deepEqual(sent,['Halo [EMAIL_1]']);
+assert.equal(screen('NIM: TI-2026-0001').text,'NIM: [NIM_1]');
+console.log('Penyaringan lokal, penahanan rahasia dan balasan lulus.');

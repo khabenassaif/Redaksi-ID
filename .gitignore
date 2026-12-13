@@ -5,3 +5,8 @@ __pycache__/
 .env
 .env.*
 node_modules/
+/platform/engine.mjs
+*.pem
+*.key
+*.vault
+.redaksi-id/
