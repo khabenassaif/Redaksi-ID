@@ -51,11 +51,13 @@ function route(initial=false){
   }
   more.classList.toggle('here',!!$('#sub [aria-current]'));
   document.title=home?originalTitle:current.dataset.title+' · Redaksi-ID';
+  if(current.id==='privasi')privacy.show(section);else privacy.root.replaceChildren();
   if(!initial) $('#utama').focus({preventScroll:true});
   window.scrollTo({top:0,behavior:'instant'});
 }
 window.addEventListener('hashchange',()=>route());
 const examples = {
+  konteks:'Nomor inventaris 9999999999999999. IMEI 490154203237518. Email uji [at] contoh [dot] test.',
   kontak:'Halo, saya ingin cek status pesanan. Tolong hubungi saya di 0812-3456-7890 atau kirim kabar ke rina@example.com.',
   identitas:'Bisa bantu cek pendaftaran untuk NIK 3171015102990001? Kirim konfirmasinya ke peserta@example.org.',
   keuangan:'Saya perlu faktur untuk NPWP 01.234.567.8-901.000. Pembayaran menggunakan kartu 4111 1111 1111 1111.',
@@ -107,21 +109,22 @@ function collapse(){
 }
 function render(){
   collapse();
-  const {masked,values,count}=redact(editor.value);
+  const {masked,values,count,review}=privacy.analyze(editor.value);
+  privacy.meter(review);
   const monitor=mode==='monitor';
   if(monitor)output.textContent=editor.value;
   else highlight(output,masked,values);
   put('#stats',count?count+(monitor?' temuan, tetap terlihat':' data disamarkan'):'Tidak ada pola terdeteksi');
   put('#counter',editor.value.length+' / 2000');
-  put('#outputLabel',monitor?'Pesan asli ke AI':'Pesan ke AI');
-  put('#modeNote',monitor?'Monitor meneruskan teks asli. Simulasi ini tetap lokal.':'Demo lokal dengan data fiktif. Pesan tidak dikirim ke server.');
+  put('#outputLabel',review.blocked?'Pratinjau dibatasi':monitor?'Pesan asli ke AI':'Pesan ke AI');
+  put('#modeNote',monitor?'Monitor menampilkan teks asli. Demo tetap lokal dan membatasi penyalinan.':'Simulasi lokal. Skor mengukur sensitivitas isi, bukan peluang kebocoran.');
   $('#widget').classList.toggle('monitor',monitor);
   const sensitive=Array.from(values.keys()).some(token=>!/^\[(HP|EMAIL)_/.test(token));
   $('#aware').hidden=!editor.value.trim()||!(monitor||sensitive);
   put('#riskTitle',monitor?'Teks asli terlihat di mode Monitor':'Periksa data sensitif');
   put('#riskText',monitor?'Plugin di WordPress meneruskan pesan asli dalam mode ini. Demo tetap berjalan di perangkat ini.':'Gunakan data fiktif. Pola yang belum dikenali bisa tetap terlihat. Periksa hasil sebelum menyalin.');
   for(const el of [$('#salin'),$('#run'),restore,$('#empty')])el.disabled=!editor.value.trim();
-  if(!monitor && blockedInput(editor.value)){
+  if(review.blocked){
     put('#keluar','Pesan ditahan. Tidak ada data yang dikirim.');
     put('#stats','Pengiriman dihentikan');
     const secret=credentialRule.test(normalizeSensitive(editor.value));
@@ -130,6 +133,11 @@ function render(){
     $('#aware').hidden=false;
     for(const el of [$('#salin'),$('#run'),restore]) el.disabled=true;
   }
+  if(review.rule&&!review.guard){
+    put('#riskTitle','Ditahan oleh kebijakan sesi');
+    put('#riskText','Kategori '+review.rule+' harus ditahan. Hapus temuan sebelum melanjutkan.');
+  }
+  if(monitor)$('#salin').disabled=true;
   const match=Object.keys(examples).find(k=>examples[k]===editor.value);
   press('sample',match);
   extra.value=Array.from(extra.options).some(o=>o.value===match)?match:'';
@@ -146,8 +154,8 @@ $('#empty').onclick=()=>{editor.value='';render();editor.focus();};
 editor.oninput=render;
 $('#clearPrivate').onclick=$('#empty').onclick;
 function simulate(){
-  if(!editor.value.trim() || (mode==='redaksi' && blockedInput(editor.value)))return;
-  const {masked,values}=redact(editor.value);
+  const {masked,values,review}=privacy.analyze(editor.value);
+  if(review.empty||review.blocked)return;
   const shown=mode==='monitor'?editor.value:masked;
   const response='Saya menerima pesan berikut. “'+shown+'”';
   highlight($('#replied'),response,mode==='monitor'?new Map():values);
@@ -295,13 +303,13 @@ const [hostFilter,modeFilter]=all('.logHead select');
 const filtered=()=>entries.filter(row=>(!hostFilter.value||hostFilter.value===row.key)&&(!modeFilter.value||modeFilter.value===row.mode));
 const headings=all('#history th').map(x=>x.textContent);
 function record(message,key,mode,fixture=false){
-  const {masked,values}=redact(message),counts={};
+  const {masked,values,review}=privacy.analyze(message),counts={};
   for(const [token] of values){
     const name=token.slice(1,token.indexOf('_'));
     counts[name]=(counts[name]||0)+masked.split(token).length-1;
   }
   const result=Object.entries(counts).map(([type,n])=>type+' × '+n).join(', ')||'Tidak ada';
-  entries.unshift({key,mode,cells:[(fixture?'Contoh · ':'')+new Date().toLocaleTimeString('id-ID'),providers[key],mode==='monitor'?'Monitor':'Redaksi',result]});
+  entries.unshift({key,mode,score:review.score,counts,fixture,cells:[(fixture?'Contoh · ':'')+new Date().toLocaleTimeString('id-ID'),providers[key],mode==='monitor'?'Monitor':'Redaksi',result]});
   if(entries.length>100)entries.pop();
   undo=[];
   hostFilter.value=modeFilter.value='';

@@ -10,3 +10,5 @@ node_modules/
 *.key
 *.vault
 .redaksi-id/
+
+/dist/vendor/

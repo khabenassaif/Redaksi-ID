@@ -1,4 +1,36 @@
-# Redaksi-ID • Integrasi v0.3.0 dan plugin WordPress v0.2.0
+# Redaksi-ID • Web v0.4.0
+
+Pusat privasi ada di `#privasi`. Uji dengan data sintetis. Tambahan ini berlaku pada demo web lokal. Plugin WordPress v0.2.0 dan paket integrasi v0.3.0 tidak bergantung pada demo.
+
+| Layar | Fungsi |
+| --- | --- |
+| Ringkasan | Menghitung metadata simulasi di tab, tanpa log WordPress |
+| Periksa temuan | Menjelaskan jenis, alasan, dan skor sensitivitas draf |
+| Kebijakan | Menahan pesan per kategori, termasuk label awal sebelum prediksi model |
+| Izin agen | Simulasi persetujuan per tindakan dengan batas waktu, tujuan dan pencabutan |
+| Brankas | Enkripsi sampel acak dengan AES-GCM melalui Web Crypto, tanpa isian API key |
+| Dokumen | Ekstraksi lokal TXT, CSV, MD, DOCX, XLSX atau PDF teks. Hasil berupa TXT yang wajib ditinjau. Tidak ada OCR |
+| Lab deteksi | Membandingkan aturan dan hibrida serta menunjukkan kesalahan |
+| Laporan | Ekspor metrik per korpus ke CSV, JSON atau cetak |
+
+### Menjalankan versi web
+
+Gunakan Node.js 24. Jalankan `npm install --ignore-scripts`, lalu `npm run build`. Sajikan folder dist lewat server statis lokal pada localhost atau HTTPS. Build menyalin pustaka PDF.js dan fflate beserta lisensinya ke dist/vendor, lalu menjalankan uji regresi dan uji antarmuka dengan berkas sintetis. Isi dokumen tidak dikirim ke layanan AI. Batas berkas 2 MiB, 24.000 karakter dan 15 halaman PDF. Dokumen terenkripsi, gambar, komentar, format angka dan tata letak kompleks dapat menghasilkan data yang tidak terbaca.
+
+### Metode dan batas bukti
+
+Jalankan `npm run train` untuk membangun kembali model regresi logistik tiga kelas dari 234 frasa sintetis. Inferensi memakai maksimal lima kata sebelum angka. Skor sensitivitas memakai bobot kategori tertinggi plus 10 per kategori tambahan dan 5 per nilai unik tambahan di kategori yang sama, maksimum 99. Pola akses atau instruksi yang harus ditahan memperoleh 100. Skor belum dikalibrasi sebagai probabilitas kebocoran.
+
+| Korpus sintetis web | Jumlah kalimat | F1 mikro aturan | F1 mikro hibrida |
+| --- | ---: | ---: | ---: |
+| Konteks | 16 | 37,04% | 92,86% |
+| Utama | 1.000 | 100% | 100% |
+| Variasi | 20 | 93,75% | 93,75% |
+| Tambahan | 64 | 100% | 100% |
+
+Uji memakai kecocokan label dan rentang. Sebagian data dipakai selama pengembangan. Satu label perangkat dalam korpus konteks masih salah dan dua nomor pada korpus variasi masih menjadi positif palsu. Pertahankan hasil skripsi secara terpisah. Simulasi agen tidak memberikan otorisasi ke layanan nyata. Rahasia asli harus tetap di sisi server.
+
+## Redaksi-ID • Integrasi v0.3.0 dan plugin WordPress v0.2.0
 
 [Buka halaman Integrasi](https://redaksi-id.windynarwhal128.chatgpt.site/#integrasi) untuk mencoba penyaringan dan simulasi izin dengan contoh fiktif. Pengujian di situs berlangsung lokal. Situs unduhan tidak menyimpan kunci dan tidak menyediakan API publik.
 

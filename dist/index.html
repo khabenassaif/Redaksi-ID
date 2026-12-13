@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'">
 <meta name="description" content="Saring data pribadi untuk WordPress, ChatGPT, Gemini, agen AI dan aplikasi Anda. Coba simulasi lokal dan unduh paket integrasi.">
 <title>Redaksi-ID · Privasi untuk percakapan AI</title>
 <link rel="icon" href="mark.svg"><link rel="preload" href="jakarta.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
-<script src="regions.js" defer></script><script src="policy.js" defer></script><script src="filter.js" defer></script><script src="benchmark.js" defer></script><script src="study.js" defer></script><script src="guard.js" defer></script><script src="portable.js" defer></script><script src="app.js" defer></script><script src="integrations.js" defer></script>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="privacy.css">
+<script src="regions.js" defer></script><script src="policy.js" defer></script><script src="filter.js" defer></script><script src="benchmark.js" defer></script><script src="study.js" defer></script><script src="guard.js" defer></script><script src="portable.js" defer></script><script src="context-model.js" defer></script><script src="context.js" defer></script><script src="risk.js" defer></script><script src="privacy.js" defer></script><script src="lab.js" defer></script><script src="desk.js" defer></script><script src="agents.js" defer></script><script src="documents.js" defer></script><script src="app.js" defer></script><script src="integrations.js" defer></script>
 </head>
 <body id="awal">
 <svg aria-hidden="true" class="sprites" xmlns="http://www.w3.org/2000/svg">
@@ -43,7 +43,7 @@
 <header><div class="wrap top">
 <a class="brand" href="#awal"><img src="mark.svg" alt="" width="33" height="37">Redaksi-ID</a>
 <nav id="nav" aria-label="Utama">
-<a href="#awal">Beranda</a><a href="#demo">Demo</a><a href="#log">Uji &amp; log</a>
+<a href="#awal">Beranda</a><a href="#demo">Demo</a><a href="#privasi">Privasi</a><a href="#log">Uji &amp; log</a>
 <div class="more"><button id="more" aria-expanded="false" aria-controls="sub">Jelajahi <svg aria-hidden="true"><use href="#down"/></svg></button>
 <div id="sub"><a href="#cara-kerja"><svg aria-hidden="true"><use href="#layers"/></svg>Cara kerja</a><a href="#jenis-data"><svg aria-hidden="true"><use href="#idcard"/></svg>Jenis data</a><a href="#cakupan"><svg aria-hidden="true"><use href="#world"/></svg>Cek cakupan</a><a href="#faq"><svg aria-hidden="true"><use href="#info"/></svg>FAQ</a></div></div>
 <a href="#integrasi">Integrasi</a><a href="#instalasi">Instalasi</a></nav>
@@ -75,7 +75,7 @@
  <div class="pagehead"><h1>Demo penyaringan</h1><p>Pilih contoh atau ketik pesan fiktif. Bandingkan mode Redaksi dan Monitor tanpa mengirim data ke layanan AI.</p></div>
  <div id="fullSlot"><div id="bench"><div id="widget" class="demoWidget">
 <div class="toolbar"><div class="examples" role="group" aria-label="Pilih contoh pesan">
-<button data-sample="kontak" aria-pressed="true">Kontak</button><button data-sample="identitas" aria-pressed="false">Identitas</button><button data-sample="keuangan" aria-pressed="false">Keuangan</button><label class="select"><select aria-label="Contoh lainnya"><option value="" disabled>Contoh lain</option><option value="medis">Data pasien</option><option value="bank">Rekening dan VA</option><option value="pelajar">Data pelajar</option><option value="akses">Kode OTP</option><option value="kebijakan">Uji instruksi</option><option value="toko">Toko online</option><option value="sekolah">Sekolah</option><option value="janji">Janji temu</option><option value="ganda">Data berulang</option><option value="biasa">Tanpa data</option></select><svg aria-hidden="true"><use href="#down"/></svg></label></div>
+<button data-sample="kontak" aria-pressed="true">Kontak</button><button data-sample="identitas" aria-pressed="false">Identitas</button><button data-sample="keuangan" aria-pressed="false">Keuangan</button><label class="select"><select aria-label="Contoh lainnya"><option value="" disabled>Contoh lain</option><option value="konteks">Nomor mirip</option><option value="medis">Data pasien</option><option value="bank">Rekening dan VA</option><option value="pelajar">Data pelajar</option><option value="akses">Kode OTP</option><option value="kebijakan">Uji instruksi</option><option value="toko">Toko online</option><option value="sekolah">Sekolah</option><option value="janji">Janji temu</option><option value="ganda">Data berulang</option><option value="biasa">Tanpa data</option></select><svg aria-hidden="true"><use href="#down"/></svg></label></div>
 <div class="secure"><svg><use href="#lock"/></svg>Diproses di perangkat ini</div></div>
 <div class="compare">
 <div class="pane">
@@ -87,6 +87,8 @@
 <div id="keluar" dir="auto" tabindex="0"></div>
 <div class="row meta"><span id="stats" role="status"></span><button id="restore" aria-expanded="false" aria-controls="reply">Lihat balasan</button></div>
 </div></div>
+<div id="riskLine" class="riskLine" hidden>
+<strong>Risiko pesan asli</strong><span class="riskRead"><progress id="riskMeter" aria-label="Skor sensitivitas" max="100"></progress><b id="riskNumber"></b><span id="riskBand"></span></span><a href="#privasi/inspeksi">Periksa temuan</a></div>
 <div class="demoBar">
 <div class="switch" role="group" aria-label="Mode penyaringan"><button data-mode="redaksi" aria-pressed="true"><svg aria-hidden="true"><use href="#shield"/></svg>Redaksi</button><button data-mode="monitor" aria-pressed="false"><svg aria-hidden="true"><use href="#eye"/></svg>Monitor</button></div>
 <div class="tools"><label class="select"><select aria-label="Simulasi penyedia"><option value="openai">OpenAI</option><option value="anthropic">Anthropic</option><option value="gemini">Gemini</option></select><svg aria-hidden="true"><use href="#down"/></svg></label>
@@ -298,6 +300,8 @@
 <details><summary>Mengapa balasan masih berisi token?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Sejak v0.1.2, mode Redaksi mempertahankan token secara bawaan. Opsi pemulihan hanya berlaku untuk satu email atau nomor HP di pesan terakhir ketika seluruh jawaban akhir berupa satu token yang cocok dalam format yang didukung. Biarkan opsi ini mati di chatbot publik.</p></details>
 <details><summary>Apakah demo memerlukan kunci API?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Tidak. Demo menggunakan simulasi di browser. Koneksi ke penyedia AI sungguhan diatur terpisah pada plugin AI Anda. Jangan tulis kunci API di kolom pesan.</p></details>
 <button class="btn light compact" id="resetSearch" hidden>Hapus pencarian</button></div></div>
- </div></section></main>
+ </div></section><section class="view" id="privasi" data-title="Pusat privasi" hidden>
+<div class="wrap desk"><aside class="side"><h2>Pusat privasi</h2><div id="privacyLinks" role="navigation" aria-label="Alat privasi"></div><a href="#demo" class="backDemo"><svg aria-hidden="true"><use href="#chat"/></svg>Buka demo</a></aside><div id="privacyBody"></div></div>
+</section></main>
 <footer><div class="wrap"><a class="brand" href="#awal"><img src="mark.svg" alt="" width="27" height="30">Redaksi-ID</a><span>Privasi untuk percakapan AI · GPLv2+</span><button id="toTop">Kembali ke atas</button></div></footer>
 </body></html>

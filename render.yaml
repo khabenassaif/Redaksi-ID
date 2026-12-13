@@ -2,7 +2,7 @@ services:
   - type: web
     name: redaksi-id
     runtime: static
-    buildCommand: test -s dist/index.html && test -s dist/redaksi-id.zip
+    buildCommand: npm install --ignore-scripts --no-audit --no-fund && npm run build && test -s dist/index.html && test -s dist/redaksi-id.zip
     staticPublishPath: ./dist
     headers:
       - path: /*
