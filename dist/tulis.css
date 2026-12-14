@@ -137,3 +137,26 @@ details a{width:fit-content}
  .finish{padding-bottom:5px}
  .control{gap:2px}
 }
+details.firstHelp{margin:0 0 18px;font-size:1rem;line-height:1.7}
+.firstHelp summary{min-height:36px;display:list-item;line-height:1.6}
+.firstHelp ol{padding-left:1.5em;margin:12px 0;max-width:75ch}
+.firstHelp li{padding-left:4px;margin-bottom:7px}
+.firstHelp li::marker{color:var(--blue);font-weight:700}
+.firstHelp p{font-size:.925rem}
+.firstHelp a{justify-content:start;max-width:100%;text-decoration:underline;text-underline-offset:4px}
+.startChoices,#lesson{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.startChoices button{padding:0 14px;border:1px solid #c5d6ee;background:#fff}
+#lesson{padding:12px 19px;color:#103472;background:#e7efff;border-radius:12px;margin:0 0 18px;justify-content:space-between}
+#lesson p{flex:1 1 360px;line-height:1.6;font-weight:550}
+#reviewHint{margin:0;padding:12px 26px 0;font-size:.9rem;line-height:1.65;border-top:1px solid var(--line);color:#334f7b}
+#reviewHint:not([hidden])+.finish{padding-top:8px;border:0}
+#help,#findings,#trailHint,#walkthrough{font-size:.875rem}
+@media(max-width:600px){
+ #reviewHint{padding:12px 16px 0}
+ .intro{margin-bottom:14px}
+ .firstHelp summary{font-size:.94rem}
+ #lesson{gap:0;padding:14px 16px 4px}
+ .startChoices{gap:6px}
+ .startChoices button{padding:0 9px}
+ #help{font-size:.875rem}
+}

@@ -1,9 +1,32 @@
-Redaksi-ID 0.7.0 • Ruang tulis offline
+Redaksi-ID • Ruang tulis offline 0.7.0
 
-Ekstrak ZIP dan buka Redaksi-ID.html dengan browser modern yang mendukung JavaScript. Anda dapat memutus internet sebelum membuka file. Semua komponen penyaring ada di dalam HTML. Jika aplikasi berkas ponsel hanya menampilkan pratinjau, gunakan browser atau buka https://redaksi-id.windynarwhal128.chatgpt.site/tulis.html.
+Redaksi-ID membantu menyamarkan data pribadi dalam pesan sebelum Anda menempelkannya ke aplikasi lain. Anda menentukan sendiri teks yang akan dikirim.
 
-Gunakan Isi contoh. Periksa hasilnya, blok sisa data di draf asli lalu pilih Samarkan pilihan. Setelah meninjau, centang kotak dan salin atau unduh hasil. Jika akses papan klip dibatasi, salin manual dari panel hasil. Periksa kembali sebelum menempel ke aplikasi lain. Hanya draf di ruang tulis yang diproses. Jaga berkas hasil dan papan klip Anda.
+MULAI TANPA INTERNET
 
-Kode GPL-2.0-or-later. Lisensi data wilayah dan font juga disertakan. Sumber https://github.com/khabenassaif/Redaksi-ID.
+1. Ekstrak ZIP, lalu buka Redaksi-ID.html dengan browser yang mendukung JavaScript. Anda boleh memutus koneksi internet sebelum membuka berkas.
+2. Buka “Baru pertama kali? Lihat cara pakai”, lalu pilih “Nama dan email”. Anda juga bisa menekan “Isi contoh”. Gunakan contoh fiktif saat belajar.
+3. Bandingkan Draf asli dan Hasil penyaringan. [NAMA_1] menggantikan nama pertama, [EMAIL_1] menggantikan alamat email pertama. Cek apakah hari bimbingan tetap benar.
+4. Jika data yang perlu disembunyikan masih terlihat, pilih bagian itu di draf asli lalu tekan Samarkan pilihan. Teks terpilih akan berubah menjadi penanda seperti [PRIVAT_1]. Cari juga kemunculan lainnya.
+5. Centang “Saya sudah memeriksa hasilnya”. Tekan Salin hasil untuk menempel di aplikasi lain atau Unduh TXT untuk menyimpan teks. Periksa sekali lagi sebelum membagikan.
 
-Latihan lintas pesan tersedia melalui Coba 3 pesan. Tinjau tiap hasil, centang dan gunakan Catat & lanjut untuk menambahkan kategori ke sesi. Pada pesan ketiga, coba Perumum detail. Catatan tidak berisi draf asli. Gunakan Reset sesi saat berpindah percakapan. Salin dan unduh tidak mencatat sesi otomatis.
+JIKA HASIL BELUM SESUAI
+
+• Salin hasil belum aktif? Periksa draf lalu centang kembali kotak pemeriksaan setiap kali teks atau aturan berubah.
+• Pesan ditahan? Baca aturan yang aktif dan hapus bagian sensitif dari draf. Pada contoh Tahan kontak, hapus kalimat yang memuat alamat email.
+• Usia atau nama kampus masih terlihat? Coba Perumum detail dan periksa makna kalimatnya.
+• Browser membatasi penyalinan? Setelah memeriksa hasil, salin secara manual dari Hasil penyaringan.
+• Ponsel hanya menampilkan pratinjau berkas? Pilih buka dengan browser. Saat terhubung, Anda juga dapat memakai https://redaksi-id.windynarwhal128.chatgpt.site/tulis.
+
+UNTUK BEBERAPA PESAN
+
+Pilih Coba 3 pesan. Tinjau dan centang hasil, lalu tekan Catat & lanjut pada dua pesan pertama. Saat semester, usia, dan kampus muncul bersama, coba Perumum detail. Peringatan ini membantu Anda memeriksa ulang. Seseorang masih bisa dikenali dari satu detail.
+
+Salin dahulu jika perlu. Catat & lanjut mengosongkan draf dan hanya mencatat jenis petunjuk, jumlah pesan serta waktu kedaluwarsa. Menyalin atau mengunduh tidak menambah jejak. Tekan Reset sesi untuk menghapus jejak dan Bersihkan untuk mengosongkan draf.
+
+BATASAN
+
+Ruang tulis tidak mengirim teks ke AI dan tidak membaca chat lain. Nama atau petunjuk pribadi bisa terlewat. Jangan menulis kata sandi, kode masuk sekali pakai, atau kunci API asli. Berkas dan salinan bisa tersimpan di perangkat Anda.
+
+Kode GPL-2.0-or-later. Lisensi data wilayah dan font disertakan.
+Sumber https://github.com/khabenassaif/Redaksi-ID

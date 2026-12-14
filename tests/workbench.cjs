@@ -28,6 +28,33 @@ const pdfText=s=>{
   return raw+xref+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+raw.length+'\n%%EOF';
 };
 async function exercise(){
+  nav('panduan');assert(!q('#panduan').hidden);
+  assert.equal(all('#panduan [data-lesson]').length,3);
+  assert.equal(all('#panduan details').length,7);
+  const openWriter=hash=>{
+    const doc=new JSDOM(fs.readFileSync('dist/tulis.html','utf8'),{url:'https://example.test/tulis'+hash,runScripts:'outside-only'});
+    for(const script of doc.window.document.querySelectorAll('script[src]')){
+      const file=script.getAttribute('src').split('?')[0];
+      vm.runInContext(fs.readFileSync('dist/'+file,'utf8'),doc.getInternalVMContext(),{filename:file});
+    }
+    return doc.window;
+  };
+  for(const [key,part] of [['kontak','[EMAIL_1]'],['kampus','sebuah perguruan tinggi'],['kampus-rinci','Universitas Contoh'],['tahan','Ada alamat email']]){
+    if(key==='kampus-rinci')click('#guideSemantic');else click('[data-lesson='+key+']');
+    assert.equal(q('#guideOpen').hash,'#contoh-'+key);
+    assert(q('#guideResult').textContent.includes(part),key);
+    assert.equal(all('#panduan [aria-pressed="true"]').length,1);
+    const win=openWriter(q('#guideOpen').hash),id=k=>win.document.getElementById(k);
+    assert.equal(id('draft').value,q('#guideOriginal').textContent);
+    if(key==='tahan')assert.equal(id('summary').textContent,'Ditahan');
+    else assert.equal(id('output').textContent,q('#guideResult').textContent);
+    assert(id('copy').disabled&&id('save').disabled);win.close();
+  }
+  for(const hash of ['#contoh-unknown','#contoh-kontak?text=unexpected','#contoh-__proto__']){
+    const win=openWriter(hash);assert.equal(win.document.querySelector('#draft').value,'');win.close();
+  }
+  const tour=openWriter('#latihan');assert.match(tour.document.getElementById('walkthrough').textContent,/1 dari 3/);tour.close();
+  nav('demo');
   assert.equal(q('#riskNumber').textContent,'45 / 100');click('#run');
   nav('privasi');assert(q('#privacyBody').textContent.includes('disamarkan'));
   nav('privasi/kebijakan');click('#privacyBody .policyList input');click('[data-sample=identitas]');assert(q('#run').disabled);
@@ -105,6 +132,6 @@ async function exercise(){
     Object.defineProperty(f,'files',{value:[txt('synthetic.txt',editor.value)]});await f.onchange();
     assert(!q('.docResult'));assert.match(note(),/Ditahan/);
   })();
-  console.log('OK: navigation, lab, report, policies, guard, agent, expiry, rotation and six input formats.');
+  console.log('OK: beginner guide, writer links, navigation, lab, report, policies, guard, agent, expiry, rotation and six input formats.');
 }
 exercise().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>w.close());

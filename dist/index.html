@@ -4,11 +4,13 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'">
-<meta name="description" content="Saring draf di HP atau laptop, unduh versi offline, atau integrasikan dengan website, aplikasi, agen AI dan WordPress.">
+<meta name="description" content="Samarkan nama, email, dan nomor HP sebelum memakai AI. Pelajari caranya dengan tiga contoh di browser, tanpa akun atau instalasi.">
 <title>Redaksi-ID · Privasi untuk percakapan AI</title>
 <link rel="icon" href="mark.svg"><link rel="preload" href="jakarta.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=fe6fa14805bc"><link rel="stylesheet" href="privacy.css?v=b34b2dcb12bc">
 <script src="regions.js?v=4ae993691c91" defer></script><script src="policy.js?v=e22ed744a176" defer></script><script src="filter.js?v=02fa78a2c924" defer></script><script src="benchmark.js?v=f28d776d07e9" defer></script><script src="study.js?v=a360346144d3" defer></script><script src="guard.js?v=e6218f153c05" defer></script><script src="portable.js?v=a31f1637bfc4" defer></script><script src="context-model.js?v=5ece50adcfe7" defer></script><script src="name-model.js?v=417585426b69" defer></script><script src="names.js?v=744ae691ebd2" defer></script><script src="context.js?v=7234d0fe9ac6" defer></script><script src="risk.js?v=07fae529e73a" defer></script><script src="bridge.js?v=c20e6485e7e2" defer></script><script src="session.js?v=2cfb5f061eaa" defer></script><script src="privacy.js?v=3b9fb16af20e" defer></script><script src="lab.js?v=2e866835ef30" defer></script><script src="flow-lab.js?v=1302fad82863" defer></script><script src="name-lab.js?v=3fa4d78ed949" defer></script><script src="desk.js?v=9c668060d1e6" defer></script><script src="agents.js?v=6985b9945c94" defer></script><script src="documents.js?v=0847850d189c" defer></script><script src="app.js?v=7d0b5e5bf4ad" defer></script><script src="integrations.js?v=94f878691e9e" defer></script>
+<link rel="stylesheet" href="panduan.css?v=e08f697e1579">
+<script src="contoh.js?v=cf704a2950cd" defer></script><script src="panduan.js?v=591fa875dd56" defer></script>
 </head>
 <body id="awal">
 <svg aria-hidden="true" class="sprites" xmlns="http://www.w3.org/2000/svg">
@@ -45,17 +47,17 @@
 <nav id="nav" aria-label="Utama">
 <a href="#awal">Beranda</a><a href="#demo">Demo</a><a href="#privasi">Privasi</a><a href="#log">Uji &amp; log</a>
 <div class="more"><button id="more" aria-expanded="false" aria-controls="sub">Jelajahi <svg aria-hidden="true"><use href="#down"/></svg></button>
-<div id="sub"><a href="#cara-kerja"><svg aria-hidden="true"><use href="#layers"/></svg>Cara kerja</a><a href="#jenis-data"><svg aria-hidden="true"><use href="#idcard"/></svg>Jenis data</a><a href="#cakupan"><svg aria-hidden="true"><use href="#world"/></svg>Cek cakupan</a><a href="#faq"><svg aria-hidden="true"><use href="#info"/></svg>FAQ</a></div></div>
+<div id="sub"><a href="#privasi/nama"><svg aria-hidden="true"><use href="#shield"/></svg>Uji nama</a><a href="#cara-kerja"><svg aria-hidden="true"><use href="#layers"/></svg>Cara kerja</a><a href="#jenis-data"><svg aria-hidden="true"><use href="#idcard"/></svg>Jenis data</a><a href="#cakupan"><svg aria-hidden="true"><use href="#world"/></svg>Cek cakupan</a><a href="#faq"><svg aria-hidden="true"><use href="#info"/></svg>FAQ</a></div></div>
 <a href="#integrasi">Integrasi</a><a href="#instalasi">WordPress</a></nav>
-<a class="btn dark" href="#privasi/nama"><svg aria-hidden="true"><use href="#shield"/></svg>Uji nama</a>
+<a class="btn dark" href="#panduan"><svg aria-hidden="true"><use href="#book"/></svg>Panduan</a>
 <button id="hamburger" aria-controls="nav" aria-label="Buka navigasi" aria-expanded="false"><svg><use href="#menu"/></svg></button>
 </div></header>
 <main id="utama" tabindex="-1">
 <div class="view" id="beranda" data-title="Beranda"><section class="hero"><div class="wrap intro">
 <div class="pitch">
 <h1>Saring data pribadi<br><span>sebelum ke AI.</span></h1>
-<p>Samarkan nama dan kontak. Periksa juga apakah gabungan beberapa pesan bisa mengungkap identitas Anda. Semuanya diproses di browser.</p>
-<div class="actions"><a class="btn blue" href="tulis.html"><svg><use href="#play"/></svg>Coba ruang tulis</a><a class="btn light" href="#integrasi"><svg><use href="#layers"/></svg>Pilih integrasi</a></div>
+<p>Redaksi-ID mengganti data seperti nama, email, atau nomor HP dengan penanda. Periksa hasilnya di perangkat Anda, lalu salin ke aplikasi AI pilihan Anda.</p>
+<div class="actions"><a class="btn blue" href="tulis.html"><svg><use href="#play"/></svg>Coba ruang tulis</a><a class="btn light" href="#panduan"><svg aria-hidden="true"><use href="#book"/></svg>Cara pakai</a></div>
 <div class="providers"><span>Cakupan plugin</span><a href="#cakupan" data-host="openai" aria-label="Cek cakupan OpenAI"><img src="openai.svg" alt="">OpenAI</a><a href="#cakupan" data-host="anthropic" aria-label="Cek cakupan Anthropic"><img src="anthropic.svg" alt="">Anthropic</a><a href="#cakupan" data-host="gemini" aria-label="Cek cakupan Gemini"><img src="gemini.svg" alt="">Gemini</a></div>
 </div>
 <div class="diagram" role="group" aria-label="Redaksi-ID melindungi pesan dengan mengganti data pribadi menjadi token NIK, email, dan nomor HP.">
@@ -66,11 +68,61 @@
 </div>
 </div></section>
 <section class="band quick"><div class="wrap">
-<div class="heading"><h2>Coba Redaksi-ID</h2><p>Ubah pesan contoh untuk melihat apa yang diterima AI.</p></div>
+<div class="heading"><h2>Coba Redaksi-ID</h2><p>Ubah pesan fiktif dan lihat bagian yang disamarkan. Demo ini tidak mengirim pesan ke AI.</p></div>
 <div id="quickSlot"></div></div></section>
 <section class="wrap guide-index">
-<div><h2>Kenali filternya</h2><p>Ikuti perjalanan sebuah pesan, cek jalur yang bisa disaring, atau uji filter pada 1.000 kalimat sintetis.</p></div>
-<div class="guide-list"><a href="#cara-kerja"><svg aria-hidden="true"><use href="#layers"/></svg>Cara kerja</a><a href="#jenis-data"><svg aria-hidden="true"><use href="#idcard"/></svg>Jenis data</a><a href="#cakupan"><svg aria-hidden="true"><use href="#world"/></svg>Cek cakupan</a><a href="#log"><svg aria-hidden="true"><use href="#logs"/></svg>Uji &amp; log</a></div></section></div><section id="demo" class="view" hidden data-title="Demo">
+<div><h2>Pelajari cara kerjanya</h2><p>Lihat apa yang bisa disamarkan, apa yang bisa terlewat, dan bagaimana kami mengujinya.</p></div>
+<div class="guide-list"><a href="#cara-kerja"><svg aria-hidden="true"><use href="#layers"/></svg>Cara kerja</a><a href="#jenis-data"><svg aria-hidden="true"><use href="#idcard"/></svg>Jenis data</a><a href="#cakupan"><svg aria-hidden="true"><use href="#world"/></svg>Cek cakupan</a><a href="#log"><svg aria-hidden="true"><use href="#logs"/></svg>Uji &amp; log</a></div></section></div><section class="view" id="panduan" hidden data-title="Panduan pemula">
+ <div class="wrap firstGuide">
+  <div class="learnHeading">
+   <div class="learnIntro">
+    <span class="guideEyebrow"><svg aria-hidden="true"><use href="#book"/></svg>Panduan pemula</span>
+    <h1>Apa itu Redaksi-ID?</h1>
+    <p>Redaksi-ID menyamarkan data pribadi sebelum Anda bertanya ke AI. Untuk membuat pengingat bimbingan, misalnya, AI cukup tahu harinya. Nama dan email bisa disembunyikan.</p>
+   </div>
+   <div class="learnNote"><svg aria-hidden="true"><use href="#lock"/></svg><div><strong>Anda yang mengirim</strong><p>Ruang tulis memeriksa teks di perangkat Anda. Anda memilih hasil yang akan disalin ke aplikasi lain.</p></div></div>
+  </div>
+  <div class="guideGrid">
+   <div class="guideLab">
+    <h2>Coba dengan pesan fiktif</h2>
+    <div class="guideChoices" role="group" aria-label="Pilih contoh untuk dipelajari">
+     <button type="button" data-lesson="kontak" aria-pressed="true">Nama dan email</button>
+     <button type="button" data-lesson="kampus" aria-pressed="false">Usia dan kampus</button>
+     <button type="button" data-lesson="tahan" aria-pressed="false">Pesan ditahan</button>
+    </div>
+    <div id="guideCompare">
+     <div class="guidePane"><h3>Pesan asli</h3><p id="guideOriginal"></p></div>
+     <div class="guideSettings"><span>Aturan <b id="guideRule"></b></span><label id="guideOption" hidden><input id="guideSemantic" type="checkbox">Perumum detail</label></div>
+     <div class="guidePane guideAfter" aria-live="polite" aria-atomic="true"><h3 id="guideCaption">Hasil penyaringan</h3><p id="guideResult"></p></div>
+    </div>
+    <p id="guideWhy"></p>
+    <a class="btn blue" id="guideOpen" href="tulis.html#contoh-kontak">Buka contoh di Ruang tulis</a>
+   </div>
+   <div class="guideSteps">
+    <h2>Cara pakai di HP atau laptop</h2>
+    <ol>
+     <li><h3>Buka Ruang tulis</h3><p>Buka contoh di halaman ini atau ketik pesan di <b>Draf asli</b>. Anda bisa mencoba tanpa akun, kunci API, atau WordPress.</p></li>
+     <li><h3>Periksa hasilnya</h3><p>Cari nama, nomor, dan petunjuk lain yang masih terbaca. Jika ada yang terlewat, pilih teks itu di draf asli, lalu tekan <b>Samarkan pilihan</b>.</p></li>
+     <li><h3>Salin dan tempel sendiri</h3><p>Centang <b>Saya sudah memeriksa hasilnya</b>. Tekan <b>Salin hasil</b>, lalu tempel ke ChatGPT, Gemini, Claude, atau aplikasi lain. Baca sekali lagi sebelum mengirim.</p></li>
+    </ol>
+    <a class="guideLink" href="tulis.html">Mulai dengan draf kosong</a>
+   </div>
+  </div>
+  <div class="guideHelp">
+   <div><h2>Masih ragu?</h2><p>Cari jawaban sesuai yang Anda lihat di layar.</p><a class="guideLink" href="#faq">Cari pertanyaan lain</a></div>
+   <div class="guideAnswers">
+    <details><summary>Apa arti [EMAIL_1] dan [PRIVAT_1]?</summary><p>Itu teks pengganti yang disebut token. <code>[EMAIL_1]</code> menggantikan alamat email pertama. <code>[PRIVAT_1]</code> menggantikan bagian pertama yang Anda pilih sendiri. Aplikasi tujuan dapat membaca teks yang Anda tempel. Ruang tulis tidak mengembalikan isi penanda itu.</p></details>
+    <details><summary>Mengapa tombol Salin hasil belum bisa ditekan?</summary><p>Isi draf, baca hasil, lalu centang kotak pemeriksaan. Setiap kali draf atau aturan berubah, Anda perlu memeriksa lagi. Jika muncul <b>Ditahan</b>, hapus bagian sensitif dari draf. Jangan masukkan kata sandi, kode masuk sekali pakai (OTP), atau kunci API asli.</p></details>
+    <details><summary>Apakah semua chat saya otomatis terlindungi?</summary><p>Ruang tulis hanya memeriksa teks yang Anda masukkan di sana. Pesan yang diketik langsung di aplikasi lain, foto, dan percakapan lama tidak ikut diperiksa. Setelah Anda menempel teks ke layanan lain, layanan itu dapat membacanya. Pengaturan memori di sana tetap berlaku.</p></details>
+    <details><summary>Kalau tidak ada temuan, apakah sudah aman?</summary><p>Nama panggilan, lokasi kecil, atau ciri khas seseorang bisa terlewat. Misalnya, “satu-satunya guru musik di desa saya” bisa menunjuk orang tertentu. Ubah menjadi “seorang guru” jika detail itu tidak diperlukan. Baca juga apakah arti pesan masih sesuai.</p><a href="#privasi/nama">Lihat contoh yang terlewat dalam uji nama</a></details>
+    <details><summary>Kenapa beberapa pesan perlu diperiksa bersama?</summary><p>Semester, usia, dan kampus bisa mempersempit dugaan tentang seseorang. Pilih <b>Coba 3 pesan</b> di Ruang tulis. Tinjau dan centang setiap hasil, lalu pilih <b>Catat &amp; lanjut</b> untuk dua pesan pertama. Pada pesan ketiga, coba <b>Perumum detail</b>. Peringatan tiga jenis petunjuk ini hanya pengingat.</p><p>Catat &amp; lanjut mengosongkan draf. Salin hasil lebih dulu bila masih diperlukan. Jejak hanya menyimpan jenis petunjuk, jumlah pesan, dan batas waktu di tab ini. Jejak hilang setelah 15 menit sejak pencatatan terakhir, ketika meninggalkan halaman, atau saat menekan <b>Reset sesi</b>.</p><a href="tulis.html#latihan">Mulai latihan tiga pesan</a></details>
+    <details><summary>Bagaimana cara pakai tanpa internet?</summary><p>Unduh versi offline saat masih terhubung, lalu ekstrak berkas ZIP. Buka <b>Redaksi-ID.html</b> dengan browser. Pilih <b>Isi contoh</b> untuk menguji. Saat memakai perangkat bersama, bersihkan draf dan perhatikan salinan serta berkas unduhan yang tersisa di perangkat.</p><a href="redaksi-portabel.zip?v=73f1877d50c9" download>Unduh versi offline</a></details>
+    <details><summary>Kapan perlu ekstensi atau plugin?</summary><p>Untuk menyalin satu pesan, cukup gunakan Ruang tulis. Ekstensi adalah tambahan untuk browser komputer yang membantu mengisi kolom chat tertentu. Plugin WordPress dipasang pengelola situs untuk memeriksa pesan pada jalur yang didukung. Pengembang bisa memakai SDK, yaitu paket kode untuk menambahkan penyaringan ke aplikasi mereka.</p><a href="#integrasi">Lihat pilihan integrasi</a></details>
+   </div>
+  </div>
+ </div>
+</section>
+<section id="demo" class="view" hidden data-title="Demo">
  <div class="wrap page">
  <div class="pagehead"><h1>Demo penyaringan</h1><p>Pilih contoh atau ketik pesan fiktif. Bandingkan mode Redaksi dan Monitor tanpa mengirim data ke layanan AI.</p></div>
  <div id="fullSlot"><div id="bench"><div id="widget" class="demoWidget">
@@ -249,7 +301,7 @@
 <h2 id="channel"></h2><p id="what"></p>
 <ol id="how"></ol>
 <a class="btn blue compact" id="writeNow" href="tulis.html">Buka ruang tulis</a>
-<a id="getPackage" data-rev="0525ef9da5a0" download class="btn blue compact"><svg aria-hidden="true"><use href="#download"/></svg><span></span></a>
+<a id="getPackage" data-rev="c62a6d8ca219" download class="btn blue compact"><svg aria-hidden="true"><use href="#download"/></svg><span></span></a>
 <div id="sdkHelp" hidden><label for="sdkLang">Contoh pemakaian</label>
 <select id="sdkLang"><option value="js">JavaScript</option><option value="py">Python</option><option value="cli">Terminal</option></select>
 <pre tabindex="0" id="sdkExample"></pre><p id="sdkTip"></p></div>
@@ -296,6 +348,9 @@
 <div class="faqlayout"><div><label class="search"><svg aria-hidden="true"><use href="#magnifier"/></svg><input type="search" id="search" aria-label="Cari pertanyaan" placeholder="Cari pertanyaan…"></label>
 <p class="footnote" id="matches" role="status"></p><a class="deep" href="#cakupan">Cek cakupan plugin</a></div>
 <div class="questions">
+<details><summary>Apa itu Redaksi-ID dan bagaimana cara memulainya?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Redaksi-ID membantu menyamarkan data pribadi dalam teks. Buka <a href="#panduan">panduan pemula</a>, pilih contoh, lalu periksa hasilnya di Ruang tulis. Anda bisa mencobanya tanpa mendaftar atau memasang apa pun.</p></details>
+<details><summary>Apakah chat saya otomatis dipantau?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Ruang tulis hanya memeriksa teks yang Anda masukkan di sana. Ia tidak membaca chat lama atau mengubah pengaturan memori layanan lain. Anda menentukan teks yang ditempel ke aplikasi tujuan.</p></details>
+<details><summary>Kenapa Salin hasil tidak bisa ditekan?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Periksa hasil, lalu centang kotak pemeriksaan di bawahnya. Jika Anda mengubah draf atau aturan, periksa dan centang lagi. Jika pesan ditahan, hapus data sensitif dari draf terlebih dahulu.</p></details>
 <details><summary>Apakah bisa dipakai di luar WordPress?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Ya. <a href="tulis.html">Buka ruang tulis</a> di HP atau laptop. Salin hasil yang sudah diperiksa ke aplikasi lain. Versi offline, ekstensi, SDK JavaScript dan Python, serta kit untuk agen AI tersedia di <a href="#integrasi">halaman integrasi</a>. Setiap jalur harus diaktifkan terpisah.</p></details>
 <details><summary>Apa bedanya Monitor dan Redaksi?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Monitor mencatat jenis dan jumlah temuan sambil tetap mengirim data asli. Redaksi mengganti temuan dengan token. Jika penyaringan gagal, Redaksi menghentikan pengiriman, sedangkan Monitor meneruskan isi asli. Kedua mode mensyaratkan HTTPS ke host terdaftar.</p></details>
 <details><summary>Apakah semua plugin AI terlindungi?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Hanya isi permintaan melalui WordPress HTTP API ke host yang didaftarkan yang diperiksa. Layanan bawaan adalah api.openai.com, api.anthropic.com, dan generativelanguage.googleapis.com. Panggilan langsung dari browser, cURL, dan SDK yang melewati API WordPress tidak tercakup. Gunakan respons utuh tanpa streaming dan tanpa fungsi eksternal.</p></details>

@@ -36,19 +36,44 @@
   }
   function enable(allowed){by('record').disabled=by('copy').disabled=by('save').disabled=!allowed;}
   function clearApproval(){accepted=null;review.checked=false;enable(false);}
+  const lesson=by('lesson');
+  function hideLesson(){lesson.hidden=true;by('lessonHint').textContent='';}
+  function loadLesson(key,precise=false){
+    if(!Object.hasOwn(contohPanduan,key))return;
+    if(draft.value.trim()&&!confirm('Ganti draf dan aturan dengan contoh latihan?'))return;
+    const example=contohPanduan[key];
+    step=-1;
+    policy.value=example.policy||'basic';
+    semantic.checked=!!example.semantic&&!precise;
+    by('firstHelp').open=false;
+    draft.value=example.text;
+    draw();
+    by('lessonHint').textContent=precise?'Aktifkan Perumum detail untuk melihat perubahan usia dan kampus.':example.hint;
+    lesson.hidden=false;
+  }
+  by('hideLesson').onclick=()=>{hideLesson();draft.focus();};
+  for(const btn of document.querySelectorAll('[data-guide]'))btn.onclick=()=>{
+    loadLesson(btn.dataset.guide);
+    if(!lesson.hidden)draft.focus();
+  };
   function draw(){
+    hideLesson();
     ++version;
     clearApproval();shown=null;review.disabled=true;
     const empty=!draft.value.trim(),long=draft.value.length>limit;
     by('count').textContent=draft.value.length+' / 8192';
     by('mask').disabled=empty;
+    by('startHint').hidden=!empty;
     output.replaceChildren();by('findings').replaceChildren();
     const info=by('summary'),result=session.preview(draft.value,options()),blocked=!empty&&result.status==='blocked';
     output.closest('section').classList.toggle('held',blocked);
     trace(result);message(reminder);
+    by('reviewHint').hidden=empty;
+    by('reviewHint').textContent=empty?'':blocked?'Hasil belum bisa disalin. Ubah draf terlebih dahulu.':
+      'Periksa lagi nama dan detail yang masih terlihat. Centang kotak di bawah untuk menyalin atau mengunduh hasil.';
     if(empty||blocked){
       info.textContent=empty?'Belum ada teks':'Ditahan';
-      output.textContent=empty?'Hasil akan muncul saat Anda menulis.':long?'Draf melebihi 8.192 karakter. Bagi teks menjadi beberapa bagian.':'Pesan ditahan. Periksa data sesuai aturan, rahasia akses, instruksi berisiko, atau format teks.';
+      output.textContent=empty?'Hasil akan muncul saat Anda menulis.':long?'Draf melebihi 8.192 karakter. Bagi teks menjadi beberapa bagian.':policy.value==='contact'?'Periksa apakah ada email atau nomor HP. Hapus kontak, kode rahasia, atau bagian sensitif lain dari draf.':policy.value==='health'?'Periksa data kesehatan seperti nomor BPJS atau diagnosis. Hapus bagian sensitif dan kode rahasia dari draf.':'Periksa draf. Hapus kata sandi, kode masuk, kunci API, atau instruksi berisiko. Pastikan format teks sesuai.';
       by('findings').textContent=empty?'Gunakan contoh untuk mulai.':'Salin dan unduh dinonaktifkan.';
       return;
     }
@@ -74,6 +99,7 @@
   review.onchange=()=>{
     if(!matches()){draw();return;}
     accepted=review.checked?shown:null;enable(!!accepted);
+    by('reviewHint').hidden=!!accepted;
     message(accepted?'Hanya teks di panel hasil yang akan disalin atau diunduh.':reminder);
   };
   function approved(){
@@ -160,4 +186,8 @@
     by('offline').hidden=false;
   }
   reset();
+  // Links select only bundled training examples on a new page, never user-provided text.
+  const requested=/^#contoh-(kontak|kampus|kampus-rinci|tahan)$/.exec(location.hash);
+  if(requested)loadLesson(requested[1].split('-')[0],requested[1]==='kampus-rinci');
+  if(location.hash==='#latihan')by('tryTurns').click();
 })();

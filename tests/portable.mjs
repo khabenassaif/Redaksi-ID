@@ -148,3 +148,16 @@ test('Integration links and web SDK examples switch with the selected platform',
   }
   w.close();
 });
+test('Beginner guide works offline, including correcting a held message and declining replacement',()=>{
+  const {window:w}=dom(),q=id=>w.document.getElementById(id),lesson=name=>w.document.querySelector('[data-guide="'+name+'"]').click();
+  assert(!w.document.querySelector('#firstHelp a'));
+  lesson('kontak');assert(q('output').textContent.includes('[EMAIL_1]'));assert(q('copy').disabled);
+  assert(q('output').textContent.includes('[NAMA_1]'));assert(!q('lesson').hidden);
+  const original=q('draft').value;w.confirm=()=>false;lesson('kampus');assert.equal(q('draft').value,original);
+  w.confirm=()=>true;lesson('kampus');assert(q('semantic').checked&&q('output').textContent.includes('20–29 tahun'));
+  q('semantic').click();assert(q('output').textContent.includes('Universitas Contoh'));assert(q('lesson').hidden);
+  lesson('tahan');assert.equal(q('summary').textContent,'Ditahan');assert(q('review').disabled);
+  q('draft').value=q('draft').value.split(' Pendaftaran')[0];q('draft').oninput();
+  assert.equal(q('output').textContent,q('draft').value);assert(!q('review').disabled);
+  q('review').click();assert(!q('copy').disabled);q('clear').click();assert(q('copy').disabled);w.close();
+});

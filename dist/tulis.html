@@ -6,8 +6,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>Ruang tulis · Redaksi-ID</title>
-<link rel="stylesheet" href="tulis.css?v=13c9f2d954b1">
-<script defer src="regions.js?v=4ae993691c91"></script><script defer src="policy.js?v=e22ed744a176"></script><script defer src="filter.js?v=02fa78a2c924"></script><script defer src="guard.js?v=e6218f153c05"></script><script defer src="portable.js?v=a31f1637bfc4"></script><script defer src="context-model.js?v=5ece50adcfe7"></script><script defer src="name-model.js?v=417585426b69"></script><script defer src="names.js?v=744ae691ebd2"></script><script defer src="context.js?v=7234d0fe9ac6"></script><script defer src="risk.js?v=07fae529e73a"></script><script defer src="bridge.js?v=c20e6485e7e2"></script><script defer src="session.js?v=2cfb5f061eaa"></script><script defer src="tulis.js?v=59877f6abe4f"></script>
+<link rel="stylesheet" href="tulis.css?v=8c39b6ccb61a">
+<script defer src="regions.js?v=4ae993691c91"></script><script defer src="policy.js?v=e22ed744a176"></script><script defer src="filter.js?v=02fa78a2c924"></script><script defer src="guard.js?v=e6218f153c05"></script><script defer src="portable.js?v=a31f1637bfc4"></script><script defer src="context-model.js?v=5ece50adcfe7"></script><script defer src="name-model.js?v=417585426b69"></script><script defer src="names.js?v=744ae691ebd2"></script><script defer src="context.js?v=7234d0fe9ac6"></script><script defer src="risk.js?v=07fae529e73a"></script><script defer src="bridge.js?v=c20e6485e7e2"></script><script defer src="session.js?v=2cfb5f061eaa"></script><script defer src="contoh.js?v=cf704a2950cd"></script><script defer src="tulis.js?v=39b9a4d6a4fc"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -21,13 +21,24 @@
 </svg>
 <header><div class="wrap bar">
 <strong class="brand"><svg aria-hidden="true"><use href="#logo"/></svg>Redaksi-ID</strong>
-<nav aria-label="Navigasi"><a href="./#integrasi" data-web>Integrasi</a><a href="redaksi-portabel.zip?v=d2eb0a0e1a29" class="outline" download data-web><svg aria-hidden="true"><use href="#saveIcon"/></svg>Versi offline</a><span id="offline" hidden>Versi offline · 0.7.0</span></nav>
+<nav aria-label="Navigasi"><a href="./#integrasi" data-web>Integrasi</a><a href="redaksi-portabel.zip?v=73f1877d50c9" class="outline" download data-web><svg aria-hidden="true"><use href="#saveIcon"/></svg>Versi offline</a><span id="offline" hidden>Versi offline · 0.7.0</span></nav>
 </div></header>
 <main class="wrap">
 <div class="intro">
-<div><h1>Ruang tulis</h1><p>Samarkan identitas dan periksa petunjuk yang terkumpul antarpesan.</p></div>
+<div><h1>Ruang tulis</h1><p><span id="startHint">Mulai dengan <b>Isi contoh</b>. </span>Bandingkan draf dan hasil sebelum menyalin. Tidak ada pesan yang dikirim ke AI.</p></div>
 <div class="local"><svg aria-hidden="true"><use href="#lock"/></svg>Diproses lokal</div>
 </div>
+<details class="firstHelp" id="firstHelp"><summary>Baru pertama kali? Lihat cara pakai</summary>
+<ol>
+<li>Pilih contoh fiktif di bawah atau ketik pesan di <b>Draf asli</b>. Hindari kata sandi, kode masuk sekali pakai (OTP), dan kunci API asli.</li>
+<li>Periksa <b>Hasil penyaringan</b>. Penanda seperti <b>[EMAIL_1]</b> menggantikan email pertama. Jika nama atau detail lain masih terlihat, pilih teks itu di draf lalu tekan <b>Samarkan pilihan</b>.</li>
+<li>Centang <b>Saya sudah memeriksa hasilnya</b> untuk mengaktifkan <b>Salin hasil</b>. Tempel sendiri di aplikasi pilihan Anda. Jika ada perubahan, periksa dan centang lagi.</li>
+</ol>
+<div class="startChoices" role="group" aria-label="Coba contoh fiktif"><button data-guide="kontak">Nama dan email</button><button data-guide="kampus">Usia dan kampus</button><button data-guide="tahan">Pesan ditahan</button></div>
+<p>Memilih contoh akan menyesuaikan aturan. Kembalikan ke <b>Samarkan data</b> bila ingin memakai aturan awal.</p>
+<a href="./#panduan" target="_blank" rel="noopener noreferrer" data-web>Pelajari panduan lengkap di tab baru</a>
+</details>
+<div id="lesson" hidden><p id="lessonHint"></p><button id="hideLesson">Tutup petunjuk</button></div>
 <noscript>Aktifkan JavaScript untuk menyaring draf.</noscript>
 <div class="work">
 <div class="control">
@@ -39,8 +50,8 @@
 <div class="editor">
 <section class="source">
 <div class="line"><h2><label for="draft">Draf asli</label></h2><span id="count"></span></div>
-<textarea id="draft" rows="7" placeholder="Tulis atau tempel teks di sini…" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" translate="no" aria-describedby="help"></textarea>
-<div class="under"><button id="mask"><svg aria-hidden="true"><use href="#hide"/></svg>Samarkan pilihan</button><span id="help">Blok teks yang terlewat.</span></div>
+<textarea id="draft" rows="7" placeholder="Tulis pesan fiktif atau pilih Isi contoh…" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" translate="no" aria-describedby="help"></textarea>
+<div class="under"><button id="mask"><svg aria-hidden="true"><use href="#hide"/></svg>Samarkan pilihan</button><span id="help">Pilih teks di draf untuk menyamarkannya.</span></div>
 </section>
 <section class="result">
 <div class="line"><h2>Hasil penyaringan</h2><span id="summary" role="status"></span></div>
@@ -55,8 +66,9 @@
 <p id="trailHint" role="status"></p>
 <p id="walkthrough" hidden></p>
 </div>
+<p id="reviewHint" hidden></p>
 <div class="finish">
-<label class="check"><input type="checkbox" id="review" disabled>Saya sudah memeriksa hasilnya</label>
+<label class="check"><input type="checkbox" id="review" aria-describedby="reviewHint" disabled>Saya sudah memeriksa hasilnya</label>
 <div class="tools"><button id="record" disabled>Catat &amp; lanjut<svg aria-hidden="true"><use href="#arrow"/></svg></button><button class="outline" id="save" disabled><svg aria-hidden="true"><use href="#saveIcon"/></svg>Unduh TXT</button><button class="primary" id="copy" disabled><svg aria-hidden="true"><use href="#duplicate"/></svg>Salin hasil</button></div>
 </div>
 </div>
@@ -72,6 +84,7 @@
 <p>Gunakan teks biasa hingga 8.192 karakter. Pilihan manual mengganti bagian yang diblok dengan penanda PRIVAT. Teks asli pilihan itu tidak dapat dipulihkan lewat aplikasi. Tinjau juga bagian lain yang berulang.</p>
 <p>Aturan dasar menyamarkan pola yang dikenali. Pilihan kesehatan menahan seluruh pesan jika terdeteksi BPJS, rekam medis atau diagnosis. Pilihan kontak menahan pesan yang memuat email atau nomor HP yang dikenali. Semua aturan menahan pola rahasia akses dan instruksi berisiko tertentu.</p>
 </details>
+<details><summary>Apa bedanya Salin hasil dan Catat &amp; lanjut?</summary><p><b>Salin hasil</b> menaruh teks hasil di papan klip perangkat agar Anda bisa menempelkannya di aplikasi lain. <b>Catat &amp; lanjut</b> mencatat jenis petunjuk untuk pesan berikutnya lalu mengosongkan draf. Jika ingin keduanya, salin dulu. Kedua tombol ini tidak mengirim apa pun ke AI.</p></details>
 </main>
 <footer class="wrap">Redaksi-ID · 0.7.0<span>TXT dan Markdown · UTF-8</span></footer>
 </body>

@@ -15,10 +15,10 @@ function pack(name,files){
 }
 // Use the clean paths for the standalone HTML and the hashed paths on the web.
 const page=read('dist/tulis.html').replace(/\?v=[a-f0-9]{12}(?=")/g,''),scripts=[...page.matchAll(/<script defer src="([\w.-]+)"><\/script>/g)].map(m=>m[1]);
-const shared=scripts.slice(0,-1).map(f=>read('dist/'+f)).join('\n');
+const shared=scripts.slice(0,-2).map(f=>read('dist/'+f)).join('\n');
 const engine=read('platform/engine.mjs');
-if(engine!==shared+'\nexport {screenText,accessPolicy,contextPrivacy};\n'||scripts.at(-1)!=='tulis.js')throw Error('Filter mismatch');
-const js=shared+'\n'+read('dist/tulis.js');
+if(engine!==shared+'\nexport {screenText,accessPolicy,contextPrivacy};\n'||scripts.slice(-2).join(',')!=='contoh.js,tulis.js')throw Error('Filter mismatch');
+const js=shared+'\n'+scripts.slice(-2).map(f=>read('dist/'+f)).join('\n');
 const css=read('dist/tulis.css').replace('url(jakarta.woff2)','url(data:font/woff2;base64,'+readFileSync('dist/jakarta.woff2').toString('base64')+')');
 if(/<\/script/i.test(js)||/<\/style/i.test(css))throw Error('Unsafe inline resources');
 // Hash only these exact resources. Keep the offline edition free of network references.
