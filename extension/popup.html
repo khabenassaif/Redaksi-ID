@@ -11,8 +11,9 @@
 <header><img src="mark.svg" width="27" height="31" alt=""><strong>Redaksi-ID</strong><button id="clear">Bersihkan</button></header>
 <main>
 <label for="input">Tulis draf di sini</label>
-<p>Teks di kolom chat situs tidak ikut disaring.</p>
-<textarea rows="5" id="input" maxlength="8192" placeholder="Gunakan data fiktif untuk mencoba…" autocomplete="off" spellcheck="false" autocapitalize="off"></textarea>
+<p>Salin hasil ke aplikasi apa pun. Hanya draf di sini yang disaring.</p>
+<select aria-label="Aturan penyaringan" id="policy"><option value="basic">Samarkan data</option><option value="health">Tahan data kesehatan</option><option value="contact">Tahan kontak</option></select>
+<textarea rows="4" id="input" placeholder="Gunakan data fiktif untuk mencoba…" autocomplete="off" spellcheck="false" autocapitalize="off"></textarea>
 <div class="topline"><strong>Hasil penyaringan</strong><button id="example">Isi contoh</button></div>
 <div class="review"><div id="preview" tabindex="0"></div><small id="stats" role="status"></small></div>
 <div class="actions"><button id="copy" disabled>Salin hasil</button><button id="insert" disabled>Masukkan ke chat</button></div>

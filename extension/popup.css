@@ -22,3 +22,4 @@ small{display:block;color:#1548ad;font-weight:600;margin-top:6px;font-size:14px}
 button:disabled{opacity:.5;cursor:default}
 button:focus-visible,textarea:focus-visible,#preview:focus-visible{outline:3px solid #83aaff;outline-offset:2px}
 #note{margin-bottom:0}
+select{font:inherit;font-size:14px;padding:8px;border:1px solid #b7c4d7;border-radius:8px;color:#132747;margin-bottom:12px;background:white;width:100%}

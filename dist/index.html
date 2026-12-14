@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'">
-<meta name="description" content="Saring data pribadi untuk WordPress, ChatGPT, Gemini, agen AI dan aplikasi Anda. Coba simulasi lokal dan unduh paket integrasi.">
+<meta name="description" content="Saring draf di HP atau laptop, unduh versi offline, atau integrasikan dengan website, aplikasi, agen AI dan WordPress.">
 <title>Redaksi-ID · Privasi untuk percakapan AI</title>
 <link rel="icon" href="mark.svg"><link rel="preload" href="jakarta.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css"><link rel="stylesheet" href="privacy.css">
@@ -46,17 +46,17 @@
 <a href="#awal">Beranda</a><a href="#demo">Demo</a><a href="#privasi">Privasi</a><a href="#log">Uji &amp; log</a>
 <div class="more"><button id="more" aria-expanded="false" aria-controls="sub">Jelajahi <svg aria-hidden="true"><use href="#down"/></svg></button>
 <div id="sub"><a href="#cara-kerja"><svg aria-hidden="true"><use href="#layers"/></svg>Cara kerja</a><a href="#jenis-data"><svg aria-hidden="true"><use href="#idcard"/></svg>Jenis data</a><a href="#cakupan"><svg aria-hidden="true"><use href="#world"/></svg>Cek cakupan</a><a href="#faq"><svg aria-hidden="true"><use href="#info"/></svg>FAQ</a></div></div>
-<a href="#integrasi">Integrasi</a><a href="#instalasi">Instalasi</a></nav>
-<a class="btn dark" download href="redaksi-id.zip"><svg><use href="#download"/></svg>Unduh plugin</a>
+<a href="#integrasi">Integrasi</a><a href="#instalasi">WordPress</a></nav>
+<a class="btn dark" href="tulis.html"><svg aria-hidden="true"><use href="#shield"/></svg>Ruang tulis</a>
 <button id="hamburger" aria-controls="nav" aria-label="Buka navigasi" aria-expanded="false"><svg><use href="#menu"/></svg></button>
 </div></header>
 <main id="utama" tabindex="-1">
 <div class="view" id="beranda" data-title="Beranda"><section class="hero"><div class="wrap intro">
 <div class="pitch">
 <h1>Saring data pribadi<br><span>sebelum ke AI.</span></h1>
-<p>Samarkan 18 jenis data dan tahan pesan yang memuat pola rahasia seperti PIN atau OTP. Gunakan di WordPress, browser, agen AI, atau aplikasi Anda.</p>
+<p>Samarkan nama, nomor identitas, dan kontak sebelum menempelkan pesan ke aplikasi AI. Langsung dari browser, tanpa akun atau API key.</p>
 <div class="actions"><a class="btn blue" href="#demo"><svg><use href="#play"/></svg>Coba demo</a><a class="btn light" href="#integrasi"><svg><use href="#layers"/></svg>Pilih integrasi</a></div>
-<div class="providers"><span>Layanan bawaan</span><a href="#cakupan" data-host="openai" aria-label="Cek cakupan OpenAI"><img src="openai.svg" alt="">OpenAI</a><a href="#cakupan" data-host="anthropic" aria-label="Cek cakupan Anthropic"><img src="anthropic.svg" alt="">Anthropic</a><a href="#cakupan" data-host="gemini" aria-label="Cek cakupan Gemini"><img src="gemini.svg" alt="">Gemini</a></div>
+<div class="providers"><span>Cakupan plugin</span><a href="#cakupan" data-host="openai" aria-label="Cek cakupan OpenAI"><img src="openai.svg" alt="">OpenAI</a><a href="#cakupan" data-host="anthropic" aria-label="Cek cakupan Anthropic"><img src="anthropic.svg" alt="">Anthropic</a><a href="#cakupan" data-host="gemini" aria-label="Cek cakupan Gemini"><img src="gemini.svg" alt="">Gemini</a></div>
 </div>
 <div class="diagram" role="group" aria-label="Redaksi-ID melindungi pesan dengan mengganti data pribadi menjadi token NIK, email, dan nomor HP.">
 <img class="layers" src="layers.svg" fetchpriority="high" alt="" width="650" height="528">
@@ -232,10 +232,12 @@
 <div class="edge"><p role="status" id="rowCount"></p><a href="#demo">Buka demo</a></div></div>
  </div></section><section class="view" id="integrasi" data-title="Integrasi" hidden>
 <div class="wrap page">
-<div class="pagehead"><h1>Pilih jalur integrasi</h1>
-<p>Saring teks sebelum sampai ke model. Pilih tempat Anda menulis pesan atau aplikasi yang mengirimnya.</p></div>
+<div class="pagehead"><h1>Gunakan di aplikasi Anda</h1>
+<p>Mulai dari ruang tulis di browser atau pilih paket yang sesuai dengan perangkat dan aplikasi Anda.</p></div>
 <div role="group" aria-label="Pilih platform" class="platforms">
-<button data-platform="web"><svg aria-hidden="true"><use href="#world"/></svg>ChatGPT &amp; Gemini</button>
+<button data-platform="tulis"><svg aria-hidden="true"><use href="#chat"/></svg>Ruang tulis</button>
+<button data-platform="web"><svg aria-hidden="true"><use href="#world"/></svg>Ekstensi</button>
+<button data-platform="sdk"><svg aria-hidden="true"><use href="#book"/></svg>Web &amp; Python</button>
 <button data-platform="agent"><svg aria-hidden="true"><use href="#layers"/></svg>Agen AI</button>
 <button data-platform="local"><svg aria-hidden="true"><use href="#panel"/></svg>Aplikasi lokal</button>
 <button data-platform="gateway"><svg aria-hidden="true"><use href="#lock"/></svg>API Gateway</button>
@@ -246,7 +248,11 @@
 <span id="release"></span>
 <h2 id="channel"></h2><p id="what"></p>
 <ol id="how"></ol>
+<a class="btn blue compact" id="writeNow" href="tulis.html">Buka ruang tulis</a>
 <a id="getPackage" download class="btn blue compact"><svg aria-hidden="true"><use href="#download"/></svg><span></span></a>
+<div id="sdkHelp" hidden><label for="sdkLang">Contoh pemakaian</label>
+<select id="sdkLang"><option value="js">JavaScript</option><option value="py">Python</option><option value="cli">Terminal</option></select>
+<pre tabindex="0" id="sdkExample"></pre><p id="sdkTip"></p></div>
 <a id="specific" href="#instalasi" hidden>Panduan WordPress</a>
 </div>
 <div class="accessDemo">
@@ -290,7 +296,7 @@
 <div class="faqlayout"><div><label class="search"><svg aria-hidden="true"><use href="#magnifier"/></svg><input type="search" id="search" aria-label="Cari pertanyaan" placeholder="Cari pertanyaan…"></label>
 <p class="footnote" id="matches" role="status"></p><a class="deep" href="#cakupan">Cek cakupan plugin</a></div>
 <div class="questions">
-<details><summary>Apakah bisa dipakai di luar WordPress?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Ya. Gunakan ekstensi untuk menyiapkan draf ChatGPT dan Gemini Web. Untuk agen AI, aplikasi lokal atau backend web, unduh kit Node.js di <a href="#integrasi">halaman integrasi</a>. Setiap jalur harus diaktifkan terpisah.</p></details>
+<details><summary>Apakah bisa dipakai di luar WordPress?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Ya. <a href="tulis.html">Buka ruang tulis</a> di HP atau laptop. Salin hasil yang sudah diperiksa ke aplikasi lain. Versi offline, ekstensi, SDK JavaScript dan Python, serta kit untuk agen AI tersedia di <a href="#integrasi">halaman integrasi</a>. Setiap jalur harus diaktifkan terpisah.</p></details>
 <details><summary>Apa bedanya Monitor dan Redaksi?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Monitor mencatat jenis dan jumlah temuan sambil tetap mengirim data asli. Redaksi mengganti temuan dengan token. Jika penyaringan gagal, Redaksi menghentikan pengiriman, sedangkan Monitor meneruskan isi asli. Kedua mode mensyaratkan HTTPS ke host terdaftar.</p></details>
 <details><summary>Apakah semua plugin AI terlindungi?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Hanya isi permintaan melalui WordPress HTTP API ke host yang didaftarkan yang diperiksa. Layanan bawaan adalah api.openai.com, api.anthropic.com, dan generativelanguage.googleapis.com. Panggilan langsung dari browser, cURL, dan SDK yang melewati API WordPress tidak tercakup. Gunakan respons utuh tanpa streaming dan tanpa fungsi eksternal.</p></details>
 <details><summary>Apa yang tersimpan di log?<svg aria-hidden="true"><use href="#plus"/></svg></summary><p>Waktu, nama host, mode, jenis peristiwa, serta jenis dan jumlah temuan. Redaksi-ID tidak menyimpan isi pesan, nilai asli, atau kunci API di log. Plugin lain bisa memiliki kebijakan pencatatan sendiri.</p></details>

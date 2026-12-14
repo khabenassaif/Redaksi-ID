@@ -91,7 +91,7 @@ async function exercise(){
   assert.equal(data.split('\r\n').length,193);assert(!data.includes('@'));
   nav('privasi/laporan');act('Unduh JSON');
   const report=JSON.parse(await blob.text());assert.equal(report.egress.length,3);
-  assert.equal(report.version,'0.5.0');assert(!JSON.stringify(report).includes('Ari Biru'));
+  assert.equal(report.version,'0.6.0');assert(!JSON.stringify(report).includes('Ari Biru'));
   nav('privasi/kebijakan');act('Tahan data kesehatan');
   nav('privasi/agen');act('Unduh profil JSON');
   assert.deepEqual(JSON.parse(await blob.text()).hold,['BPJS','DIAGNOSIS','RM']);

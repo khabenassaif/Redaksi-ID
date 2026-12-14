@@ -1,0 +1,144 @@
+import assert from 'node:assert/strict';
+import {test,after} from 'node:test';
+import {readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {pathToFileURL} from 'node:url';
+import {join} from 'node:path';
+import {createHash} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
+import {unzipSync} from 'fflate';
+import {JSDOM} from 'jsdom';
+import {screen,screenReply} from '../platform/middleware.mjs';
+const read=path=>readFileSync(path,'utf8');
+const tmp=mkdtempSync(join(tmpdir(),'redaksi06-'));
+after(()=>rmSync(tmp,{recursive:true,force:true}));
+function archive(key){
+  const files=unzipSync(readFileSync('dist/redaksi-'+key+'.zip'));
+  for(const [name,value] of Object.entries(files)){
+    assert.match(name,/^[\w.-]+$/);
+    assert(!/\.(grant|pem|vault|key)$|^\.env/.test(name));
+    writeFileSync(join(tmp,name),value);
+  }
+  return files;
+}
+const sdk=archive('sdk'),offline=archive('portabel'),extension=archive('extension');
+const html=read(join(tmp,'Redaksi-ID.html'));
+const api=await import(pathToFileURL(join(tmp,'redaksi.mjs')));
+const dom=()=>new JSDOM(html,{url:'file:///Redaksi-ID.html',runScripts:'dangerously',beforeParse(w){
+  w.TextDecoder=TextDecoder;w.confirm=()=>true;
+}});
+const email='uji@example.test',otp='Kode OTP: 000000',person='Panggil saya Rani Biru.';
+test('Offline HTML uses only its hashed script, style and packaged font',()=>{
+  assert.equal(Object.keys(offline).length,4);
+  const doc=new JSDOM(html).window.document;
+  const ids=Array.from(doc.querySelectorAll("[id]"),el=>el.id);assert.equal(new Set(ids).size,ids.length);
+  const csp=doc.querySelector('meta[http-equiv]').content;
+  for(const tag of ['script','style']){
+    assert.equal(doc.querySelectorAll(tag).length,1);
+    const hash=createHash('sha256').update(doc.querySelector(tag).textContent).digest('base64');
+    assert(csp.includes(tag+"-src 'sha256-"+hash+"'"));
+  }
+  assert(csp.includes("connect-src 'none'"));
+  assert(!doc.querySelector('[src],a[href],link[href]'));
+  assert(!/\b(?:fetch|XMLHttpRequest|WebSocket|localStorage|sessionStorage|indexedDB|sendBeacon)\b/.test(doc.querySelector('script').textContent));
+});
+test('Offline review gate, privacy rules, manual mask, clipboard and page cleanup',async()=>{
+  const w=dom().window,q=id=>w.document.getElementById(id);
+  let copied='';
+  Object.defineProperty(w.navigator,'clipboard',{value:{writeText:async s=>{copied=s;}}});
+  q('example').click();assert(q('output').textContent.includes('[NAMA_1]'));
+  assert(q('copy').disabled&&q('save').disabled);
+  q('review').click();await q('copy').onclick();assert.equal(copied,screen(q('draft').value).text);
+  assert(!copied.includes('@'));assert(!copied.includes('Rani'));
+  q('policy').value='contact';q('policy').onchange();
+  assert(q('review').disabled&&q('copy').disabled&&q('save').disabled);
+  q('draft').value='Besok Rani Biru hadir.';q('draft').oninput();
+  q('draft').setSelectionRange(6,15);q('mask').click();assert.equal(q('output').textContent,'Besok [PRIVAT_1] hadir.');
+  q('review').click();q('draft').value=otp;await q('copy').onclick();
+  assert(q('save').disabled&&!copied.includes('000000'));assert(!q('output').textContent.includes('000000'));
+  q('draft').value='a'.repeat(8193);q('draft').oninput();assert(q('review').disabled);
+  q('clear').click();assert.equal(q('draft').value,'');
+  q('example').click();w.dispatchEvent(new w.Event('pagehide'));assert.equal(q('draft').value,'');
+  w.close();
+});
+test('UTF-8 file import rejects unknown formats, stale reads and exports only reviewed TXT',async()=>{
+  const w=dom().window,q=id=>w.document.getElementById(id);
+  const upload=(name,body,read=async()=>Buffer.from(body))=>q('upload').onchange({target:{files:[{name,size:body.length,arrayBuffer:read}]}});
+  await upload('memo.md',email);assert.equal(q('output').textContent,'[EMAIL_1]');
+  await upload('memo.pdf',otp);assert.equal(q('draft').value,email);assert(q('copy').disabled);
+  let finish;
+  const waiting=upload('late.txt',email,()=>new Promise(resolve=>{finish=resolve;}));
+  q('clear').click();finish(Buffer.from(email));await waiting;assert.equal(q('draft').value,'');
+  await upload('memo.txt',person);let blob;
+  w.URL.createObjectURL=v=>(blob=v,'blob:test');w.HTMLAnchorElement.prototype.click=()=>{};
+  q('review').click();q('save').click();assert(blob);
+  const result=await new Promise(resolve=>{const r=new w.FileReader();r.onload=()=>resolve(r.result);r.readAsText(blob);});
+  assert.equal(result,screen(person).text);w.close();
+});
+test('Web SDK matches gateway on sensitive input, typed policies and replies',async()=>{
+  assert.equal(Object.keys(sdk).length,9);
+  for(const text of [otp,email,person,'BPJS: 0000011000001','[BPJS_1]', 'Pesan biasa','A'.repeat(8193),null]){
+    for(const rules of [[],['EMAIL'],['BPJS'],['RM'],['UNKNOWN']]){
+      assert.deepEqual(api.screen(text,rules),screen(text,rules));
+      assert.deepEqual(api.screenReply(text,rules),screenReply(text,rules));
+    }
+  }
+  let calls=0;
+  const run=api.protect(async s=>{calls++;assert.equal(s,'[EMAIL_1]');return 'Email '+email;});
+  assert.equal((await run(otp)).status,'blocked');assert.equal(calls,0);
+  assert.equal((await run(email)).text,'Email [EMAIL_1]');assert.equal(calls,1);
+});
+test('Website example uses safe text output and invalidates stale previews',async()=>{
+  const w=new JSDOM(read(join(tmp,'contoh.html'))).window;
+  globalThis.document=w.document;
+  try{
+    await import(pathToFileURL(join(tmp,'contoh.mjs')));
+    const q=id=>w.document.getElementById(id);q('filter').click();
+    assert.equal(q('result').textContent,screen(q('draft').value).text);
+    q('hold').click();assert(!q('result').textContent.includes('[EMAIL_1]'));q('filter').click();
+    assert.match(q('result').textContent,/Ditahan/);
+  }finally{delete globalThis.document;w.close();}
+});
+test('CLI stdin and exit status distinguish held text, malformed data and safe output',()=>{
+  const cli=(input,...flags)=>spawnSync(process.execPath,['redaksi-cli.mjs',...flags],{cwd:tmp,input,encoding:'utf8'});
+  assert.deepEqual(JSON.parse(cli(person).stdout),screen(person));
+  for(const r of [cli(email,'--hold=EMAIL'),cli(otp),cli('<script>contoh</script>','--reply')]){
+    assert.equal(r.status,2);assert.equal(JSON.parse(r.stdout).text,'');assert.equal(r.stderr,'');
+  }
+  for(const r of [cli(Buffer.from([255])),cli(email,'--bad'),cli('a'.repeat(40000))]){
+    assert.equal(r.status,1);assert.equal(r.stdout,'');assert(!r.stderr.includes(email));
+  }
+});
+test('Extension ZIP uses the same detector and does not expand site permissions',async()=>{
+  const manifest=JSON.parse(read(join(tmp,'manifest.json')));
+  assert.deepEqual(manifest.permissions,['activeTab','scripting']);assert(!manifest.host_permissions);
+  assert.deepEqual(Buffer.from(extension['engine.mjs']),readFileSync('platform/engine.mjs'));
+  const w=new JSDOM(read(join(tmp,'popup.html'))).window;
+  globalThis.document=w.document;
+  try{
+    await import(pathToFileURL(join(tmp,'popup.mjs')));
+    const q=id=>w.document.getElementById(id);
+    q('input').value=person+' '+email;q('input').dispatchEvent(new w.Event('input'));
+    assert.equal(q('preview').textContent,screen(q('input').value).text);
+    q('policy').value='contact';q('policy').onchange();assert(q('copy').disabled&&q('insert').disabled);
+    q('clear').click();assert.equal(q('input').value,'');
+  }finally{delete globalThis.document;w.close();}
+});
+test('Integration links and web SDK examples switch with the selected platform',()=>{
+  const w=new JSDOM(read('dist/index.html'),{url:'https://example.test/#integrasi',runScripts:'outside-only'}).window;
+  const q=id=>w.document.getElementById(id);
+  w.eval(['regions','policy','filter','guard','portable','context-model','context','risk','bridge','integrations'].map(f=>read('dist/'+f+'.js')).join('\n'));
+  assert(!q('writeNow').hidden);assert(q('getPackage').href.endsWith('redaksi-portabel.zip'));
+  for(const b of w.document.querySelectorAll('[data-platform]')){
+    b.click();const key=b.dataset.platform;
+    assert.equal(q('specific').hidden,key!=='wp');
+    assert.equal(q('writeNow').hidden,key!=='tulis');
+    assert.equal(q('sdkHelp').hidden,key!=='sdk');
+    assert(readFileSync('dist/'+q('getPackage').getAttribute('href')).length>100);
+    if(key==='sdk'){
+      q('sdkLang').value='py';q('sdkLang').onchange();assert.match(q('sdkExample').textContent,/from redaksi/);
+      q('toggleSecret').click();assert.equal(JSON.parse(q('verdictBody').textContent).text,'');
+    }
+  }
+  w.close();
+});

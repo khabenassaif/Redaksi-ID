@@ -1,6 +1,24 @@
-# Redaksi-ID • Web dan kit Node.js v0.5.0
+# Redaksi-ID • Web, ekstensi dan SDK v0.6.0
 
-Pusat privasi ada di `#privasi`. Uji dengan data sintetis. Coba [Izin agen](https://redaksi-id.windynarwhal128.chatgpt.site/#privasi/agen) untuk meninjau pesan setelah disaring dan mengunduh profil. Penerbitan izin nyata memerlukan [persetujuan di terminal](platform/README.md#profil-izin-dari-web). Terbitkan ulang izin klien jika memperbarui kit v0.3.0. Plugin WordPress v0.2.0 dan ekstensi v0.3.0 tetap terpisah.
+[Buka Ruang tulis](https://redaksi-id.windynarwhal128.chatgpt.site/tulis.html) di HP atau laptop. Ketik draf atau buka TXT atau Markdown. Gunakan **Samarkan pilihan** untuk menutupi bagian yang terlewat, periksa hasil, kemudian salin atau unduh sebagai TXT. Perubahan teks atau aturan membatalkan persetujuan sebelumnya. Draf tidak dikirim ke AI. Papan klip dan unduhan dapat menyimpan hasil.
+
+| Kebutuhan | Mulai di sini | Lingkungan |
+| --- | --- | --- |
+| Menulis untuk aplikasi chat atau email | [Ruang tulis](https://redaksi-id.windynarwhal128.chatgpt.site/tulis.html) | Browser modern dengan JavaScript |
+| Menulis tanpa koneksi | [Unduh ZIP offline](dist/redaksi-portabel.zip), ekstrak dan buka Redaksi-ID.html | Satu file HTML di browser, tanpa server |
+| Memasang di website atau aplikasi | [Contoh dan petunjuk SDK](portable/README.md) dan [ZIP SDK](dist/redaksi-sdk.zip) | ES module di browser atau Node.js 22+ |
+| Mengolah teks dari skrip | redaksi.py atau redaksi-cli.mjs di ZIP SDK | Python 3.9+ dengan Node.js 22+ atau CLI Node.js |
+| Mengisi editor ChatGPT atau Gemini Web | [Ekstensi](extension/README.md) | Chrome atau Edge desktop, melalui tindakan pengguna |
+
+Ruang tulis, ekstensi, SDK, dan kit Node.js memakai mesin hibrida yang sama. Aturan tambahan pada ruang tulis dan ekstensi menahan kontak (email dan nomor HP) atau data kesehatan (BPJS, nomor rekam medis dan diagnosis) jika terdeteksi. Pesan dengan pola rahasia akses tertentu ditahan pada semua pilihan. Teks yang diketik langsung ke aplikasi lain tetap di luar cakupan. Selalu periksa kembali nama dan format yang tidak diberi label.
+
+### Reproduksi pengujian lintas platform
+
+Setelah memasang dependensi seperti di bawah, jalankan `npm run build` untuk membentuk ulang ZIP offline dan SDK dari sumber dan menjalankan pengujian web. Jalankan `python tests/adapter.py` untuk menguji modul Python pada ZIP hasil build, serta `npm run test:kit` untuk integrasi. Pengujian memakai contoh sintetis, peramban simulasi dan penerima tiruan. Pemasangan ekstensi dan pengisian editor di layanan AI aktual memerlukan pemeriksaan terpisah.
+
+### Pusat privasi dan izin agen
+
+Pusat privasi ada di `#privasi`. Uji dengan data sintetis. Coba [Izin agen](https://redaksi-id.windynarwhal128.chatgpt.site/#privasi/agen) untuk meninjau pesan setelah disaring dan mengunduh profil. Penerbitan izin nyata memerlukan [persetujuan di terminal](platform/README.md#profil-izin-dari-web). Terbitkan ulang izin klien jika memperbarui kit v0.3.0. Plugin WordPress v0.2.0 dan ekstensi v0.6.0 tetap terpisah.
 
 | Layar | Fungsi |
 | --- | --- |
@@ -47,7 +65,7 @@ Jalankan `npm run train` untuk membangun kembali model regresi logistik tiga kel
 
 Uji memakai kecocokan label dan rentang. Sebagian data dipakai selama pengembangan. Satu label perangkat dalam korpus konteks masih salah dan dua nomor pada korpus variasi masih menjadi positif palsu. Pertahankan hasil skripsi secara terpisah. Simulasi agen tidak memberikan otorisasi ke layanan nyata. Rahasia asli harus tetap di sisi server.
 
-## Redaksi-ID • Kit v0.5.0, ekstensi v0.3.0 dan plugin WordPress v0.2.0
+## Redaksi-ID • Kit v0.5.0, ekstensi v0.6.0 dan plugin WordPress v0.2.0
 
 [Buka halaman Integrasi](https://redaksi-id.windynarwhal128.chatgpt.site/#integrasi) untuk mencoba penyaringan dan simulasi izin dengan contoh fiktif. Pengujian di situs berlangsung lokal. Situs unduhan tidak menyimpan kunci dan tidak menyediakan API publik.
 
@@ -85,7 +103,7 @@ Gateway tidak menerima URL tujuan dari model. Izin redact tidak dapat memanggil 
 
 ### Membangun dan menguji paket
 
-Diperlukan Python 3, Node.js 22+ dan OpenSSL untuk pengujian HTTPS. Jalankan dari akar repo. Setiap ZIP memuat engine.mjs sendiri. Kit memakai penyaring hibrida. Ekstensi tetap memakai aturan dasar.
+Diperlukan Python 3, Node.js 22+ dan OpenSSL untuk pengujian HTTPS. Jalankan dari akar repo. Setiap ZIP memuat engine.mjs sendiri. Kit dan ekstensi memakai penyaring hibrida yang sama.
 
 ~~~sh
 python build_platform.py

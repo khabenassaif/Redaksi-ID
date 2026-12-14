@@ -679,3 +679,17 @@ progress::-webkit-progress-value{background:var(--blue);transition:width .4s}
   #scopeSelectors{grid-template-columns:1fr}
   .platforms button svg{display:none}
 }
+#writeNow{margin:0 8px 10px 0}
+#sdkHelp{margin-top:24px}
+#sdkHelp label{font-weight:650;font-size:.9rem}
+#sdkLang{padding:7px 12px;color:var(--ink);background:white;border:1px solid var(--rule);border-radius:8px;margin-left:10px;font:inherit}
+#sdkExample{white-space:pre-wrap;overflow-wrap:anywhere;background:#102343;color:#f3f7ff;padding:17px;border-radius:12px;font: .91rem/1.65 ui-monospace,monospace}
+#sdkTip{font-size:.91rem}
+@media(min-width:801px){
+ .platforms button{font-size:.93rem;padding-inline:10px}
+ .platforms{gap:4px}
+}
+@media(min-width:801px) and (max-width:1150px){
+ .platforms button{padding:8px;font-size:.88rem}
+ .platforms button svg{display:none}
+}

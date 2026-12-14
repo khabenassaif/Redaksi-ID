@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Ruang tulis · Redaksi-ID</title>
+<link rel="stylesheet" href="tulis.css">
+<script defer src="regions.js"></script><script defer src="policy.js"></script><script defer src="filter.js"></script><script defer src="guard.js"></script><script defer src="portable.js"></script><script defer src="context-model.js"></script><script defer src="context.js"></script><script defer src="risk.js"></script><script defer src="bridge.js"></script><script defer src="tulis.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+<symbol id="logo" viewBox="0 0 40 44"><path fill="#1957f4" stroke="none" d="M20 1c6 3.6 12 5 19 6v12c0 11-8 19-19 24C9 38 1 30 1 19V7C8 6 14 4.6 20 1Z"/><path fill="white" stroke="none" d="M10 12h21l-3 5H7zm4 8h17l-3 5H11zm4 8h9l-3 5h-9z"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+<symbol id="file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8m-8 4h5"/></symbol>
+<symbol id="saveIcon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+<symbol id="duplicate" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M4 15a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 1"/></symbol>
+<symbol id="hide" viewBox="0 0 24 24"><path d="M3 3l18 18M10 6a11 11 0 0 1 12 6l-3 4M6 6l-4 6q5 9 15 6M9 9a4 4 0 0 0 6 6"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+</svg>
+<header><div class="wrap bar">
+<strong class="brand"><svg aria-hidden="true"><use href="#logo"/></svg>Redaksi-ID</strong>
+<nav aria-label="Navigasi"><a href="./#integrasi" data-web>Integrasi</a><a href="redaksi-portabel.zip" class="outline" download data-web><svg aria-hidden="true"><use href="#saveIcon"/></svg>Versi offline</a><span id="offline" hidden>Versi offline · 0.6.0</span></nav>
+</div></header>
+<main class="wrap">
+<div class="intro">
+<div><h1>Ruang tulis</h1><p>Saring draf di perangkat ini, lalu tempel hasilnya ke aplikasi apa pun.</p></div>
+<div class="local"><svg aria-hidden="true"><use href="#lock"/></svg>Diproses lokal</div>
+</div>
+<noscript>Aktifkan JavaScript untuk menyaring draf.</noscript>
+<div class="work">
+<div class="control">
+<div class="choice"><label for="policy">Aturan</label>
+<select id="policy"><option value="basic">Samarkan data</option><option value="health">Tahan data kesehatan</option><option value="contact">Tahan kontak</option></select></div>
+<div class="tools"><button id="example">Isi contoh</button><button id="open"><svg aria-hidden="true"><use href="#file"/></svg>Buka teks</button><input type="file" id="upload" accept=".txt,.md,text/plain,text/markdown" hidden><button id="clear">Bersihkan</button></div>
+</div>
+<div class="editor">
+<section class="source">
+<div class="line"><h2><label for="draft">Draf asli</label></h2><span id="count"></span></div>
+<textarea id="draft" rows="7" placeholder="Tulis atau tempel teks di sini…" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" translate="no" aria-describedby="help"></textarea>
+<div class="under"><button id="mask"><svg aria-hidden="true"><use href="#hide"/></svg>Samarkan pilihan</button><span id="help">Blok teks yang terlewat.</span></div>
+</section>
+<section class="result">
+<div class="line"><h2>Hasil penyaringan</h2><span id="summary" role="status"></span></div>
+<div id="output" tabindex="0" role="region" aria-label="Teks hasil penyaringan" translate="no"></div>
+<div class="under" id="findings"></div>
+</section>
+<span class="switch" aria-hidden="true"><svg><use href="#arrow"/></svg></span>
+</div>
+<div class="finish">
+<label class="check"><input type="checkbox" id="review" disabled>Saya sudah memeriksa hasilnya</label>
+<div class="tools"><button class="outline" id="save" disabled><svg aria-hidden="true"><use href="#saveIcon"/></svg>Unduh TXT</button><button class="primary" id="copy" disabled><svg aria-hidden="true"><use href="#duplicate"/></svg>Salin hasil</button></div>
+</div>
+</div>
+<p id="note" role="status">Nama tanpa penanda bisa terlewat. Baca kembali hasil sebelum menyalin.</p>
+<details><summary>Apa yang terjadi pada draf saya?</summary>
+<p>Draf diproses di tab ini. Aplikasi tidak mengirimnya ke AI atau menyimpan riwayat. Hasil yang disalin atau diunduh bisa tersimpan di perangkat atau ikut tersinkronisasi. Tekan Bersihkan sebelum meninggalkan perangkat bersama.</p>
+<p>Gunakan teks biasa hingga 8.192 karakter. Pilihan manual mengganti bagian yang diblok dengan penanda PRIVAT. Teks asli pilihan itu tidak dapat dipulihkan lewat aplikasi. Tinjau juga bagian lain yang berulang.</p>
+<p>Aturan dasar menyamarkan pola yang dikenali. Pilihan kesehatan menahan seluruh pesan jika terdeteksi BPJS, rekam medis atau diagnosis. Pilihan kontak menahan pesan yang memuat email atau nomor HP yang dikenali. Semua aturan menahan pola rahasia akses dan instruksi berisiko tertentu.</p>
+</details>
+</main>
+<footer class="wrap">Redaksi-ID · 0.6.0<span>TXT dan Markdown · UTF-8</span></footer>
+</body>
+</html>

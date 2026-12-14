@@ -1,19 +1,25 @@
-import {screenText} from './engine.mjs';
+import {accessPolicy} from './engine.mjs';
 import {insertReviewed} from './insert.mjs';
 const get=id=>document.getElementById(id);
 const input=get('input'),preview=get('preview'),note=get('note'),copy=get('copy'),insert=get('insert');
+const policies={basic:[],health:['BPJS','RM','DIAGNOSIS'],contact:['EMAIL','HP']};
+function filter(){
+  const key=get('policy').value;
+  return Object.hasOwn(policies,key)?accessPolicy.screen(input.value,false,policies[key]):{status:'blocked'};
+}
+get('policy').onchange=draw;
 const origins=['https://chatgpt.com','https://gemini.google.com'];
 const hint='Tinjau hasil. Data tanpa label bisa luput. Pesan tidak dikirim otomatis.';
 function draw(){
-  const out=screenText(input.value),empty=!input.value.trim(),blocked=out.status==='blocked';
+  const out=filter(),empty=!input.value.trim(),blocked=out.status==='blocked';
   copy.disabled=insert.disabled=blocked;
   preview.parentNode.classList.toggle('blocked',!empty&&blocked);
-  preview.textContent=empty?'Hasil akan muncul di sini.':blocked?'Draf ditahan. Hapus informasi rahasia atau instruksi berisiko.':out.text;
+  preview.textContent=empty?'Hasil akan muncul di sini.':blocked?'Draf ditahan. Periksa aturan, pola sensitif, format dan batas 8.192 karakter.':out.text;
   get('stats').textContent=empty?'Diproses di perangkat ini':blocked?'Tidak bisa disalin atau dimasukkan':out.count?out.count+' data disamarkan':'Tidak ada pola yang dikenali';
   note.textContent=hint;
 }
 function reviewed(){
-  const out=screenText(input.value);
+  const out=filter();
   return out.status!=='blocked'&&out.text===preview.textContent?out.text:'';
 }
 input.addEventListener('input',draw);

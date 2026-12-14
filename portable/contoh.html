@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>Contoh integrasi Redaksi-ID</title>
+<link rel="stylesheet" href="contoh.css">
+<script src="contoh.mjs" type="module"></script>
+</head>
+<body>
+<main>
+<strong>Redaksi-ID · Contoh SDK</strong>
+<h1>Periksa pesan</h1>
+<p>Contoh formulir mandiri. Tidak ada pesan yang dikirim.</p>
+<label for="draft">Pesan fiktif</label>
+<textarea id="draft" rows="5" autocomplete="off" spellcheck="false">Panggil saya Ari Biru. Kirim revisi ke uji@example.test.</textarea>
+<label><input id="hold" type="checkbox"> Tahan pesan yang mengandung email</label>
+<button type="button" id="filter" disabled>Saring pesan</button>
+<h2>Hasil</h2>
+<output id="result" for="draft hold">Buka halaman melalui server lokal sesuai README.md.</output>
+</main>
+</body>
+</html>

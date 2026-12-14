@@ -3,8 +3,18 @@
   const el=id=>document.getElementById(id);
   const kit='redaksi-kit.zip',download='Unduh kit Node.js',version='Node.js 22+ · Kit v0.5.0';
   const platforms={
-    web:{title:'Draf privat di browser',version:'Chrome dan Edge desktop · v0.3.0',file:'redaksi-extension.zip',download:'Unduh ekstensi ZIP',
-      what:'Tulis di jendela ekstensi. Periksa token yang menggantikan data pribadi sebelum memindahkan hasilnya ke ChatGPT atau Gemini.',
+    tulis:{title:'Tulis sekali, pakai di mana saja',version:'Browser HP dan komputer · v0.6.0',file:'redaksi-portabel.zip',download:'Unduh versi offline',
+      what:'Tulis di browser sebelum membuka ChatGPT, Gemini, Claude, WhatsApp, atau email. Tidak memerlukan akun, server, maupun kunci API.',
+      steps:['Buka ruang tulis. Untuk bekerja offline, ekstrak ZIP dan buka Redaksi-ID.html di browser komputer.','Tulis pesan atau buka berkas TXT atau MD. Blok bagian yang luput, lalu pilih Samarkan pilihan.','Periksa hasil dan centang kotak persetujuan. Salin hasil ke aplikasi tujuan atau unduh sebagai TXT.'],
+      hint:'Coba pesan fiktif atau lihat apa yang terjadi saat pesan memuat kode akses.',
+      limit:'Hanya teks di ruang tulis yang disaring. Aplikasi tujuan dan papan klip bisa menyimpan hasil yang Anda salin.'},
+    sdk:{title:'Penyaring untuk aplikasi Anda',version:'JavaScript · Python 3.9+ dengan Node.js 22+ · v0.6.0',file:'redaksi-sdk.zip',download:'Unduh SDK',
+      what:'Tambahkan penyaringan lokal ke formulir website, backend JavaScript, atau program Python. Tanpa WordPress atau API key.',
+      steps:['Ekstrak ZIP. Buka README.md untuk menjalankan contoh formulir.','Pilih contoh bahasa di bawah. Jalankan penyaring sebelum pesan masuk ke log, riwayat atau model.','Hentikan pengiriman saat status blocked atau terjadi kesalahan. Tinjau teks hasil sebelum menggunakannya.'],
+      hint:'Ubah pesan untuk melihat struktur hasil penyaringan. Pesan yang ditahan menghasilkan teks kosong.',
+      limit:'Penyaringan di browser dapat dilewati oleh klien. Periksa kembali di backend. Jangan simpan kunci penyedia di halaman web.'},
+    web:{title:'Draf privat di browser',version:'Chrome dan Edge desktop · v0.6.0',file:'redaksi-extension.zip',download:'Unduh ekstensi ZIP',
+      what:'Tulis di jendela ekstensi dan pilih aturan. Masukkan hasil ke ChatGPT atau Gemini Web, atau salin ke aplikasi lain.',
       steps:['Ekstrak ZIP, lalu buka halaman Ekstensi di browser.','Aktifkan Mode pengembang dan pilih Load unpacked. Pilih folder yang berisi manifest.json.','Buka chatgpt.com atau gemini.google.com. Klik ikon Redaksi-ID dan pilih Isi contoh.'],
       hint:'Ubah contoh untuk melihat teks yang bisa Anda masukkan ke kolom chat.',
       limit:'Teks yang langsung diketik di situs, lampiran, dan balasan berada di luar jangkauan ekstensi. Periksa hasil sebelum menyalin.'},
@@ -29,24 +39,34 @@
       hint:'Ilustrasi pesan keluar dalam mode Redaksi tanpa pemulihan kontak.',
       limit:'Plugin hanya memeriksa host terdaftar. Mode Monitor mengirim pesan asli. Gunakan Redaksi untuk percakapan publik.'}
   };
-  let selected='web';
+  let selected='tulis';
+  const examples={
+    js:["import {screen} from './redaksi.mjs';\nconst hasil = screen('Kirim ke uji@example.test');\nif (hasil.status !== 'blocked') {\n  console.log(hasil.text);\n}",'Gunakan modul JavaScript di browser atau Node.js. Contoh formulir ada di contoh.html.'],
+    py:["from redaksi import saring\nhasil = saring('Kirim ke uji@example.test')\nif hasil['status'] != 'blocked':\n    print(hasil['text'])",'Simpan redaksi.py bersama dua berkas modul .mjs Redaksi-ID. Pastikan perintah node tersedia di PATH.'],
+    cli:['node redaksi-cli.mjs --hold=BPJS,RM < contoh.txt','Jalankan dari folder SDK melalui Bash atau Command Prompt. Gunakan masukan standar untuk teks.']
+  };
+  function snippet(){
+    const [code,tip]=examples[el('sdkLang').value];
+    el('sdkExample').textContent=code;el('sdkTip').textContent=tip;
+  }
+  el('sdkLang').onchange=snippet;snippet();
   const sample='Kirim bukti ke uji@example.test untuk rekening 0000012345.',secret='Kode OTP: 000000';
   const draft=el('draftSample');
   function preview(){
     const text=draft.value,ref=el('target').value,scope=el('scope').value;
     const denied=!el('scopeSelectors').hidden&&ref!==scope;
-    const data=['web','wp'].includes(selected)?screenText(text):accessPolicy.screen(text);
+    const data=selected==='wp'?screenText(text):accessPolicy.screen(text);
     const held=data.status==='blocked';
     const empty=!text.trim();
     el('toggleSecret').textContent=text===secret?'Contoh biasa':'Coba OTP';
     el('accessResult').classList.toggle('refused',!empty&&(denied||held));
-    el('verdictTitle').textContent=empty?'Menunggu contoh':denied?'Izin ditolak':held?'Pesan ditahan':selected==='local'?'Hasil JSON':
+    el('verdictTitle').textContent=empty?'Menunggu contoh':denied?'Izin ditolak':held?'Pesan ditahan':['local','sdk'].includes(selected)?'Hasil JSON':
       el('scopeSelectors').hidden?'Pratinjau hasil':'Izin sesuai · '+(ref==='gemini'?'Gemini':'OpenAI');
-    el('verdictBody').textContent=empty?'Masukkan pesan fiktif.':denied?'Pilih izin yang sesuai dengan tujuan sebelum mengirim.':
-      held?'Periksa rahasia akses, format, atau instruksi berisiko.':selected==='local'?JSON.stringify(data,null,2):data.text;
+    el('verdictBody').textContent=selected==='sdk'&&!empty?JSON.stringify(data,null,2):empty?'Masukkan pesan fiktif.':denied?'Pilih izin yang sesuai dengan tujuan sebelum mengirim.':
+      held?'Periksa rahasia akses, format, atau instruksi berisiko.':['local','sdk'].includes(selected)?JSON.stringify(data,null,2):data.text;
   }
   function show(key){
-    selected=Object.hasOwn(platforms,key)?key:'web';
+    selected=Object.hasOwn(platforms,key)?key:'tulis';
     const p=platforms[selected];
     for(const btn of document.querySelectorAll('[data-platform]'))btn.setAttribute('aria-pressed',String(btn.dataset.platform===selected));
     for(const [name,value] of Object.entries({channel:p.title,release:p.version,what:p.what,scopeHelp:p.hint,limitNote:p.limit}))
@@ -55,6 +75,10 @@
     el('getPackage').href=p.file;
     el('getPackage').querySelector('span').textContent=p.download;
     el('specific').hidden=selected!=='wp';
+    el('writeNow').hidden=selected!=='tulis';
+    el('sdkHelp').hidden=selected!=='sdk';
+    el('getPackage').classList.toggle('blue',selected!=='tulis');
+    el('getPackage').classList.toggle('light',selected==='tulis');
     el('scopeSelectors').hidden=!['gateway','agent'].includes(selected);
     el('scenarioTitle').textContent=el('scopeSelectors').hidden?'Simulasi lokal':'Simulasi izin akses';
     preview();
