@@ -13,7 +13,8 @@ function pack(name,files){
   for(const [key,[value]] of Object.entries(items))if(!value.equals(Buffer.from(check[key])))throw Error(key);
   writeFileSync('dist/'+name+'.zip',data);
 }
-const page=read('dist/tulis.html'),scripts=[...page.matchAll(/<script defer src="([\w.-]+)"><\/script>/g)].map(m=>m[1]);
+// Use the clean paths for the standalone HTML and the hashed paths on the web.
+const page=read('dist/tulis.html').replace(/\?v=[a-f0-9]{12}(?=")/g,''),scripts=[...page.matchAll(/<script defer src="([\w.-]+)"><\/script>/g)].map(m=>m[1]);
 const shared=scripts.slice(0,-1).map(f=>read('dist/'+f)).join('\n');
 const engine=read('platform/engine.mjs');
 if(engine!==shared+'\nexport {screenText,accessPolicy,contextPrivacy};\n'||scripts.at(-1)!=='tulis.js')throw Error('Filter mismatch');
@@ -31,3 +32,16 @@ pack('redaksi-portabel',{'Redaksi-ID.html':offline,'PETUNJUK.txt':read('portable
 const api=shared+'\n'+read('platform/middleware.mjs').replace(/^import [^\n]+\n/,'');
 const files=['README.md','redaksi.py','redaksi-cli.mjs','contoh.css','contoh.mjs','contoh.html','contoh.txt'];
 pack('redaksi-sdk',{'redaksi.mjs':api,...Object.fromEntries(files.map(f=>[f,read('portable/'+f)])),...license});
+
+// On return visits, prevent cached scripts from an older detector or UI
+// from running alongside a new page. Identical files keep the same URL.
+const revision=bytes=>createHash('sha256').update(bytes).digest('hex').slice(0,12);
+const assetRev=file=>revision(readFileSync('dist/'+file));
+const downloads=['id','extension','kit','portabel','sdk'].map(key=>assetRev('redaksi-'+key+'.zip'));
+for(const path of ['dist/index.html','dist/tulis.html']){
+  const source=read(path);
+  const stamped=source.replace(/\b(src|href)="([\w.-]+\.(?:js|css|zip))(?:\?v=[a-f0-9]{12})?"/g,
+      (_,attr,file)=>attr+'="'+file+'?v='+assetRev(file)+'"')
+    .replace(/id="getPackage" data-rev="[a-f0-9]*"/,'id="getPackage" data-rev="'+revision(downloads.join(','))+'"');
+  if(stamped!==source)writeFileSync(path,stamped);
+}

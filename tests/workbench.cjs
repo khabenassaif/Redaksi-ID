@@ -6,7 +6,8 @@ const setup=(route)=>{
   Object.defineProperty(w,'crypto',{value:require('node:crypto').webcrypto});w.TextDecoder=TextDecoder;
   w.addEventListener('error',e=>{console.error('DOM',e.error);process.exitCode=1;});
   for(const s of w.document.querySelectorAll('script[src]')){
-    const name=s.getAttribute('src');
+    const [name,version]=s.getAttribute('src').split('?v=');
+    assert.equal(version,require('node:crypto').createHash('sha256').update(fs.readFileSync('dist/'+name)).digest('hex').slice(0,12));
     vm.runInContext(fs.readFileSync('dist/'+name,'utf8'),d.getInternalVMContext(),{filename:name,importModuleDynamically:specifier=>import('../dist/'+specifier)});
   }
   return w;

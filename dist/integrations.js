@@ -72,7 +72,7 @@
     for(const [name,value] of Object.entries({channel:p.title,release:p.version,what:p.what,scopeHelp:p.hint,limitNote:p.limit}))
       el(name).textContent=value;
     el('how').replaceChildren(...p.steps.map(t=>{const li=document.createElement('li');li.textContent=t;return li;}));
-    el('getPackage').href=p.file;
+    el('getPackage').href=p.file+'?v='+el('getPackage').dataset.rev;
     el('getPackage').querySelector('span').textContent=p.download;
     el('specific').hidden=selected!=='wp';
     el('writeNow').hidden=selected!=='tulis';

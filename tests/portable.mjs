@@ -134,13 +134,13 @@ test('Integration links and web SDK examples switch with the selected platform',
   const w=new JSDOM(read('dist/index.html'),{url:'https://example.test/#integrasi',runScripts:'outside-only'}).window;
   const q=id=>w.document.getElementById(id);
   w.eval(['regions','policy','filter','guard','portable','context-model','name-model','names','context','risk','bridge','session','integrations'].map(f=>read('dist/'+f+'.js')).join('\n'));
-  assert(!q('writeNow').hidden);assert(q('getPackage').href.endsWith('redaksi-portabel.zip'));
+  assert(!q('writeNow').hidden);assert.match(q('getPackage').href,/redaksi-portabel\.zip\?v=[a-f0-9]{12}$/);
   for(const b of w.document.querySelectorAll('[data-platform]')){
     b.click();const key=b.dataset.platform;
     assert.equal(q('specific').hidden,key!=='wp');
     assert.equal(q('writeNow').hidden,key!=='tulis');
     assert.equal(q('sdkHelp').hidden,key!=='sdk');
-    assert(readFileSync('dist/'+q('getPackage').getAttribute('href')).length>100);
+    assert(readFileSync('dist/'+q('getPackage').getAttribute('href').split('?')[0]).length>100);
     if(key==='sdk'){
       q('sdkLang').value='py';q('sdkLang').onchange();assert.match(q('sdkExample').textContent,/from redaksi/);
       q('toggleSecret').click();assert.equal(JSON.parse(q('verdictBody').textContent).text,'');
