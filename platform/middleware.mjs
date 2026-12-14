@@ -1,16 +1,17 @@
-import {screenText} from './engine.mjs';
-export const screen = text => screenText(text);
-export const screenReply = text => screenText(text,true);
+import {accessPolicy} from './engine.mjs';
+export const screen = (text,hold=[]) => accessPolicy.screen(text,false,hold);
+export const screenReply = (text,hold=[]) => accessPolicy.screen(text,true,hold);
 
-// Inject a trusted, single-purpose transport. Never pass along the raw request, headers or keys.
-export function protect(transport) {
+// This transport sees only filtered text. Do not forward caller headers or the token map.
+export function protect(transport,{hold=[]}={}) {
   if(typeof transport!=='function')throw new TypeError('Transport required');
+  const rules=Object.freeze([...hold]);
   return async text=>{
-    const input=screen(text);
+    const input=screen(text,rules);
     if(input.status==='blocked')return input;
     let reply;
     try{ reply=await transport(input.text); }
     catch{throw new Error('Provider unavailable');}
-    return screenReply(reply);
+    return screenReply(reply,rules);
   };
 }

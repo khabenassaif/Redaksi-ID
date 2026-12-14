@@ -1,0 +1,26 @@
+[
+    {
+        "policy": "normal",
+        "messages": 192,
+        "held": 24,
+        "outputs": 168,
+        "exact": 184,
+        "exposed": 8
+    },
+    {
+        "policy": "health",
+        "messages": 192,
+        "held": 48,
+        "outputs": 144,
+        "exact": 184,
+        "exposed": 8
+    },
+    {
+        "policy": "contact",
+        "messages": 192,
+        "held": 96,
+        "outputs": 96,
+        "exact": 184,
+        "exposed": 8
+    }
+]

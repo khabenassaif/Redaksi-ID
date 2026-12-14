@@ -7,6 +7,12 @@ const privacy=(()=>{
   function section(id,title,icon,fn){routes.set(id,{title,icon,fn});}
   function analyze(text){
     const out=hybridRedact(text),review=privacyRisk.inspect(text,out,[...hold]);
+    if(!review.empty&&!review.blocked){
+      const normalized=normalizeSensitive(text.normalize('NFKC')).replace(/\p{Cf}/gu,'');
+      if(blockedInput(normalized)||/rid_[a-zA-Z0-9_-]{43}/i.test(normalized)){
+        Object.assign(review,{guard:true,blocked:true,score:100,band:'Kritis'});
+      }
+    }
     for(const row of review.rows){
       const base=out.aliases[row.token];
       if(base)row.reason+=' Prediksi model konteks. Aturan awal membaca '+base+'. Bobot tertinggi dipertahankan.';
@@ -32,7 +38,7 @@ const privacy=(()=>{
       const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
       icon.setAttribute('aria-hidden','true');
       const use=document.createElementNS(icon.namespaceURI,'use');use.setAttribute('href','#'+r.icon);icon.append(use);a.prepend(icon);
-      if(id===name)a.setAttribute('aria-current','page');
+      if(id===name||(name==='lab'&&id==='aliran'))a.setAttribute('aria-current','page');
       links.append(a);
     }
     root.replaceChildren();const page=routes.get(id);document.title=page.title+' · Redaksi-ID';page.fn();
@@ -56,6 +62,8 @@ const privacy=(()=>{
     const facts=summary(stat(r.score+' / 100','Skor sensitivitas'),stat(r.band,'Tingkat risiko'),stat(r.blocked?'Ditahan':r.count?(mode==='monitor'?'Monitor':'Disamarkan'):'Tinjau ulang','Keputusan demo'));
     facts.append(node('p',r.guard?'Pola rahasia akses atau instruksi berisiko menghentikan simulasi. Hapus bagian tersebut sebelum melanjutkan.':r.rule?'Kebijakan sesi menahan kategori '+r.rule+'.':!r.count?'Belum ada pola dikenali. Periksa isi pesan secara manual.':mode==='monitor'?'Dalam Monitor, data asli masih terlihat. Salin dinonaktifkan di demo.':'Hasil berisi '+r.unique+' token berbeda dari '+r.count+' kemunculan. Periksa juga bagian yang tidak ditandai.'));
     root.append(facts);
+    const manual=new Set(editor.value.match(/\[PRIVAT_\d+\]/gi)||[]).size;
+    if(manual)root.append(notice(manual+' penanda manual dalam draf. Skor otomatis hanya menghitung pola yang masih terdeteksi.'));
     if(r.rows.length){
       root.append(node('h2','Mengapa data ini ditandai?'));
       const list=node('ul',undefined,'reasonList');
@@ -70,7 +78,7 @@ const privacy=(()=>{
     details.append(head,node('p',r.guard?'Pola yang wajib ditahan mendapat 100 poin.':'Bobot tertinggi '+r.base+' + tambahan '+r.bonus+' = '+r.score+' poin'+(r.base+r.bonus>99?' setelah batas 99 diterapkan.':'.')),
       node('p','Ambil bobot tertinggi. Tambah 10 untuk tiap jenis lain dan 5 untuk tiap nilai unik tambahan dalam jenis yang sama. Pengulangan nilai yang sama tidak menaikkan skor. Maksimum 99, kecuali penahanan wajib karena pola rahasia atau instruksi berisiko (100).'),
       node('p','0 berarti tidak ada pola, 1–39 rendah, 40–69 sedang, 70–99 tinggi, dan 100 kritis. Skor ini belum dikalibrasi sebagai peluang kebocoran. Kebijakan sesi dapat menahan pesan pada skor berapa pun.'));
-    root.append(details,actions(link('Edit di demo','#demo','btn blue compact'),button('Hapus pesan',()=>{editor.value='';render();show('inspeksi');root.querySelector('a').focus();})));
+    root.append(details,actions(link('Edit di demo','#demo','btn blue compact'),link('Coba izin agen','#privasi/agen'),button('Hapus pesan',()=>{editor.value='';render();show('inspeksi');root.querySelector('a').focus();})));
   }
   section('inspeksi','Periksa temuan','magnifier',inspector);
   return {meter,analyze,show,section,el,node,button,link,intro,root,stat,hold,actions,summary,choice,notice};

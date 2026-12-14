@@ -45,7 +45,7 @@ function route(initial=false){
   // The compact editor has no mode selector. Always show the masked preview.
   if(home&&mode!=='redaksi'){mode='redaksi';render();}
   if(home||current.id==='demo') $(home?'#quickSlot':'#fullSlot').append($('#bench'));
-  for(const a of all('nav a')){
+  for(const a of all('#nav a')){
     if(a.hash==='#'+(home?'awal':current.id))a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   }
@@ -57,6 +57,7 @@ function route(initial=false){
 }
 window.addEventListener('hashchange',()=>route());
 const examples = {
+  sapaan:'Panggil saya Ari Biru di kelas. Besok Rani Kuning akan hadir. Tolong kirim jadwalnya ke uji@example.test.',
   konteks:'Nomor inventaris 9999999999999999. IMEI 490154203237518. Email uji [at] contoh [dot] test.',
   kontak:'Halo, saya ingin cek status pesanan. Tolong hubungi saya di 0812-3456-7890 atau kirim kabar ke rina@example.com.',
   identitas:'Bisa bantu cek pendaftaran untuk NIK 3171015102990001? Kirim konfirmasinya ke peserta@example.org.',
@@ -109,10 +110,12 @@ function collapse(){
 }
 function render(){
   collapse();
+  put('#manualStatus','Blok teks yang terlewat.');
   const {masked,values,count,review}=privacy.analyze(editor.value);
   privacy.meter(review);
   const monitor=mode==='monitor';
-  if(monitor)output.textContent=editor.value;
+  if(review.blocked)output.textContent='';
+  else if(monitor)output.textContent=editor.value;
   else highlight(output,masked,values);
   put('#stats',count?count+(monitor?' temuan, tetap terlihat':' data disamarkan'):'Tidak ada pola terdeteksi');
   put('#counter',editor.value.length+' / 2000');
@@ -152,6 +155,21 @@ onChoice('mode',value=>{mode=value;render();});
 $('#reset').onclick=()=>sample(selected);
 $('#empty').onclick=()=>{editor.value='';render();editor.focus();};
 editor.oninput=render;
+$('#markPrivate').onmousedown=e=>e.preventDefault();
+$('#markPrivate').onclick=()=>{
+  const a=editor.selectionStart,b=editor.selectionEnd;
+  if(a===b||!editor.value.slice(a,b).trim()){
+    put('#manualStatus','Pilih teks di Pesan asli terlebih dahulu.');editor.focus();return;
+  }
+  let i=1;
+  while(editor.value.toUpperCase().includes('[PRIVAT_'+i+']'))i++;
+  const token='[PRIVAT_'+i+']';
+  if(editor.value.length-(b-a)+token.length>editor.maxLength){
+    put('#manualStatus','Sisakan ruang untuk token atau perpendek pesan.');return;
+  }
+  editor.setRangeText(token,a,b,'end');render();editor.focus();
+  put('#manualStatus','Pilihan diganti dengan '+token+'.');
+};
 $('#clearPrivate').onclick=$('#empty').onclick;
 function simulate(){
   const {masked,values,review}=privacy.analyze(editor.value);

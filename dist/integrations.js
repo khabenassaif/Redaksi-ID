@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
   const el=id=>document.getElementById(id);
-  const kit='redaksi-kit.zip',download='Unduh kit Node.js',version='Node.js 22+ · Kit v0.3.0';
+  const kit='redaksi-kit.zip',download='Unduh kit Node.js',version='Node.js 22+ · Kit v0.5.0';
   const platforms={
     web:{title:'Draf privat di browser',version:'Chrome dan Edge desktop · v0.3.0',file:'redaksi-extension.zip',download:'Unduh ekstensi ZIP',
       what:'Tulis di jendela ekstensi. Periksa token yang menggantikan data pribadi sebelum memindahkan hasilnya ke ChatGPT atau Gemini.',
@@ -35,7 +35,7 @@
   function preview(){
     const text=draft.value,ref=el('target').value,scope=el('scope').value;
     const denied=!el('scopeSelectors').hidden&&ref!==scope;
-    const data=screenText(text);
+    const data=['web','wp'].includes(selected)?screenText(text):accessPolicy.screen(text);
     const held=data.status==='blocked';
     const empty=!text.trim();
     el('toggleSecret').textContent=text===secret?'Contoh biasa':'Coba OTP';

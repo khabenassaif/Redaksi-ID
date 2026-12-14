@@ -1,6 +1,6 @@
-# Redaksi-ID • Web v0.4.0
+# Redaksi-ID • Web dan kit Node.js v0.5.0
 
-Pusat privasi ada di `#privasi`. Uji dengan data sintetis. Tambahan ini berlaku pada demo web lokal. Plugin WordPress v0.2.0 dan paket integrasi v0.3.0 tidak bergantung pada demo.
+Pusat privasi ada di `#privasi`. Uji dengan data sintetis. Coba [Izin agen](https://redaksi-id.windynarwhal128.chatgpt.site/#privasi/agen) untuk meninjau pesan setelah disaring dan mengunduh profil. Penerbitan izin nyata memerlukan [persetujuan di terminal](platform/README.md#profil-izin-dari-web). Terbitkan ulang izin klien jika memperbarui kit v0.3.0. Plugin WordPress v0.2.0 dan ekstensi v0.3.0 tetap terpisah.
 
 | Layar | Fungsi |
 | --- | --- |
@@ -11,11 +11,28 @@ Pusat privasi ada di `#privasi`. Uji dengan data sintetis. Tambahan ini berlaku 
 | Brankas | Enkripsi sampel acak dengan AES-GCM melalui Web Crypto, tanpa isian API key |
 | Dokumen | Ekstraksi lokal TXT, CSV, MD, DOCX, XLSX atau PDF teks. Hasil berupa TXT yang wajib ditinjau. Tidak ada OCR |
 | Lab deteksi | Membandingkan aturan dan hibrida serta menunjukkan kesalahan |
+| Uji data yang lolos | Membandingkan teks keluaran dan pesan yang ditahan dengan acuan sintetis, lalu mengekspor metadata kasus ke CSV |
 | Laporan | Ekspor metrik per korpus ke CSV, JSON atau cetak |
 
 ### Menjalankan versi web
 
 Gunakan Node.js 24. Jalankan `npm install --ignore-scripts`, lalu `npm run build`. Sajikan folder dist lewat server statis lokal pada localhost atau HTTPS. Build menyalin pustaka PDF.js dan fflate beserta lisensinya ke dist/vendor, lalu menjalankan uji regresi dan uji antarmuka dengan berkas sintetis. Isi dokumen tidak dikirim ke layanan AI. Batas berkas 2 MiB, 24.000 karakter dan 15 halaman PDF. Dokumen terenkripsi, gambar, komentar, format angka dan tata letak kompleks dapat menghasilkan data yang tidak terbaca.
+
+Jika sumber kit atau mesin penyaring berubah, jalankan `python build_platform.py` sebelum `npm run build`. Build memverifikasi isi ZIP, membuat mesin lokal dan menjalankan pemeriksaan web. Jalankan `npm run test:kit` untuk uji gateway dan MCP dengan penyedia tiruan. OpenSSL diperlukan untuk uji HTTPS.
+
+### Pengujian aliran pesan v0.5.0
+
+Di [Uji data yang lolos](https://redaksi-id.windynarwhal128.chatgpt.site/#privasi/aliran), pilih aturan lalu tinjau contoh yang masih terbaca. Untuk menutup bagian secara manual, pilih teks di Demo dan tekan **Samarkan pilihan**. Teks yang dipilih diganti dengan penanda PRIVAT tanpa peta pemulihan aplikasi. Penanda manual tidak masuk hitungan deteksi otomatis.
+
+`node tests/flow.mjs` mengulang 192 pesan sintetis yang sama pada tiga kebijakan melalui middleware dengan penerima tiruan. Delapan kelompok berisi 24 variasi pola masing-masing. Dari 192 pesan, 168 memuat nilai uji dan 24 merupakan kontrol. Kecocokan berarti keputusan menahan sudah benar atau seluruh teks hasil penyaringan sama persis dengan acuan. Kolom terakhir menghitung pesan yang masih memuat nilai uji utuh setelah penyaringan. Penyebut mencakup pesan sensitif yang ditahan.
+
+| Kebijakan | Ditahan | Sampai ke penerima tiruan | Cocok | Nilai utuh masih terlihat |
+| --- | ---: | ---: | ---: | ---: |
+| Bawaan | 24 | 168 | 184/192 | 8/168 |
+| Tahan kesehatan | 48 | 144 | 184/192 | 8/168 |
+| Tahan kontak | 96 | 96 | 184/192 | 8/168 |
+
+Delapan kesalahan per kebijakan berasal dari nama di tengah kalimat tanpa penanda perkenalan. Pengukuran ini hanya mendeteksi kemunculan nilai utuh dan dapat melewatkan paparan sebagian. [Ringkasan hasil lokal](research/results/flow-050.json) adalah bukti regresi sintetis dengan pola berulang. Pisahkan hasil ini dari F1 per entitas, hasil pada data nyata dan pengujian skripsi.
 
 ### Metode dan batas bukti
 
@@ -30,7 +47,7 @@ Jalankan `npm run train` untuk membangun kembali model regresi logistik tiga kel
 
 Uji memakai kecocokan label dan rentang. Sebagian data dipakai selama pengembangan. Satu label perangkat dalam korpus konteks masih salah dan dua nomor pada korpus variasi masih menjadi positif palsu. Pertahankan hasil skripsi secara terpisah. Simulasi agen tidak memberikan otorisasi ke layanan nyata. Rahasia asli harus tetap di sisi server.
 
-## Redaksi-ID • Integrasi v0.3.0 dan plugin WordPress v0.2.0
+## Redaksi-ID • Kit v0.5.0, ekstensi v0.3.0 dan plugin WordPress v0.2.0
 
 [Buka halaman Integrasi](https://redaksi-id.windynarwhal128.chatgpt.site/#integrasi) untuk mencoba penyaringan dan simulasi izin dengan contoh fiktif. Pengujian di situs berlangsung lokal. Situs unduhan tidak menyimpan kunci dan tidak menyediakan API publik.
 
@@ -53,7 +70,10 @@ flowchart TD
     B -->|Ya| D{Pemeriksaan teks}
     D -->|Ditahan| C
     D -->|Lolos| E[Samarkan temuan]
-    E --> F{Hanya penyaringan?}
+    E --> K{Izin masih aktif?}
+    K -->|Tidak| C
+    K -->|Ya| L[Gunakan izin]
+    L --> F{Hanya penyaringan?}
     F -->|Ya| G[Kembalikan hasil lokal]
     F -->|Tidak| H[Gunakan kunci penyedia di server]
     H --> I[Periksa balasan]
@@ -65,7 +85,7 @@ Gateway tidak menerima URL tujuan dari model. Izin redact tidak dapat memanggil 
 
 ### Membangun dan menguji paket
 
-Diperlukan Python 3, Node.js 22+ dan OpenSSL untuk pengujian HTTPS. Jalankan dari akar repo. Berkas engine.mjs dibentuk secara lokal dari sumber web dan disertakan di kedua ZIP.
+Diperlukan Python 3, Node.js 22+ dan OpenSSL untuk pengujian HTTPS. Jalankan dari akar repo. Setiap ZIP memuat engine.mjs sendiri. Kit memakai penyaring hibrida. Ekstensi tetap memakai aturan dasar.
 
 ~~~sh
 python build_platform.py

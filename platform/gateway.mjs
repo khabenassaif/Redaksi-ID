@@ -1,8 +1,8 @@
 import http from 'node:http';
 import https from 'node:https';
 import {randomUUID} from 'node:crypto';
-import {screen,protect} from './middleware.mjs';
-import {authorize} from './access.mjs';
+import {screen,screenReply} from './middleware.mjs';
+import {authorize,claim} from './access.mjs';
 
 const endpoints=['/v1/redact','/v1/chat','/v1/chat/completions'];
 const exact=(v,keys)=>v!==null&&typeof v==='object'&&!Array.isArray(v)&&
@@ -65,17 +65,18 @@ export function gateway({targets={},tls=null,host=null,limit=30}={}){
       input=parse(req.url,JSON.parse(raw));
     }catch{return fail(400,'invalid_request');}
     if(!input||typeof input.text!=='string'||!input.text.trim()||input.text.length>8192)return fail(400,'plain_text_required');
-    if(req.url==='/v1/redact'){
-      const filtered=screen(input.text);
-      return filtered.status==='blocked'?fail(422,'blocked'):answer(200,filtered);
-    }
-    const ref=input.ref;
-    if(!['gemini','openai'].includes(ref)||client.scope!==ref)return fail(403,'scope_denied');
-    if(!Object.hasOwn(targets,ref))return fail(503,'provider_disabled');
-    if(pending>=6)return fail(429,'limited');
+    const local=req.url==='/v1/redact',ref=local?'redact':input.ref;
+    if(client.scope!==ref||(!local&&!['gemini','openai'].includes(ref)))return fail(403,'scope_denied');
+    const filtered=screen(input.text,client.hold);
+    if(filtered.status==='blocked')return fail(422,'blocked');
+    if(!local&&!Object.hasOwn(targets,ref))return fail(503,'provider_disabled');
+    if(!local&&pending>=6)return fail(429,'limited');
+    // Re-read after receiving the body, immediately before the authorized action.
+    if(!claim(h.authorization,client))return fail(401,'unauthorized');
+    if(local)return answer(200,filtered);
     pending++;
     try{
-      const result=await protect(targets[ref])(input.text);
+      const result=screenReply(await targets[ref](filtered.text),client.hold);
       if(result.status==='blocked')return fail(422,'blocked');
       if(req.url==='/v1/chat')return answer(200,result);
       return answer(200,{id:'chatcmpl-'+randomUUID(),object:'chat.completion',created:Math.floor(Date.now()/1000),model:ref,choices:[{index:0,message:{role:'assistant',content:result.text},finish_reason:'stop'}]});

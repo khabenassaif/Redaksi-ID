@@ -14,7 +14,7 @@ import {provider} from '../../platform/provider.mjs';
 import {insertReviewed} from '../../extension/insert.mjs';
 const home=mkdtempSync(join(tmpdir(),'rid-'));
 process.env.RID_HOME=home;
-const {grant,revoke,enroll,unlock,configured,authorize}=await import('../../platform/access.mjs');
+const {grant,grantOnce,listGrants,revoke,enroll,unlock,configured,authorize}=await import('../../platform/access.mjs');
 const {gateway}=await import('../../platform/gateway.mjs');
 const one=grant('openai'),two=grant('gemini'),read=grant('redact');
 const key=randomBytes(28).toString('hex');
@@ -67,7 +67,7 @@ test('Vault uses randomized authenticated encryption, separate references and ex
  writeFileSync(f,JSON.stringify(obj));assert.throws(()=>unlock('gemini',password));
  assert.throws(()=>enroll('other',key,password));
 });
-test('Grant files contain only token hash and scope, revocation applies without restart',async()=>{
+test('Grant files omit client token, revocation applies without restart',async()=>{
  const temp=grant('redact');
  assert.ok(!readFileSync(join(home,temp.id+'.grant'),'utf8').includes(temp.token));
  assert.equal(authorize('Bearer '+temp.token).scope,'redact');
@@ -152,8 +152,8 @@ test('HTTPS gateway validates a test certificate on loopback and filters the bod
    assert.equal(code,200);assert.ok(headers['strict-transport-security']);assert.equal(JSON.parse(body).text,masked);
  }finally{s.close();s.closeAllConnections();}
 });
-async function withMcp(chat,fn){
- const proc=spawn(process.execPath,[fileURLToPath(new URL('../../platform/mcp.mjs',import.meta.url))],{env:chat?{RID_PORT:String(port),RID_MCP_TOKEN:one.token,RID_MCP_REF:'openai'}:{},stdio:['pipe','pipe','pipe']});
+async function withMcp(chat,fn,account=one){
+ const proc=spawn(process.execPath,[fileURLToPath(new URL('../../platform/mcp.mjs',import.meta.url))],{env:chat?{RID_PORT:String(port),RID_MCP_TOKEN:account.token,RID_MCP_REF:'openai'}:{},stdio:['pipe','pipe','pipe']});
  const rl=createInterface({input:proc.stdout})[Symbol.asyncIterator]();
  const send=v=>proc.stdin.write(JSON.stringify({jsonrpc:'2.0',...v})+'\n');
  let id=0;
@@ -196,4 +196,67 @@ test('Extension restricts destinations, does not replace existing drafts or send
      assert.equal(insertReviewed('Changed'),'occupied');assert.equal(field.textContent,masked);
    }
  }finally{delete globalThis.document;delete globalThis.location;}
+});
+const {accessPolicy}=await import('../../platform/engine.mjs');
+test('A web profile does not grant access, accepts only known scopes, durations and categories',async()=>{
+ const p=accessPolicy.create('openai',5,['BPJS','NIK']);
+ assert.throws(()=>grant('unknown'));
+ for(const patch of [{minutes:0},{minutes:'5'},{minutes:60},{uses:2},{scope:'unknown'},{url:'unused'},{hold:['BPJS','BPJS']},{hold:['unknown']},{hold:null}]){
+   assert.throws(()=>grantOnce({...p,...patch}));
+ }
+ assert.equal(authorize('Bearer '+JSON.stringify(p)),null);
+ const path=join(home,'policy.json');
+ writeFileSync(path,JSON.stringify(p));
+ const cmd=fileURLToPath(new URL('../../platform/setup.mjs',import.meta.url));
+ const out=execFileSync(process.execPath,[cmd,'review',path],{encoding:'utf8'});
+ assert.match(out,/openai.*5 menit.*BPJS.*NIK/);
+ assert(!out.includes('rid_'));
+ assert.throws(()=>execFileSync(process.execPath,[cmd,'issue',path],{stdio:'ignore'}));
+});
+test('A grant ends exactly at its configured time and is excluded from metadata',()=>{
+ const saved=Date.now;const at=saved();
+ try{
+   Date.now=()=>at;
+   const g=grant('redact',5),bearer='Bearer '+g.token;
+   Date.now=()=>at+299999;assert.equal(authorize(bearer).scope,'redact');
+   const listing=JSON.stringify(listGrants());
+   assert(listing.includes(g.id)&&!listing.includes(g.token)&&!listing.includes('"hash"'));
+   Date.now=()=>at+300000;
+   assert.equal(authorize(bearer),null);assert(!listGrants().some(r=>r.id===g.id));
+ }finally{Date.now=saved;}
+});
+test('Single use survives denied input, cannot be replayed and authorizes at most one concurrent action',async()=>{
+ const g=grantOnce(accessPolicy.create('openai',5,['BPJS','KARTU']));
+ const n=sent.length;
+ assert.equal((await request('/v1/redact',{text:'Halo'},g))[0],403);
+ assert.equal((await request('/v1/chat',{text,ref:'openai'},g))[0],422);
+ assert.equal((await request('/v1/chat',{text:'IMEI 490154203237518',ref:'openai'},g))[0],422);
+ assert.equal(sent.length,n);
+ const b={ref:'openai',text:'Email uji [at] contoh [dot] test'};
+ const outcomes=await Promise.all([request('/v1/chat',b,g),request('/v1/chat',b,g)]);
+ assert.deepEqual(outcomes.map(r=>r[0]).sort(),[200,401]);
+ assert.equal(sent.length,n+1);assert.equal(sent.at(-1),'Email [EMAIL_1]');
+ assert.equal((await request('/v1/chat',b,g))[0],401);
+});
+test('Blocked replies do not refund a spent grant and local grants never call a provider',async()=>{
+ const n=sent.length;
+ const g=grantOnce(accessPolicy.create('openai',15,['EMAIL']));
+ assert.equal((await request('/v1/chat',{ref:'openai',text:'Halo'},g))[0],422);
+ assert.equal(sent.length,n+1);
+ assert.equal(authorize('Bearer '+g.token),null);
+ const local=grantOnce(accessPolicy.create('redact',15,['BPJS']));
+ assert.equal((await request('/v1/redact',{text},local))[0],422);
+ assert.equal((await request('/v1/redact',{text:'Halo'},local))[0],200);
+ assert.equal((await request('/v1/redact',{text:'Halo'},local))[0],401);
+ assert.equal(sent.length,n+1);
+});
+test('MCP pre-masking retains the class restriction before forwarding',async()=>{
+ const n=sent.length;
+ const g=grantOnce(accessPolicy.create('openai',5,['BPJS']));
+ await withMcp(true,async ask=>{
+   const r=await ask('tools/call',{name:'send_protected',arguments:{text}});
+   assert.equal(r.result.isError,true);assert.equal(sent.length,n);
+   const valid=await ask('tools/call',{name:'send_protected',arguments:{text:'Email uji [at] contoh [dot] test'}});
+   assert.equal(valid.result.isError,false);assert.equal(sent.at(-1),'Email [EMAIL_1]');
+ },g);
 });

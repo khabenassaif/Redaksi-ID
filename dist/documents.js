@@ -53,10 +53,19 @@ const documentText=(()=>{
     }
     return value;
   }
+  // The PDF never chooses a URL. Only bundled standard fonts are available.
+  class LocalPdfAssets {
+    async fetch({kind,filename}){
+      if(kind!=='standardFontDataUrl'||typeof filename!=='string')throw Error('Unsupported PDF asset');
+      const {default:fonts}=await import('./vendor/fonts.mjs');
+      if(!Object.hasOwn(fonts,filename))throw Error('Unknown font');
+      return Uint8Array.from(atob(fonts[filename]),c=>c.charCodeAt(0));
+    }
+  }
   async function pdf(bytes){
     const lib=await import('./vendor/pdf.min.mjs');
     lib.GlobalWorkerOptions.workerSrc=new URL('./vendor/pdf.worker.min.mjs',location.href).href;
-    const task=lib.getDocument({data:bytes,useWorkerFetch:false,stopAtErrors:true,disableFontFace:true,useWasm:false,enableXfa:false,isEvalSupported:false});
+    const task=lib.getDocument({data:bytes,BinaryDataFactory:LocalPdfAssets,useWorkerFetch:false,stopAtErrors:true,disableFontFace:true,useWasm:false,enableXfa:false,isEvalSupported:false});
     let result='';
     try{
       const doc=await task.promise;
