@@ -1,0 +1,150 @@
+{
+  "data": "Synthetic regression and separate bilingual name challenge. One true name at most per challenge sentence.",
+  "previousSource": "9fb85d5e15b3bf2c5c284a7983a40ed754f47002",
+  "0.6.0": {
+    "metrics": [
+      {
+        "lang": "id",
+        "total": 24,
+        "exact": 12,
+        "tp": 0,
+        "fp": 0,
+        "fn": 12,
+        "precision": null,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "lang": "en",
+        "total": 24,
+        "exact": 12,
+        "tp": 0,
+        "fp": 0,
+        "fn": 12,
+        "precision": null,
+        "recall": 0,
+        "f1": 0
+      },
+      {
+        "lang": "all",
+        "total": 48,
+        "exact": 24,
+        "tp": 0,
+        "fp": 0,
+        "fn": 24,
+        "precision": null,
+        "recall": 0,
+        "f1": 0
+      }
+    ],
+    "flow": [
+      {
+        "preset": "normal",
+        "hold": [],
+        "total": 192,
+        "sensitive": 168,
+        "correct": 184,
+        "blocked": 24,
+        "exposed": 8
+      },
+      {
+        "preset": "health",
+        "hold": [
+          "BPJS",
+          "RM",
+          "DIAGNOSIS"
+        ],
+        "total": 192,
+        "sensitive": 168,
+        "correct": 184,
+        "blocked": 48,
+        "exposed": 8
+      },
+      {
+        "preset": "contact",
+        "hold": [
+          "HP",
+          "EMAIL"
+        ],
+        "total": 192,
+        "sensitive": 168,
+        "correct": 184,
+        "blocked": 96,
+        "exposed": 8
+      }
+    ]
+  },
+  "0.7.0": {
+    "metrics": [
+      {
+        "lang": "id",
+        "total": 24,
+        "exact": 19,
+        "tp": 8,
+        "fp": 1,
+        "fn": 4,
+        "precision": 88.89,
+        "recall": 66.67,
+        "f1": 76.19
+      },
+      {
+        "lang": "en",
+        "total": 24,
+        "exact": 19,
+        "tp": 8,
+        "fp": 1,
+        "fn": 4,
+        "precision": 88.89,
+        "recall": 66.67,
+        "f1": 76.19
+      },
+      {
+        "lang": "all",
+        "total": 48,
+        "exact": 38,
+        "tp": 16,
+        "fp": 2,
+        "fn": 8,
+        "precision": 88.89,
+        "recall": 66.67,
+        "f1": 76.19
+      }
+    ],
+    "flow": [
+      {
+        "preset": "normal",
+        "hold": [],
+        "total": 192,
+        "sensitive": 168,
+        "correct": 192,
+        "blocked": 24,
+        "exposed": 0
+      },
+      {
+        "preset": "health",
+        "hold": [
+          "BPJS",
+          "RM",
+          "DIAGNOSIS"
+        ],
+        "total": 192,
+        "sensitive": 168,
+        "correct": 192,
+        "blocked": 48,
+        "exposed": 0
+      },
+      {
+        "preset": "contact",
+        "hold": [
+          "HP",
+          "EMAIL"
+        ],
+        "total": 192,
+        "sensitive": 168,
+        "correct": 192,
+        "blocked": 96,
+        "exposed": 0
+      }
+    ]
+  }
+}

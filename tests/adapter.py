@@ -17,9 +17,11 @@ assert saring('uji@example.test',tahan=['EMAIL'])['status'] == 'blocked'
 assert saring('BPJS: 0000011000001',tahan=['BPJS'])['status'] == 'blocked'
 assert saring('Teks biasa')['status'] == 'unmatched'
 assert saring('<script>contoh</script>',balasan=True)['status'] == 'blocked'
+assert saring('Saya berusia 22 tahun.',semantik=True)['text'] == 'Saya berusia 20–29 tahun.'
+assert saring('Besok Dita Cempaka akan hadir.')['text'] == 'Besok [NAMA_1] akan hadir.'
 for bad in [None, 'a'*8193, {'text': 'uji'}, b'bytes']:
     try: saring(bad)
     except ValueError: pass
     else: raise AssertionError('Input must be rejected')
-print('Python OK: 7 output checks, 4 invalid inputs')
+print('Python OK: 9 output checks, 4 invalid inputs')
 """], cwd=work, check=True)

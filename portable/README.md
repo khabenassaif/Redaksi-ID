@@ -1,4 +1,4 @@
-# Redaksi-ID SDK 0.6.0
+# Redaksi-ID SDK 0.7.0
 
 Saring satu pesan teks di website, aplikasi JavaScript atau program Python. Gunakan contoh fiktif untuk mencoba. Paket bekerja tanpa WordPress, akun, API key, jaringan eksternal atau instalasi npm. Tidak ada permintaan AI bawaan.
 
@@ -55,3 +55,25 @@ if hasil['status'] != 'blocked':
 - Gunakan screenReply atau balasan=True untuk teks jawaban model. Jangan menjalankan jawaban sebagai kode, HTML atau perintah. Lampiran, aliran token parsial, percakapan bertingkat dan objek JSON tidak didukung. Panjang maksimum adalah 8.192 unit UTF-16.
 - Kategori untuk ditahan meliputi EMAIL, HP, NIK, KARTU, NPWP, KK, PASPOR, SIM, NIM, NISN, NAMA, LAHIR, ALAMAT, REKENING, VA, BPJS, RM, DIAGNOSIS, PERANGKAT dan RUJUKAN. Pola kredensial dan instruksi berisiko tertentu ditahan secara bawaan.
 - Sumber https://github.com/khabenassaif/Redaksi-ID. Kode GPL-2.0-or-later. Sertakan wilayah-LICENSE.txt saat mendistribusikan kembali paket.
+
+## Konteks percakapan di JavaScript
+
+Fungsi inspectContext memeriksa satu pesan. Buat satu sesi per orang dan percakapan dengan createSession. Terapkan kebijakan hold saat meninjau setiap pesan. Setelah pengguna menyetujui hasil yang benar-benar akan dipakai, panggil commit dengan objek pratinjau terakhir yang sama.
+
+~~~js
+import {createSession} from './redaksi.mjs';
+const sesi = createSession();
+const cek = sesi.preview('Saya mahasiswa semester 7.', {semantic:true, hold:['BPJS']});
+if (cek.status !== 'blocked') {
+  console.log(cek.text, cek.combined, cek.warning);
+  // Di aplikasi, tunggu persetujuan sebelum mencatat atau meneruskan hasil.
+  // sesi.commit(cek);
+}
+// Ketika berganti percakapan, panggil sesi.reset().
+~~~
+
+Properti details berisi jenis petunjuk spesifik di hasil saat ini. generalized mencatat kategori yang diperumum. prior memuat kategori sebelumnya. combined adalah gabungan kategori dan warning bernilai benar mulai tiga jenis. Ukuran ini tidak mengestimasi probabilitas. Aturan hanya mencakup beberapa pola usia, semester, institusi, lokasi dan jabatan. Masukan bebas, inisial, huruf kecil dan bahasa campuran bisa terlewat. Rentang perkiraan masih dapat mengungkap sebagian konteks. Jangan pulihkan data asli dari token.
+
+Sesi SDK tersimpan di memori. Panggilan state, preview dan commit memeriksa kedaluwarsa 15 menit sejak commit terakhir. Untuk penghapusan tepat waktu saat aplikasi menganggur, jadwalkan reset sendiri. Sesi tidak mengirim pesan. Jangan menghubungkan sesi dari pengguna yang berbeda. Jangan mencatat atau menyimpan objek hasil karena masih memuat teks.
+
+Untuk satu draf di Python gunakan saring(teks, semantik=True). Untuk CLI gunakan --semantic. Opsi ini tidak digabungkan dengan pemeriksaan balasan. Python dan CLI tidak menyimpan jejak percakapan. count hanya menghitung penanda data, bukan jumlah detail yang diperumum.

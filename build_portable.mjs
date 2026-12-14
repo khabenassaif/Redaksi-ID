@@ -16,7 +16,7 @@ function pack(name,files){
 const page=read('dist/tulis.html'),scripts=[...page.matchAll(/<script defer src="([\w.-]+)"><\/script>/g)].map(m=>m[1]);
 const shared=scripts.slice(0,-1).map(f=>read('dist/'+f)).join('\n');
 const engine=read('platform/engine.mjs');
-if(engine!==shared+'\nexport {screenText,accessPolicy};\n'||scripts.at(-1)!=='tulis.js')throw Error('Filter mismatch');
+if(engine!==shared+'\nexport {screenText,accessPolicy,contextPrivacy};\n'||scripts.at(-1)!=='tulis.js')throw Error('Filter mismatch');
 const js=shared+'\n'+read('dist/tulis.js');
 const css=read('dist/tulis.css').replace('url(jakarta.woff2)','url(data:font/woff2;base64,'+readFileSync('dist/jakarta.woff2').toString('base64')+')');
 if(/<\/script/i.test(js)||/<\/style/i.test(css))throw Error('Unsafe inline resources');

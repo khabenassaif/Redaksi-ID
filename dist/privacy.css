@@ -153,3 +153,15 @@
  .scenarioGroups button{grid-template-columns:1fr 64px;padding:12px;gap:7px}
  .scenarioGroups progress{grid-column:1/-1;grid-row:2}
 }
+.nameReview .deskTable :is(td,th){white-space:normal;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+.nameReview .deskTable td:first-child{color:#664114}
+.nameReview .deskTable td:nth-child(3){background:#eff5ff}
+@media(min-width:801px){
+ .nameReview table{table-layout:fixed;width:100%}
+ .nameReview th:first-child{width:18%}
+ .nameReview .deskTable :is(td,th){padding:14px 11px;font-size:.9rem;line-height:1.55}
+}
+@media(max-width:800px){
+ .nameReview .deskTable tr{grid-template-columns:1fr}
+ .nameReview .deskTable td:nth-child(3){padding:9px}
+}

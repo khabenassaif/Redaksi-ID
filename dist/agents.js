@@ -125,7 +125,7 @@
     if(grant){scope.value=request.value=grant.scope;ttl.value=String(grant.p.minutes);}
     changed();
     const steps=node('details',undefined,'terminalSteps'),title=node('summary','Cara memakai profil di gateway lokal');title.append(node('span','+'));
-    steps.append(title,node('p','Ekstrak kit Node.js v0.5 dan simpan izin-redaksi.json di dalamnya. Jalankan perintah berikut di terminal privat dari folder tersebut.'),
+    steps.append(title,node('p','Ekstrak kit Node.js v0.7 dan simpan izin-redaksi.json di dalamnya. Jalankan perintah berikut di terminal privat dari folder tersebut.'),
       node('pre','node setup.mjs review izin-redaksi.json\nnode setup.mjs issue izin-redaksi.json','outgoingText'),
       node('p','Periksa ringkasan, lalu ketik SETUJU untuk membuat token klien sekali pakai. Masa berlaku dimulai saat izin diterbitkan. Simpan token di klien tepercaya. Jangan tempel ke chat.'),
       node('p','Izin berlaku untuk permintaan pertama yang lolos ke tujuan tersebut, tanpa mengikat isi draf. Untuk layanan AI, konfigurasi penyedia di server mengikuti README. Panggilan nyata dapat berbiaya.'));

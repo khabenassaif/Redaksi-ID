@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Redaksi-ID — Draf privat",
   "description": "Saring draf lokal dan salin hasil ke aplikasi lain. Pengisian kolom tersedia di ChatGPT dan Gemini Web tanpa pengiriman otomatis.",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "permissions": ["activeTab", "scripting"],
   "action": {"default_title": "Redaksi-ID", "default_popup": "popup.html"},
   "content_security_policy": {"extension_pages": "default-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"}

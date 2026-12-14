@@ -1,4 +1,4 @@
-# Redaksi-ID • Draf privat 0.6.0
+# Redaksi-ID • Draf privat 0.7.0
 
 Ekstrak ZIP ke folder tetap. Buka chrome://extensions di Chrome atau edge://extensions di Edge pada komputer, aktifkan Mode pengembang, pilih Muat yang belum dipaketkan (Load unpacked) lalu pilih folder yang memuat manifest.json. Sematkan ikon Redaksi-ID.
 
@@ -9,3 +9,5 @@ Buka https://chatgpt.com atau https://gemini.google.com, klik ikon, pilih Isi co
 Draf di jendela ekstensi diproses di perangkat. Saat jendela ditutup, isi draf hilang. Papan klip dapat menyimpan hasil yang disalin. Ekstensi tidak membaca riwayat, tidak memindai draf yang diketik langsung di situs dan tidak memeriksa lampiran, suara atau balasan. Setelah teks dimasukkan ke editor, situs bisa membacanya. Pola tanpa label bisa luput. Jangan memakai data asli untuk mencoba.
 
 Manifest V3 memakai activeTab dan scripting hanya saat dipanggil. Tanpa izin host permanen, pelacakan atau permintaan jaringan. Paket mandiri untuk uji lokal. Tidak diterbitkan di toko ekstensi. Kode GPL-2.0-or-later, lihat https://github.com/khabenassaif/Redaksi-ID.
+
+Versi 0.7 menambahkan model nama lokal dan pilihan Perumum detail untuk beberapa pola usia, semester, institusi, lokasi dan jabatan. Periksa teks sebelum menyalin. Untuk uji beberapa pesan, gunakan Ruang tulis. Pop-up tidak menyimpan jejak antarpesan.

@@ -1,4 +1,4 @@
-# Redaksi-ID 0.5.0 • Kit integrasi
+# Redaksi-ID 0.7.0 • Kit integrasi
 
 Node.js 22 atau lebih baru. Tanpa dependensi runtime tambahan. Gunakan terminal di folder hasil ekstraksi. Jalankan **node smoke.mjs** untuk pemeriksaan lokal. Semua contoh memakai data buatan. Jangan meletakkan kunci di prompt, kode, URL, tangkapan layar, atau variabel JavaScript yang dikirim ke browser.
 
@@ -94,3 +94,9 @@ Rute chat memeriksa teks masuk dan balasan, tidak mengembalikan token ke data as
 Status 400 menandai bentuk yang tidak didukung, 401 token tidak valid, 403 izin tidak sesuai, 413 atau 415 ukuran atau format tidak sesuai, 422 pesan atau balasan ditahan, 429 kuota, 502 gangguan penyedia, dan 503 penyedia belum dikonfigurasi. Batas teks adalah 8.192 unit UTF-16.
 
 Kode GPL-2.0-or-later. Sumber https://github.com/khabenassaif/Redaksi-ID. Dokumentasi MCP https://modelcontextprotocol.io/specification/2025-11-25 dan keamanan API https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html.
+
+## Konteks lokal di middleware v0.7
+
+Modul middleware.mjs juga mengekspor inspectContext dan createSession. Untuk memeriksa teks secara lokal, gunakan inspectContext(teks, {semantic:true, hold:['BPJS']}). Tinjau text, details dan generalized sebelum menggunakan hasilnya. Keluaran dapat mengandung informasi pribadi yang tidak terdeteksi. Hentikan pengiriman pada status blocked.
+
+Buat satu objek createSession() per percakapan. Jalankan preview(teks, opsi). Jika pengguna menyetujui hasil terbaru, jalankan commit(hasil) untuk memperbarui gabungan jenis petunjuk dalam memori, lalu gunakan hasil.text sesuai persetujuan pengguna. Hasil lama, hasil yang ditahan, dan hasil dari sesi lain ditolak. Panggil reset() ketika sesi berakhir. Pemeriksaan kedaluwarsa dilakukan saat pemanggilan berikutnya setelah 15 menit dari commit terakhir. Pemilik aplikasi dapat menjadwalkan reset lebih awal. Selalu periksa ulang izin agen di gateway. Persetujuan meninjau teks tidak memberi hak akses penyedia. Rute HTTP dan alat MCP tetap bekerja per pesan, tanpa riwayat otomatis.

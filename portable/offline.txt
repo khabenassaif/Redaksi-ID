@@ -1,7 +1,9 @@
-Redaksi-ID 0.6.0 • Ruang tulis offline
+Redaksi-ID 0.7.0 • Ruang tulis offline
 
 Ekstrak ZIP dan buka Redaksi-ID.html dengan browser modern yang mendukung JavaScript. Anda dapat memutus internet sebelum membuka file. Semua komponen penyaring ada di dalam HTML. Jika aplikasi berkas ponsel hanya menampilkan pratinjau, gunakan browser atau buka https://redaksi-id.windynarwhal128.chatgpt.site/tulis.html.
 
 Gunakan Isi contoh. Periksa hasilnya, blok sisa data di draf asli lalu pilih Samarkan pilihan. Setelah meninjau, centang kotak dan salin atau unduh hasil. Jika akses papan klip dibatasi, salin manual dari panel hasil. Periksa kembali sebelum menempel ke aplikasi lain. Hanya draf di ruang tulis yang diproses. Jaga berkas hasil dan papan klip Anda.
 
 Kode GPL-2.0-or-later. Lisensi data wilayah dan font juga disertakan. Sumber https://github.com/khabenassaif/Redaksi-ID.
+
+Latihan lintas pesan tersedia melalui Coba 3 pesan. Tinjau tiap hasil, centang dan gunakan Catat & lanjut untuk menambahkan kategori ke sesi. Pada pesan ketiga, coba Perumum detail. Catatan tidak berisi draf asli. Gunakan Reset sesi saat berpindah percakapan. Salin dan unduh tidak mencatat sesi otomatis.

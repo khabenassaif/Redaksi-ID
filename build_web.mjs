@@ -21,8 +21,8 @@ writeFileSync('dist/vendor/fonts.mjs','export default '+JSON.stringify(fonts)+';
 // Ensure the downloadable kit and the public simulator are running the same filter.
 import {readFileSync,writeFileSync,readdirSync} from 'node:fs';
 import {unzipSync} from 'fflate';
-const parts=['regions','policy','filter','guard','portable','context-model','context','risk','bridge'];
-const engine=parts.map(p=>readFileSync('dist/'+p+'.js','utf8')).join('\n')+'\nexport {screenText,accessPolicy};\n';
+const parts=['regions','policy','filter','guard','portable','context-model','name-model','names','context','risk','bridge','session'];
+const engine=parts.map(p=>readFileSync('dist/'+p+'.js','utf8')).join('\n')+'\nexport {screenText,accessPolicy,contextPrivacy};\n';
 const kit=unzipSync(readFileSync('dist/redaksi-kit.zip'));
 const expectedFiles=['access.mjs','client.mjs','Dockerfile','engine.mjs','gateway.mjs','mcp.example.json','mcp.mjs',
   'middleware.mjs','package.json','provider.mjs','README.md','server.mjs','setup.mjs','smoke.mjs','wilayah-LICENSE.txt'];

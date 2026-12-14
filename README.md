@@ -1,4 +1,4 @@
-# Redaksi-ID • Web, ekstensi dan SDK v0.6.0
+# Redaksi-ID • Web, ekstensi dan SDK v0.7.0
 
 [Buka Ruang tulis](https://redaksi-id.windynarwhal128.chatgpt.site/tulis.html) di HP atau laptop. Ketik draf atau buka TXT atau Markdown. Gunakan **Samarkan pilihan** untuk menutupi bagian yang terlewat, periksa hasil, kemudian salin atau unduh sebagai TXT. Perubahan teks atau aturan membatalkan persetujuan sebelumnya. Draf tidak dikirim ke AI. Papan klip dan unduhan dapat menyimpan hasil.
 
@@ -12,13 +12,28 @@
 
 Ruang tulis, ekstensi, SDK, dan kit Node.js memakai mesin hibrida yang sama. Aturan tambahan pada ruang tulis dan ekstensi menahan kontak (email dan nomor HP) atau data kesehatan (BPJS, nomor rekam medis dan diagnosis) jika terdeteksi. Pesan dengan pola rahasia akses tertentu ditahan pada semua pilihan. Teks yang diketik langsung ke aplikasi lain tetap di luar cakupan. Selalu periksa kembali nama dan format yang tidak diberi label.
 
+### Jejak percakapan dan generalisasi v0.7
+
+Di [Ruang tulis](https://redaksi-id.windynarwhal128.chatgpt.site/tulis), pilih **Coba 3 pesan**. Tinjau hasil dan pilih **Catat & lanjut** setelah mencentang persetujuan. Setelah dua pesan, semester dan usia masuk ke jejak. Nama kampus pada pesan ketiga memicu peringatan. Aktifkan **Perumum detail** untuk melihat pengaruh generalisasi. Untuk menghapus jejak gunakan **Reset sesi**. Tombol Bersihkan hanya menghapus draf.
+
+- Jejak memakai gabungan jenis petunjuk spesifik yang tersisa setelah penyaringan. Lima jenis yang dikenali meliputi usia, semester, institusi, lokasi, dan jabatan. Ambang tiga jenis adalah aturan eksperimen. Aturan tidak mengukur probabilitas dan tidak menjamin anonimitas. Satu sesi diperuntukkan bagi satu orang dan percakapan.
+- Pencatatan dilakukan manual. Sesi web tidak membaca percakapan lain, clipboard atau riwayat. Aplikasi mencatat kategori, waktu kedaluwarsa dan jumlah pesan di memori tab. Aplikasi mereset jejak saat halaman ditinggalkan, ketika direset, atau setelah 15 menit sejak pencatatan terakhir. Tab yang ditangguhkan memeriksa ulang saat aktif. Hasil salinan dan unduhan tetap berada di luar kendali aplikasi.
+- Generalisasi memakai aturan terbatas dalam bahasa Indonesia dan Inggris. Usia 22 tahun menjadi 20–29 tahun. Nama institusi dapat diganti dengan jenis institusinya. Pola bebas, nama singkat, lokasi ambigu dan peran spesifik tetap perlu ditinjau. Kemampuan model AI menyelesaikan tugas setelah generalisasi belum dievaluasi.
+- JavaScript SDK dan middleware mendukung sesi eksplisit. Python, CLI dan pop-up ekstensi mendukung generalisasi per pesan. Gateway HTTP serta MCP memakai deteksi nama untuk satu pesan. Plugin WordPress tetap pada v0.2.0.
+
+### Bukti eksperimen v0.7
+
+[Lab nama](https://redaksi-id.windynarwhal128.chatgpt.site/#privasi/nama) menampilkan 48 kalimat sintetis terpisah dari data latih. Masing-masing bahasa memuat 12 contoh nama dan 12 kontrol. Pembanding v0.6 tidak mendeteksi satu pun dari 24 nama tanpa label di set ini. Pada v0.7, model mengidentifikasi 16 nama dengan rentang tepat, melewatkan delapan, dan salah menandai dua nama layanan. Presisi 88,89%, recall 66,67%, F1 76,19%. Model regresi logistik biner dilatih memakai 576 contoh dari 72 pola dengan ciri konteks dan bentuk frasa. Tidak ada pelatihan dari draf pengguna. Uji terpisah ini memakai contoh buatan pengembang dan belum divalidasi secara eksternal.
+
+Uji regresi 192 pesan yang sama dengan versi sebelumnya menghasilkan 192/192 kecocokan di setiap kebijakan. Delapan kesalahan lama berasal dari satu pola kalimat berulang. Jangan menyamakan skor uji regresi itu dengan akurasi dunia nyata. Lihat [hasil v0.7](research/results/context-070.json). Jalankan `node research/train_names.cjs --check` untuk memeriksa reproduksibilitas, `node tests/flow.mjs` untuk aliran pesan dan `node --test tests/session.mjs` untuk sesi dan deteksi nama setelah build.
+
 ### Reproduksi pengujian lintas platform
 
 Setelah memasang dependensi seperti di bawah, jalankan `npm run build` untuk membentuk ulang ZIP offline dan SDK dari sumber dan menjalankan pengujian web. Jalankan `python tests/adapter.py` untuk menguji modul Python pada ZIP hasil build, serta `npm run test:kit` untuk integrasi. Pengujian memakai contoh sintetis, peramban simulasi dan penerima tiruan. Pemasangan ekstensi dan pengisian editor di layanan AI aktual memerlukan pemeriksaan terpisah.
 
 ### Pusat privasi dan izin agen
 
-Pusat privasi ada di `#privasi`. Uji dengan data sintetis. Coba [Izin agen](https://redaksi-id.windynarwhal128.chatgpt.site/#privasi/agen) untuk meninjau pesan setelah disaring dan mengunduh profil. Penerbitan izin nyata memerlukan [persetujuan di terminal](platform/README.md#profil-izin-dari-web). Terbitkan ulang izin klien jika memperbarui kit v0.3.0. Plugin WordPress v0.2.0 dan ekstensi v0.6.0 tetap terpisah.
+Pusat privasi ada di `#privasi`. Uji dengan data sintetis. Coba [Izin agen](https://redaksi-id.windynarwhal128.chatgpt.site/#privasi/agen) untuk meninjau pesan setelah disaring dan mengunduh profil. Penerbitan izin nyata memerlukan [persetujuan di terminal](platform/README.md#profil-izin-dari-web). Terbitkan ulang izin klien jika memperbarui kit v0.3.0. Plugin WordPress v0.2.0 dan ekstensi v0.7.0 tetap terpisah.
 
 | Layar | Fungsi |
 | --- | --- |
@@ -38,7 +53,7 @@ Gunakan Node.js 24. Jalankan `npm install --ignore-scripts`, lalu `npm run build
 
 Jika sumber kit atau mesin penyaring berubah, jalankan `python build_platform.py` sebelum `npm run build`. Build memverifikasi isi ZIP, membuat mesin lokal dan menjalankan pemeriksaan web. Jalankan `npm run test:kit` untuk uji gateway dan MCP dengan penyedia tiruan. OpenSSL diperlukan untuk uji HTTPS.
 
-### Pengujian aliran pesan v0.5.0
+### Arsip pengujian aliran pesan v0.5.0 dan v0.6.0
 
 Di [Uji data yang lolos](https://redaksi-id.windynarwhal128.chatgpt.site/#privasi/aliran), pilih aturan lalu tinjau contoh yang masih terbaca. Untuk menutup bagian secara manual, pilih teks di Demo dan tekan **Samarkan pilihan**. Teks yang dipilih diganti dengan penanda PRIVAT tanpa peta pemulihan aplikasi. Penanda manual tidak masuk hitungan deteksi otomatis.
 
@@ -65,7 +80,7 @@ Jalankan `npm run train` untuk membangun kembali model regresi logistik tiga kel
 
 Uji memakai kecocokan label dan rentang. Sebagian data dipakai selama pengembangan. Satu label perangkat dalam korpus konteks masih salah dan dua nomor pada korpus variasi masih menjadi positif palsu. Pertahankan hasil skripsi secara terpisah. Simulasi agen tidak memberikan otorisasi ke layanan nyata. Rahasia asli harus tetap di sisi server.
 
-## Redaksi-ID • Kit v0.5.0, ekstensi v0.6.0 dan plugin WordPress v0.2.0
+## Redaksi-ID • Kit v0.7.0, ekstensi v0.7.0 dan plugin WordPress v0.2.0
 
 [Buka halaman Integrasi](https://redaksi-id.windynarwhal128.chatgpt.site/#integrasi) untuk mencoba penyaringan dan simulasi izin dengan contoh fiktif. Pengujian di situs berlangsung lokal. Situs unduhan tidak menyimpan kunci dan tidak menyediakan API publik.
 

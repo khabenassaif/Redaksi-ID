@@ -8,11 +8,33 @@
   let version=0,accepted=null,shown=null;
   const limit=8192;
   function message(value,alert=false){note.textContent=value;note.classList.toggle('alert',alert);}
-  function scan(){
-    if(!Object.hasOwn(rules,policy.value))return {status:'blocked',text:''};
-    return accessPolicy.screen(draft.value,false,rules[policy.value]);
+  const session=contextPrivacy.createSession(),semantic=by('semantic');
+  const tutorial=['Saya mahasiswa semester 7. Tolong buat rencana belajar.','Saya berusia 22 tahun. Sesuaikan jadwalnya dengan kelas malam.','Saya kuliah di Universitas Contoh. Tambahkan waktu untuk bimbingan.'];
+  let step=-1,timer;
+  function options(){return {semantic:semantic.checked,hold:rules[policy.value]||['INVALID']};}
+  function trace(result){
+    const {prior,combined,turns,warning}=result;
+    by('turns').textContent=turns+' pesan dicatat';
+    by('traces').replaceChildren();
+    for(const [id,label] of Object.entries(contextPrivacy.labels)){
+      const item=document.createElement('span');
+      const key=prior.includes(id)?'tercatat':result.details.includes(id)?'draf':result.generalized.includes(id)?'umum':'';
+      item.dataset.state=key;
+      item.textContent=label+(key?' · '+key:'');
+      by('traces').append(item);
+    }
+    by('trace').classList.toggle('warning',warning);
+    by('trailHint').textContent=warning?
+      (prior.length>=3?'Petunjuk sebelumnya masih dapat dikaitkan. Hindari menambah rincian identitas.':
+      'Gabungan '+combined.length+' jenis petunjuk bisa mengungkap identitas. Aktifkan Perumum detail atau ubah draf sebelum menyalin.'):
+      result.changes?result.changes+' detail diperumum. Periksa kembali makna kalimat.':
+      'Catat hanya petunjuk dari hasil yang sudah diperiksa. Isi pesan tidak masuk ke jejak.';
+    by('walkthrough').hidden=step<0;
+    by('walkthrough').textContent=step<0?'':step===3?'Latihan selesai. Reset sesi untuk menghapus jejak.':
+      'Contoh '+(step+1)+' dari 3. '+(step<2?'Tinjau hasil, centang persetujuan, lalu pilih Catat & lanjut.':
+      'Coba nyalakan dan matikan Perumum detail. Perhatikan perubahan pada hasil dan jejak.');
   }
-  function enable(allowed){by('copy').disabled=by('save').disabled=!allowed;}
+  function enable(allowed){by('record').disabled=by('copy').disabled=by('save').disabled=!allowed;}
   function clearApproval(){accepted=null;review.checked=false;enable(false);}
   function draw(){
     ++version;
@@ -21,9 +43,9 @@
     by('count').textContent=draft.value.length+' / 8192';
     by('mask').disabled=empty;
     output.replaceChildren();by('findings').replaceChildren();
-    const info=by('summary'),result=scan(),blocked=!empty&&result.status==='blocked';
+    const info=by('summary'),result=session.preview(draft.value,options()),blocked=!empty&&result.status==='blocked';
     output.closest('section').classList.toggle('held',blocked);
-    message(reminder);
+    trace(result);message(reminder);
     if(empty||blocked){
       info.textContent=empty?'Belum ada teks':'Ditahan';
       output.textContent=empty?'Hasil akan muncul saat Anda menulis.':long?'Draf melebihi 8.192 karakter. Bagi teks menjadi beberapa bagian.':'Pesan ditahan. Periksa data sesuai aturan, rahasia akses, instruksi berisiko, atau format teks.';
@@ -35,17 +57,19 @@
       if(i%2){const mark=document.createElement('mark');mark.textContent=part;output.append(mark);}
       else output.append(part);
     }
-    info.textContent=result.count?result.count+' temuan otomatis':'Tidak ada pola baru';
+    info.textContent=result.changes?result.count+' disamarkan · '+result.changes+' diperumum':result.count?result.count+' temuan otomatis':'Tidak ada pola baru';
     const labels=Object.entries(result.types).map(([type,count])=>privacyRisk.levels[type][1]+' × '+count);
+    for(const id of result.generalized)labels.push(contextPrivacy.labels[id]+' diperumum');
     const manual=result.text.match(/\[PRIVAT_\d+\]/g)?.length||0;
     if(manual)labels.push('Penanda privat × '+manual);
     if(!labels.length)by('findings').textContent='Periksa data yang mungkin belum dikenali.';
     for(const text of labels){const item=document.createElement('span');item.textContent=text;by('findings').append(item);}
-    shown={src:draft.value,rule:policy.value,text:result.text};review.disabled=false;
+    shown={src:draft.value,rule:policy.value,semantic:semantic.checked,result,text:result.text};review.disabled=false;
   }
   function matches(){
     return !!shown&&shown.src===draft.value&&shown.rule===policy.value&&shown.text===output.textContent&&
-      shown.text!==''&&scan().text===shown.text;
+      shown.semantic===semantic.checked&&session.state().turns===shown.result.turns&&
+      shown.text!==''&&contextPrivacy.inspect(draft.value,options()).text===shown.text;
   }
   review.onchange=()=>{
     if(!matches()){draw();return;}
@@ -56,12 +80,33 @@
     if(!review.checked||!accepted||accepted!==shown||!matches()){draw();message('Periksa kembali hasil terbaru.',true);return null;}
     return accepted.text;
   }
-  draft.oninput=policy.onchange=draw;
+  draft.oninput=()=>{step=-1;draw();};
+  semantic.onchange=policy.onchange=draw;
+  function forget(){clearTimeout(timer);session.reset();step=-1;}
+  function expire(){
+    const left=session.state().expires-Date.now();
+    if(left>0){timer=setTimeout(expire,left+10);return;}
+    forget();draw();message('Sesi sudah berakhir. Jejak dihapus dan draf perlu ditinjau ulang.');
+  }
+  by('forget').onclick=()=>{forget();draw();message('Jejak dihapus. Draf saat ini tetap dapat diperiksa.');};
+  by('record').onclick=()=>{
+    if(!approved())return;
+    try{session.commit(shown.result);}catch{draw();message('Sesi berubah. Periksa kembali hasil.',true);return;}
+    clearTimeout(timer);timer=setTimeout(expire,contextPrivacy.ttl+10);
+    if(step>=0&&step<tutorial.length)step++;else step=-1;
+    draft.value=tutorial[step]||'';draw();
+    if(!draft.value)draft.focus();
+    message('Jenis petunjuk dicatat di tab ini selama 15 menit sejak pencatatan terakhir. Tidak ada pesan yang dikirim.');
+  };
+  by('tryTurns').onclick=()=>{
+    if((draft.value.trim()||session.state().turns)&&!confirm('Mulai latihan dengan draf dan jejak baru?'))return;
+    forget();step=0;semantic.checked=false;draft.value=tutorial[0];draw();
+  };
   function reset(){draft.value='';by('upload').value='';draw();}
-  by('clear').onclick=()=>{reset();draft.focus();message('Draf dibersihkan. Papan klip dan unduhan di perangkat tidak berubah.');};
+  by('clear').onclick=()=>{step=-1;reset();draft.focus();message('Draf dibersihkan. Papan klip dan unduhan di perangkat tidak berubah.');};
   by('example').onclick=()=>{
     if(draft.value.trim()&&draft.value!==sample&&!confirm('Ganti draf dengan contoh?'))return;
-    draft.value=sample;draw();
+    step=-1;draft.value=sample;draw();
   };
   by('mask').onclick=()=>{
     const start=draft.selectionStart,end=draft.selectionEnd;
@@ -69,7 +114,7 @@
     let i=1;
     while(draft.value.includes('[PRIVAT_'+i+']'))i++;
     const tag='[PRIVAT_'+i+']';
-    draft.setRangeText(tag,start,end,'end');draw();draft.focus();
+    step=-1;draft.setRangeText(tag,start,end,'end');draw();draft.focus();
     message('Bagian yang dipilih diganti dengan '+tag+'. Periksa jika ada bagian serupa di tempat lain.');
   };
   by('open').onclick=()=>by('upload').click();
@@ -84,7 +129,7 @@
       if(current!==version)return;
       if(!value.trim()||value.length>limit||value.includes('\0'))throw Error();
       if(draft.value.trim()&&!confirm('Ganti draf dengan isi berkas?')){draw();return;}
-      draft.value=value;draw();
+      step=-1;draft.value=value;draw();
     }catch{
       if(current!==version)return;
       draw();message('Berkas tidak dimuat. Pilih TXT atau MD berisi teks UTF-8 hingga 8.192 karakter. Draf sebelumnya tetap ada.',true);
@@ -108,7 +153,7 @@
     a.href=url;a.download='hasil-redaksi.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);
     message('Unduhan hasil-redaksi.txt diminta. Periksa folder unduhan perangkat.');
   };
-  window.addEventListener('pagehide',reset);
+  window.addEventListener('pagehide',()=>{forget();reset();});
   window.addEventListener('pageshow',e=>{if(e.persisted)reset();});
   if(location.protocol==='file:'){
     document.querySelectorAll('[data-web]').forEach(el=>el.hidden=true);

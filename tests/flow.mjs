@@ -8,7 +8,7 @@ const summary=[];
 for(const [mode,held] of [['normal',24],['health',48],['contact',96]]){
  const {rows,totals:t}=lab.run(mode);
  assert.equal(t.total,192);assert.equal(t.sensitive,168);
- assert.equal(t.blocked,held);assert(t.correct>=184);assert(t.exposed<=8);
+ assert.equal(t.blocked,held);assert.equal(t.correct,192);assert.equal(t.exposed,0);
  let attempts=0;
  for(const row of rows){
    const echo=protect(async value=>{

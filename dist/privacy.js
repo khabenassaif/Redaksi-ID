@@ -38,7 +38,7 @@ const privacy=(()=>{
       const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');
       icon.setAttribute('aria-hidden','true');
       const use=document.createElementNS(icon.namespaceURI,'use');use.setAttribute('href','#'+r.icon);icon.append(use);a.prepend(icon);
-      if(id===name||(name==='lab'&&id==='aliran'))a.setAttribute('aria-current','page');
+      if(id===name||(name==='lab'&&['aliran','nama'].includes(id)))a.setAttribute('aria-current','page');
       links.append(a);
     }
     root.replaceChildren();const page=routes.get(id);document.title=page.title+' · Redaksi-ID';page.fn();

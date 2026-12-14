@@ -9,7 +9,7 @@ app=root/'platform'
 base=['regions','policy','filter','guard','portable']
 def source(parts):
     return '\n'.join((dist/(part+'.js')).read_text() for part in parts)
-engine=source(base+['context-model','context','risk','bridge'])+'\nexport {screenText,accessPolicy};\n'
+engine=source(base+['context-model','name-model','names','context','risk','bridge','session'])+'\nexport {screenText,accessPolicy,contextPrivacy};\n'
 (app/'engine.mjs').write_text(engine)
 def release(name,folder,files,extras):
     payload={n:folder/n for n in files}

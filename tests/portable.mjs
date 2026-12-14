@@ -77,6 +77,10 @@ test('UTF-8 file import rejects unknown formats, stale reads and exports only re
 });
 test('Web SDK matches gateway on sensitive input, typed policies and replies',async()=>{
   assert.equal(Object.keys(sdk).length,9);
+  const session=api.createSession();
+  session.commit(session.preview('Saya berusia 21 tahun.'));
+  assert.deepEqual(session.state().prior,['age']);
+  assert.equal(api.inspectContext('semester 6',{semantic:true}).text,'semester 5–8');
   for(const text of [otp,email,person,'BPJS: 0000011000001','[BPJS_1]', 'Pesan biasa','A'.repeat(8193),null]){
     for(const rules of [[],['EMAIL'],['BPJS'],['RM'],['UNKNOWN']]){
       assert.deepEqual(api.screen(text,rules),screen(text,rules));
@@ -120,6 +124,8 @@ test('Extension ZIP uses the same detector and does not expand site permissions'
     const q=id=>w.document.getElementById(id);
     q('input').value=person+' '+email;q('input').dispatchEvent(new w.Event('input'));
     assert.equal(q('preview').textContent,screen(q('input').value).text);
+    q('input').value='Saya berusia 22 tahun. '+email;
+    q('semantic').click();assert(q('preview').textContent.includes('20–29 tahun'));
     q('policy').value='contact';q('policy').onchange();assert(q('copy').disabled&&q('insert').disabled);
     q('clear').click();assert.equal(q('input').value,'');
   }finally{delete globalThis.document;w.close();}
@@ -127,7 +133,7 @@ test('Extension ZIP uses the same detector and does not expand site permissions'
 test('Integration links and web SDK examples switch with the selected platform',()=>{
   const w=new JSDOM(read('dist/index.html'),{url:'https://example.test/#integrasi',runScripts:'outside-only'}).window;
   const q=id=>w.document.getElementById(id);
-  w.eval(['regions','policy','filter','guard','portable','context-model','context','risk','bridge','integrations'].map(f=>read('dist/'+f+'.js')).join('\n'));
+  w.eval(['regions','policy','filter','guard','portable','context-model','name-model','names','context','risk','bridge','session','integrations'].map(f=>read('dist/'+f+'.js')).join('\n'));
   assert(!q('writeNow').hidden);assert(q('getPackage').href.endsWith('redaksi-portabel.zip'));
   for(const b of w.document.querySelectorAll('[data-platform]')){
     b.click();const key=b.dataset.platform;

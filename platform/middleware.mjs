@@ -1,4 +1,6 @@
-import {accessPolicy} from './engine.mjs';
+import {accessPolicy,contextPrivacy} from './engine.mjs';
+export const createSession=contextPrivacy.createSession;
+export const inspectContext=contextPrivacy.inspect;
 export const screen = (text,hold=[]) => accessPolicy.screen(text,false,hold);
 export const screenReply = (text,hold=[]) => accessPolicy.screen(text,true,hold);
 

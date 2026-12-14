@@ -94,3 +94,46 @@ footer.wrap{font-size:.8rem;padding:20px 0;border-top:1px solid var(--line)}
  h2{font-size:1rem}
  footer{flex-wrap:wrap}
 }
+/* The trace distinguishes earlier categories from current draft clues in text as well as color. */
+.semantic{font-weight:600;gap:8px}
+.trace{padding:14px 27px 16px;border-top:1px solid var(--line);background:#fbfcff}
+.traceHead,#traces{display:flex;flex-wrap:wrap;gap:6px 15px;align-items:center}
+.traceHead strong{font-size:.98rem}
+#turns,.trace p,#traces{font-size:.84rem;color:var(--muted)}
+.traceHead button{min-height:35px;font-size:.85rem}
+#tryTurns{margin-left:auto}
+#forget{color:var(--muted)}
+#traces{margin:5px 0 8px;gap:7px}
+#traces span{border-radius:6px;padding:3px 9px;background:#edf1f8;font-size:.8rem;font-weight:650}
+#traces [data-state=tercatat]{color:#173b85;background:#dfe9ff}
+#traces [data-state=draf]{color:#114ab6;box-shadow:inset 0 0 0 1px #99b8fa;background:white}
+#traces [data-state=umum]{color:#145a50;background:#e2f4ef}
+.trace.warning{background:#fff8e9}
+.warning #trailHint{font-weight:700;color:#83410b}
+#walkthrough{margin-top:6px;color:#14439e;font-weight:600}
+#record{padding:0 9px}
+details{margin-bottom:13px}
+details+details{margin-bottom:29px}
+details a{width:fit-content}
+@media(min-width:881px){
+ .intro{margin:30px 0 22px}
+ textarea,#output{min-height:156px;height:168px}
+ .finish{padding-block:15px}
+ .control{padding-block:12px}
+ section{padding-block:18px 13px;gap:10px}
+}
+@media(max-width:880px){
+ .trace{padding:14px 20px}
+ .finish .tools{width:100%;flex-wrap:wrap}
+ #record{margin-right:auto}
+}
+@media(max-width:600px){
+ .trace{padding:12px 15px}
+ .traceHead{gap:3px 12px}
+ #tryTurns{margin-left:0}
+ .semantic{margin-block:7px}
+ .finish .tools #record{flex-basis:100%;order:3}
+ .finish .tools{row-gap:2px}
+ .finish{padding-bottom:5px}
+ .control{gap:2px}
+}

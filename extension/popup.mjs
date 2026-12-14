@@ -1,13 +1,13 @@
-import {accessPolicy} from './engine.mjs';
+import {contextPrivacy} from './engine.mjs';
 import {insertReviewed} from './insert.mjs';
 const get=id=>document.getElementById(id);
 const input=get('input'),preview=get('preview'),note=get('note'),copy=get('copy'),insert=get('insert');
 const policies={basic:[],health:['BPJS','RM','DIAGNOSIS'],contact:['EMAIL','HP']};
 function filter(){
   const key=get('policy').value;
-  return Object.hasOwn(policies,key)?accessPolicy.screen(input.value,false,policies[key]):{status:'blocked'};
+  return Object.hasOwn(policies,key)?contextPrivacy.inspect(input.value,{hold:policies[key],semantic:get('semantic').checked}):{status:'blocked'};
 }
-get('policy').onchange=draw;
+get('policy').onchange=get('semantic').onchange=draw;
 const origins=['https://chatgpt.com','https://gemini.google.com'];
 const hint='Tinjau hasil. Data tanpa label bisa luput. Pesan tidak dikirim otomatis.';
 function draw(){
@@ -15,7 +15,7 @@ function draw(){
   copy.disabled=insert.disabled=blocked;
   preview.parentNode.classList.toggle('blocked',!empty&&blocked);
   preview.textContent=empty?'Hasil akan muncul di sini.':blocked?'Draf ditahan. Periksa aturan, pola sensitif, format dan batas 8.192 karakter.':out.text;
-  get('stats').textContent=empty?'Diproses di perangkat ini':blocked?'Tidak bisa disalin atau dimasukkan':out.count?out.count+' data disamarkan':'Tidak ada pola yang dikenali';
+  get('stats').textContent=empty?'Diproses di perangkat ini':blocked?'Tidak bisa disalin atau dimasukkan':out.changes?out.changes+' detail diperumum · '+out.count+' disamarkan':out.count?out.count+' data disamarkan':'Tidak ada pola yang dikenali';
   note.textContent=hint;
 }
 function reviewed(){

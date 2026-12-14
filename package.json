@@ -1,14 +1,14 @@
 {
   "name": "redaksi-id-web",
   "private": true,
-  "version": "0.6.0",
+  "version": "0.7.0",
   "engines": {
     "node": "24.x"
   },
   "scripts": {
     "build": "node build_web.mjs && node build_portable.mjs && npm test",
-    "test": "node tests/privacy.cjs && node tests/flow.mjs && node --test tests/portable.mjs && node --experimental-vm-modules tests/workbench.cjs",
-    "train": "node research/train_context.cjs",
+    "test": "node tests/privacy.cjs && node tests/flow.mjs && node research/train_names.cjs --check && node --test tests/portable.mjs tests/session.mjs && node --experimental-vm-modules tests/workbench.cjs",
+    "train": "node research/train_context.cjs && node research/train_names.cjs",
     "test:kit": "node --test tests/platform/integration.mjs"
   },
   "dependencies": {

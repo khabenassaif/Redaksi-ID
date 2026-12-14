@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict'),fs=require('node:fs');
-const files=['regions','policy','filter','guard','benchmark','context-model','context','risk','lab'];
+const files=['regions','policy','filter','guard','benchmark','context-model','name-model','names','context','risk','lab'];
 const code=files.map(s=>fs.readFileSync('dist/'+s+'.js','utf8')).join('\n');
 require('node:vm').runInNewContext(code+'\n'+`
 let n=0;

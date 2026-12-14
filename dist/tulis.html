@@ -7,7 +7,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>Ruang tulis · Redaksi-ID</title>
 <link rel="stylesheet" href="tulis.css">
-<script defer src="regions.js"></script><script defer src="policy.js"></script><script defer src="filter.js"></script><script defer src="guard.js"></script><script defer src="portable.js"></script><script defer src="context-model.js"></script><script defer src="context.js"></script><script defer src="risk.js"></script><script defer src="bridge.js"></script><script defer src="tulis.js"></script>
+<script defer src="regions.js"></script><script defer src="policy.js"></script><script defer src="filter.js"></script><script defer src="guard.js"></script><script defer src="portable.js"></script><script defer src="context-model.js"></script><script defer src="name-model.js"></script><script defer src="names.js"></script><script defer src="context.js"></script><script defer src="risk.js"></script><script defer src="bridge.js"></script><script defer src="session.js"></script><script defer src="tulis.js"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -21,11 +21,11 @@
 </svg>
 <header><div class="wrap bar">
 <strong class="brand"><svg aria-hidden="true"><use href="#logo"/></svg>Redaksi-ID</strong>
-<nav aria-label="Navigasi"><a href="./#integrasi" data-web>Integrasi</a><a href="redaksi-portabel.zip" class="outline" download data-web><svg aria-hidden="true"><use href="#saveIcon"/></svg>Versi offline</a><span id="offline" hidden>Versi offline · 0.6.0</span></nav>
+<nav aria-label="Navigasi"><a href="./#integrasi" data-web>Integrasi</a><a href="redaksi-portabel.zip" class="outline" download data-web><svg aria-hidden="true"><use href="#saveIcon"/></svg>Versi offline</a><span id="offline" hidden>Versi offline · 0.7.0</span></nav>
 </div></header>
 <main class="wrap">
 <div class="intro">
-<div><h1>Ruang tulis</h1><p>Saring draf di perangkat ini, lalu tempel hasilnya ke aplikasi apa pun.</p></div>
+<div><h1>Ruang tulis</h1><p>Samarkan identitas dan periksa petunjuk yang terkumpul antarpesan.</p></div>
 <div class="local"><svg aria-hidden="true"><use href="#lock"/></svg>Diproses lokal</div>
 </div>
 <noscript>Aktifkan JavaScript untuk menyaring draf.</noscript>
@@ -33,6 +33,7 @@
 <div class="control">
 <div class="choice"><label for="policy">Aturan</label>
 <select id="policy"><option value="basic">Samarkan data</option><option value="health">Tahan data kesehatan</option><option value="contact">Tahan kontak</option></select></div>
+<label class="check semantic"><input type="checkbox" id="semantic">Perumum detail</label>
 <div class="tools"><button id="example">Isi contoh</button><button id="open"><svg aria-hidden="true"><use href="#file"/></svg>Buka teks</button><input type="file" id="upload" accept=".txt,.md,text/plain,text/markdown" hidden><button id="clear">Bersihkan</button></div>
 </div>
 <div class="editor">
@@ -48,18 +49,30 @@
 </section>
 <span class="switch" aria-hidden="true"><svg><use href="#arrow"/></svg></span>
 </div>
+<div class="trace" id="trace">
+<div class="traceHead"><strong>Jejak percakapan</strong><span id="turns">0 pesan dicatat</span><button id="tryTurns">Coba 3 pesan</button><button id="forget">Reset sesi</button></div>
+<div id="traces" aria-label="Jenis petunjuk dalam sesi"></div>
+<p id="trailHint" role="status"></p>
+<p id="walkthrough" hidden></p>
+</div>
 <div class="finish">
 <label class="check"><input type="checkbox" id="review" disabled>Saya sudah memeriksa hasilnya</label>
-<div class="tools"><button class="outline" id="save" disabled><svg aria-hidden="true"><use href="#saveIcon"/></svg>Unduh TXT</button><button class="primary" id="copy" disabled><svg aria-hidden="true"><use href="#duplicate"/></svg>Salin hasil</button></div>
+<div class="tools"><button id="record" disabled>Catat &amp; lanjut<svg aria-hidden="true"><use href="#arrow"/></svg></button><button class="outline" id="save" disabled><svg aria-hidden="true"><use href="#saveIcon"/></svg>Unduh TXT</button><button class="primary" id="copy" disabled><svg aria-hidden="true"><use href="#duplicate"/></svg>Salin hasil</button></div>
 </div>
 </div>
 <p id="note" role="status">Nama tanpa penanda bisa terlewat. Baca kembali hasil sebelum menyalin.</p>
+<details><summary>Cara membaca jejak percakapan</summary>
+<p>Gunakan satu sesi untuk satu orang dan satu percakapan. Tekan <b>Catat &amp; lanjut</b> untuk mencatat jenis petunjuk yang masih spesifik di hasil dan mengosongkan draf. Tombol ini tidak mengirim pesan. Salin dan Unduh TXT tidak mencatat pesan otomatis.</p>
+<p>Peringatan muncul saat tiga jenis petunjuk atau lebih terkumpul dari sesi dan draf saat ini. Ambang ini adalah aturan uji. Jumlah jenis tidak menunjukkan peluang identifikasi. Petunjuk yang sudah dicatat tetap dihitung meskipun pesan berikutnya diperumum.</p>
+<p><b>Perumum detail</b> mengubah beberapa pola usia, semester, nama institusi, lokasi dan jabatan menjadi rentang atau keterangan umum. Periksa apakah perubahan masih sesuai maksud. Model lokal untuk nama membaca konteks frasa berhuruf kapital dalam bahasa Indonesia dan Inggris. Orang, tempat, dan organisasi bisa tertukar.</p>
+<p>Jejak hanya memuat jenis petunjuk, jumlah pesan, dan waktu kedaluwarsa. Jejak dihapus setelah 15 menit sejak pencatatan terakhir, saat meninggalkan halaman atau dengan Reset sesi. Bersihkan hanya mengosongkan draf. Tidak ada akses otomatis ke percakapan di aplikasi lain.</p>
+<a href="./#privasi/nama" data-web>Lihat hasil uji nama</a></details>
 <details><summary>Apa yang terjadi pada draf saya?</summary>
 <p>Draf diproses di tab ini. Aplikasi tidak mengirimnya ke AI atau menyimpan riwayat. Hasil yang disalin atau diunduh bisa tersimpan di perangkat atau ikut tersinkronisasi. Tekan Bersihkan sebelum meninggalkan perangkat bersama.</p>
 <p>Gunakan teks biasa hingga 8.192 karakter. Pilihan manual mengganti bagian yang diblok dengan penanda PRIVAT. Teks asli pilihan itu tidak dapat dipulihkan lewat aplikasi. Tinjau juga bagian lain yang berulang.</p>
 <p>Aturan dasar menyamarkan pola yang dikenali. Pilihan kesehatan menahan seluruh pesan jika terdeteksi BPJS, rekam medis atau diagnosis. Pilihan kontak menahan pesan yang memuat email atau nomor HP yang dikenali. Semua aturan menahan pola rahasia akses dan instruksi berisiko tertentu.</p>
 </details>
 </main>
-<footer class="wrap">Redaksi-ID · 0.6.0<span>TXT dan Markdown · UTF-8</span></footer>
+<footer class="wrap">Redaksi-ID · 0.7.0<span>TXT dan Markdown · UTF-8</span></footer>
 </body>
 </html>
