@@ -1,4 +1,4 @@
-# Redaksi-ID SDK 0.7.0
+# Redaksi-ID SDK 0.8.0
 
 Saring satu pesan teks di website, aplikasi JavaScript atau program Python. Gunakan contoh fiktif untuk mencoba. Paket bekerja tanpa WordPress, akun, API key, jaringan eksternal atau instalasi npm. Tidak ada permintaan AI bawaan.
 
@@ -77,3 +77,9 @@ Properti details berisi jenis petunjuk spesifik di hasil saat ini. generalized m
 Sesi SDK tersimpan di memori. Panggilan state, preview dan commit memeriksa kedaluwarsa 15 menit sejak commit terakhir. Untuk penghapusan tepat waktu saat aplikasi menganggur, jadwalkan reset sendiri. Sesi tidak mengirim pesan. Jangan menghubungkan sesi dari pengguna yang berbeda. Jangan mencatat atau menyimpan objek hasil karena masih memuat teks.
 
 Untuk satu draf di Python gunakan saring(teks, semantik=True). Untuk CLI gunakan --semantic. Opsi ini tidak digabungkan dengan pemeriksaan balasan. Python dan CLI tidak menyimpan jejak percakapan. count hanya menghitung penanda data, bukan jumlah detail yang diperumum.
+
+## Jaga konteks
+
+Gunakan saring(teks, adaptif=True) di Python, --adaptive di CLI, atau inspectContext(teks,{adaptive:true}) di JavaScript. Gunakan satu mode per panggilan. Aturan tahan tetap berlaku. Semester dapat tetap terbaca dalam tugas kuliah. Usia dan institusi yang dikenali diperumum. Jangan menyamakan penyaringan ini dengan jaminan anonimitas.
+
+Di JavaScript, prepareLocalReply(teks,{adaptive:true}) mengembalikan null atau objek lokal untuk satu nama yang dikenali. Setelah diperiksa, hanya prompt yang boleh disalin. restore(balasan) mengembalikan teks untuk layar lokal atau null bila penanda tidak cocok. Batas lima menit dan satu pemulihan. Panggil clear() jika draf berubah atau pengguna menutup sesi. Jangan mengirim, menyimpan atau mencatat hasil pemulihan.

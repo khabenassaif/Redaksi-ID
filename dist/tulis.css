@@ -171,3 +171,26 @@ details.firstHelp{margin:0 0 18px;font-size:1rem;line-height:1.7}
  .writerFlow svg+svg{display:block}
  .tryPicture{margin:12px auto}
 }
+.shortcuts,.modes,.contextHead,#choices{display:flex;align-items:center;flex-wrap:wrap;gap:4px 19px}
+.shortcuts{font-size:.9rem;margin:-5px 0 13px}
+.shortcuts a{margin-left:auto}
+.shortcuts button,.shortcuts a{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#b6cbef}
+.contextBar,.replyBlock{padding:15px 26px;background:#f4f8ff;border-top:1px solid var(--line);font-size:.92rem;line-height:1.6;color:#244267}
+.contextHead{justify-content:space-between;color:#0a4098}
+#speed{font-size:.81rem;font-variant-numeric:tabular-nums;color:#455e81}
+#choices:not(:empty){margin:4px 0}
+.contextBar details{margin:7px 0 0;padding:0;border:0;background:none;font-size:.9rem}
+#strictText,#localResult{white-space:pre-wrap;overflow-wrap:anywhere;color:#193051}
+#answerBox{margin-top:16px;border:1px solid var(--line);border-radius:16px}
+#reply{background:white;width:100%;padding:12px;margin:10px 0 0;min-height:88px;height:110px}
+#replyHint{margin-top:5px}
+@media(max-width:980px){.control .tools{flex-wrap:wrap}.shortcuts a{margin-left:0}}
+@media(max-width:600px){
+ .shortcuts strong{display:none}.shortcuts{gap:0 15px}
+ .shortcuts a,.shortcuts button{min-height:37px;font-size:.84rem}
+ .modes{width:100%;gap:0 12px;justify-content:space-between}
+ .modes .check{font-size:.81rem}
+ .contextBar,.replyBlock{padding:13px 16px}
+ #choices{gap:4px 16px}
+ .finish .tools .primary{padding:0 10px}
+}

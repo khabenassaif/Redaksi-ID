@@ -18,7 +18,8 @@ async function start(){
     targets[ref]=provider(ref,unlock(ref,pass),model);
   }
   const tls=remote?{key:readFileSync(e.RID_TLS_KEY),cert:readFileSync(e.RID_TLS_CERT)}:null;
-  const server=gateway({targets,tls,host:remote?e.RID_HOST:null});
+  if(!['0','1'].includes(e.RID_ADAPTIVE??'0'))throw Error();
+  const server=gateway({targets,tls,adaptive:e.RID_ADAPTIVE==='1',host:remote?e.RID_HOST:null});
   server.on('error',()=>{console.error('Gateway tidak dapat dijalankan. Periksa alamat dan port.');process.exitCode=1;});
   server.listen(port,remote?'0.0.0.0':'127.0.0.1',()=>console.error('Redaksi-ID',remote?'HTTPS':'loopback','port',port,'·',Object.keys(targets).join(', ')||'hanya penyaringan'));
   for(const sig of ['SIGINT','SIGTERM'])process.once(sig,()=>server.close());

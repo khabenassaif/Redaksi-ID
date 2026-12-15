@@ -7,6 +7,7 @@ try {
   const args=process.argv.slice(2);
   for(const flag of args){
     if(flag==='--reply'&&mode==='input')mode='reply';
+    else if(flag==='--adaptive'&&mode==='input')mode='adaptive';
     else if(flag==='--semantic'&&mode==='input')mode='semantic';
     else if(/^--hold=[A-Z]+(?:,[A-Z]+)*$/.test(flag)&&hold.length===0)hold=flag.slice(7).split(',');
     else throw Error();
@@ -20,11 +21,11 @@ try {
     chunks.push(chunk);
   }
   const text=new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks));
-  const {status,text:output,count,types}=mode==='semantic'?inspectContext(text,{semantic:true,hold}):(mode==='reply'?screenReply:screen)(text,hold);
+  const {status,text:output,count,types}=['adaptive','semantic'].includes(mode)?inspectContext(text,{[mode]:true,hold}):(mode==='reply'?screenReply:screen)(text,hold);
   const result={status,text:output,count,types};
   process.stdout.write(JSON.stringify(result)+'\n');
   if(result.status==='blocked')process.exitCode=2;
 }catch{
-  process.stderr.write('Input tidak valid. Gunakan UTF-8 melalui stdin, --reply, --semantic atau --hold=EMAIL,HP.\n');
+  process.stderr.write('Input tidak valid. Gunakan UTF-8 melalui stdin, --reply, --adaptive, --semantic atau --hold=EMAIL,HP.\n');
   process.exitCode=1;
 }

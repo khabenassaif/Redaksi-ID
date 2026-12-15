@@ -180,3 +180,37 @@ test('Offline workflow has both layouts, intact local references and a working e
   assert.equal(doc.querySelector('#output').textContent,'Ingatkan saya hari Kamis. Email saya [EMAIL_1].');
   assert(doc.querySelector('#copy').disabled);w.close();
 });
+
+test('Writer preserves useful context, resets manual choices and rechecks the approval shortcut',async t=>{
+  const w=dom().window,q=id=>w.document.getElementById(id);
+  t.after(()=>w.close());
+  let copied='';
+  Object.defineProperty(w.navigator,'clipboard',{value:{writeText:async s=>{copied=s;}}});
+  w.document.querySelector('[data-guide="skripsi"]').click();
+  assert.ok(q('adaptive').checked);assert.ok(!q('quick').hidden);
+  assert.match(q('output').textContent,/semester 7/);assert.match(q('output').textContent,/3 hari/);
+  q('compare').open=true;q('compare').ontoggle();assert.match(q('strictText').textContent,/semester 5–8/);
+  q('quick').click();assert.equal(copied,q('output').textContent);assert.ok(!copied.includes('@'));
+  q('choices').querySelector('[value=semester]').click();
+  assert.ok(q('copy').disabled);assert.match(q('output').textContent,/semester 5–8/);
+  q('choices').querySelector('[value=age]').click();assert.match(q('output').textContent,/22 tahun/);
+  q('draft').value+=' ';q('draft').oninput();assert.ok(!q('output').textContent.includes('22 tahun'));
+  q('output').textContent='unreviewed';copied='';q('quick').click();assert.equal(copied,'');
+  q('policy').value='contact';q('policy').onchange();assert.ok(q('quick').hidden&&q('copy').disabled);
+  q('semantic').click();assert.ok(!q('adaptive').checked);
+});
+test('Offline restoration is local, opt-in and revoked when input changes',t=>{
+  const w=dom().window,q=id=>w.document.getElementById(id);
+  t.after(()=>w.close());
+  w.document.querySelector('[data-guide="surat"]').click();
+  assert.ok(!q('replyOption').hidden);assert.ok(q('answerBox').hidden);
+  q('replyMode').click();const safe=q('output').textContent;
+  assert.match(safe,/\[NAMA_[A-P]{24}\]/);assert.ok(!safe.includes('Rani'));
+  q('review').click();assert.ok(!q('answerBox').hidden);
+  q('reply').value='Hai [NAMA_1]';q('reply').oninput();
+  assert.ok(!q('localResult').textContent.includes('Rani'));
+  q('simulateReply').click();assert.match(q('localResult').textContent,/Rani Kuning/);
+  assert.equal(q('output').textContent,safe);
+  q('draft').oninput();assert.ok(q('answerBox').hidden&&!q('replyMode').checked);
+  assert.equal(q('localResult').textContent,'');assert.equal(q('reply').value,'');
+});

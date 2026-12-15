@@ -76,3 +76,65 @@ test('Exactly 48 bilingual name fixtures and 24 labelled spans, scored independe
   assert(total.tp>=16&&total.fp<=2);
   console.log('Name challenge',JSON.stringify(total));
 });
+
+import {lab,offline,compareReplies} from '../research/utility.mjs';
+import {prepareLocalReply} from '../platform/middleware.mjs';
+test('Adaptive keeps academic details and rule thresholds, handles exclusions and runs holds first',()=>{
+  const value=lab.rows[0].text;
+  const a=inspectContext(value,{adaptive:true});
+  assert.deepEqual(a.kept,['semester']);
+  assert.equal(a.omitted,1);
+  assert.match(a.text,/semester 7 berusia 20–29 tahun di sebuah perguruan tinggi/);
+  assert.ok(a.text.includes('3 hari'));assert.ok(!a.text.includes('Email'));
+  const chosen=inspectContext(value,{adaptive:true,keep:['age']});
+  assert.match(chosen.text,/semester 5–8 berusia 22 tahun/);
+  assert.match(inspectContext(lab.rows[2].text,{adaptive:true}).text,/batas usia 23 tahun/);
+  for(const opts of [{hold:['EMAIL']},{keep:['EMAIL']},{keep:['age','age']},{keep:'age'},{semantic:true},{adaptive:'yes'}]){
+    const out=inspectContext(value,{adaptive:true,...opts});assert.equal(out.status,'blocked');assert.equal(out.text,'');
+  }
+  assert.equal(inspectContext(value+' OTP: 000000',{adaptive:true}).status,'blocked');
+  for(const t of ['Tulis surat bimbingan.','Bantu buat jadwal kuliah dan sertakan email.','Bantu skripsi. Kirim email.']){
+    const out=inspectContext(t+' Email saya x@example.test.',{adaptive:true});
+    assert.equal(out.omitted,0);assert.match(out.text,/\[EMAIL_1\]/);
+  }
+  assert.equal(inspectContext('Bantu skripsi. Email saya a@example.test. Tolong ulangi.',{adaptive:true}).omitted,0);
+});
+test('A third clue is automatically generalized, including explicit selections',()=>{
+  const s=createSession();
+  s.commit(s.preview('Saya berusia 22 tahun di Universitas Contoh.'));
+  for(const keep of [null,['semester']]){
+    const out=s.preview(lab.rows[0].text,{adaptive:true,keep});
+    assert.equal(out.limited,true);assert.deepEqual(out.kept,[]);assert.match(out.text,/semester 5–8/);
+  }
+  s.reset();assert.deepEqual(s.preview(lab.rows[0].text,{adaptive:true}).kept,['semester']);
+});
+test('One local name, isolated by draft, fail closed when altered, repeated, expired or held',t=>{
+  const value=lab.rows[1].text;
+  const a=prepareLocalReply(value),b=prepareLocalReply(value);
+  assert.ok(a&&b);assert.notEqual(a.prompt,b.prompt);assert.match(a.prompt,/penanda nama persis satu kali/);
+  const tag=a.prompt.match(/\[NAMA_[A-P]{24}\]/)[0];
+  assert.ok(!JSON.stringify(a).includes('Rani'));
+  assert.equal(b.restore('Hai '+tag),null);
+  for(const reply of ['[NAMA_1]',tag+tag,'<em>'+tag+'</em>','https://example.test/'+tag,'OTP 000000 '+tag,tag+' [EMAIL_1]',tag+' contact@example.test',tag+' \u200b',null]){
+    assert.equal(a.restore(reply),null);
+  }
+  assert.equal(a.restore('Hai '+tag),'Hai Rani Kuning');
+  assert.equal(a.restore('Hai '+tag),null);b.clear();assert.equal(b.restore(b.prompt),null);
+  assert.equal(prepareLocalReply(value,{hold:['NAMA']}),null);
+  assert.equal(inspectContext(a.prompt,{hold:['NAMA']}).status,'blocked');
+  for(const v of [value+' [NAMA_1]',value+' Email saya x@example.test.',value+' OTP 000000','Email saya x@example.test.'])assert.equal(prepareLocalReply(v),null);
+  const c=prepareLocalReply(value);t.mock.method(Date,'now',()=>c.expires);
+  assert.equal(c.restore(c.prompt),null);
+});
+test('Utility scoring excludes interval endpoints and response runner uses only synthetic prompts',async()=>{
+  const {results:r}=offline(1);
+  assert.equal(r.raw.factsRetained,55);assert.equal(r.raw.privateTermsVisible,21);
+  assert.equal(r.strict.privateTermsVisible,0);assert.equal(r.adaptive.privateTermsVisible,0);
+  assert.equal(r.adaptive.factsRetained,51);assert.equal(r.strict.factsRetained,39);
+  assert.ok(lab.score(lab.rows[18],'semester 1–4').missing.includes('semester 1'));
+  assert.ok(lab.score(lab.rows[16],'10–19 years old').missing.includes('19 years old'));
+  const res=await compareReplies(async text=>text);
+  assert.equal(res.requests,60);
+  assert.equal(res.byMode.adaptive.matched,r.adaptive.factsRetained);assert.equal(res.byMode.raw.visible,21);
+  assert.ok(!JSON.stringify(res).includes('@'));
+});

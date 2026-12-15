@@ -101,3 +101,34 @@
  .messageFlow figcaption{display:none}
  .messageFlow img{max-height:67vh;object-fit:contain}
 }
+#makna .wrap{max-width:1060px}
+#makna .pagehead{margin-bottom:25px}
+.caseRow{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+.caseRow select{font:inherit;color:#173460;max-width:100%;min-height:48px;padding:7px 32px 7px 14px;border:1px solid #b9c8e8;border-radius:10px;background:white}
+.caseRow .btn{margin-left:auto;min-height:48px}
+#makna label,#makna summary{font-weight:700}
+.originalCase{padding:22px 0 20px;line-height:1.7}
+.originalCase p,.abGrid article p{font-size:1.07rem;line-height:1.75;margin:7px 0 14px}
+.originalCase span,.originalCase strong{font-size:.94rem;color:#294777}
+.originalCase span{margin-right:12px}
+.abGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.abGrid article{display:flex;flex-direction:column;background:#fff;border:1px solid #d4deed;padding:25px;border-radius:16px}
+.abGrid article+article{background:#eff5ff;border-color:#a8c7ff}
+.abGrid article h2{font-size:1.24rem;letter-spacing:-.03em}
+.abGrid article strong{margin-top:auto;color:#163f8a;font-size:.94rem}
+.abGrid small{margin-top:6px;font-size:.9rem;color:#354966}
+#makna .caseNote,#compareReplies>p{font-size:.95rem;color:#495e7c;margin:20px 0;line-height:1.7}
+#compareReplies{border-top:1px solid #d4deed;padding:16px 0}
+#compareReplies summary,.learnNote a{cursor:pointer;color:#174ccd}
+.learnNote a{display:inline-block;margin-top:8px;text-decoration:underline}
+#compareReplies textarea{border:1px solid #b9c8e8;border-radius:10px;padding:10px;background:#fff;min-height:108px;line-height:1.5;margin:8px 0}
+@media(max-width:760px){
+ .abGrid{grid-template-columns:1fr;gap:13px}
+ .abGrid article{padding:17px}
+ .caseRow .btn{margin-left:0}
+ .caseRow select{width:100%}
+ .originalCase span{display:block}
+}
+.caseRow select{appearance:auto;padding-right:12px}
+.copyExample{color:#154ccb;align-self:flex-start;margin-top:12px;font-size:.94rem;font-weight:700;min-height:40px;text-decoration:underline;text-underline-offset:4px}
+#caseStatus:not(:empty){margin-top:12px;color:#194496;font-weight:600}

@@ -2,7 +2,7 @@
 
 [Kembali ke panduan pemula](README.md) · [Panduan interaktif](https://redaksi-id.windynarwhal128.chatgpt.site/#panduan)
 
-## Web, ekstensi dan SDK v0.7.0
+## Web, ekstensi dan SDK v0.8.0
 
 [Buka Ruang tulis](https://redaksi-id.windynarwhal128.chatgpt.site/tulis.html) di HP atau laptop. Ketik draf atau buka TXT atau Markdown. Gunakan **Samarkan pilihan** untuk menutupi bagian yang terlewat, periksa hasil, kemudian salin atau unduh sebagai TXT. Perubahan teks atau aturan membatalkan persetujuan sebelumnya. Draf tidak dikirim ke AI. Papan klip dan unduhan dapat menyimpan hasil.
 
@@ -15,6 +15,18 @@
 | Mengisi editor ChatGPT atau Gemini Web | [Ekstensi](extension/README.md) | Chrome atau Edge desktop, melalui tindakan pengguna |
 
 Ruang tulis, ekstensi, SDK, dan kit Node.js memakai mesin hibrida yang sama. Aturan tambahan pada ruang tulis dan ekstensi menahan kontak (email dan nomor HP) atau data kesehatan (BPJS, nomor rekam medis dan diagnosis) jika terdeteksi. Pesan dengan pola rahasia akses tertentu ditahan pada semua pilihan. Teks yang diketik langsung ke aplikasi lain tetap di luar cakupan. Selalu periksa kembali nama dan format yang tidak diberi label.
+
+### Jaga konteks v0.8
+
+Mode ini diaktifkan secara eksplisit. Penyaring memeriksa larangan dan kategori wajib sebelum menyederhanakan teks. Hanya hasil penyaringan yang digunakan untuk mengenali petunjuk tugas kuliah, menulis, perencanaan atau tugas umum. Aturan ini menggunakan kata kunci Indonesia dan Inggris. Kemunculan kata dalam kutipan atau konteks yang berbeda dapat memicu keputusan keliru.
+
+- Dalam tugas kuliah, semester dapat dipertahankan. Satu kalimat kontak diri di akhir bisa dibuang bila pola tugas cocok tanpa permintaan kontak yang dikenali. Penanda email tetap ada jika dikenali sebagai bagian instruksi surat. Penulisan batas usia seperti “batas usia 23 tahun” dapat dipertahankan. Usia pribadi tetap menjadi rentang secara bawaan.
+- Pilihan usia dan semester berlaku per kategori dalam draf. Mempertahankan usia dapat memperlihatkan semua usia yang dikenali di pesan. Draf baru mengembalikan pilihan otomatis. Jejak yang mencapai tiga kategori saat menambahkan petunjuk baru membuat sesi kembali memperumum rincian. Hanya pesan yang dicatat dengan **Catat & lanjut** berkontribusi pada jejak.
+- **Sudah cek, salin** menggabungkan persetujuan dan salin setelah hasil diverifikasi lagi. Tombol ini hanya tersedia di mode adaptif tanpa peringatan, pembatasan sesi, penanda privat atau deteksi di luar nama, HP dan email. Semua hasil perlu diperiksa manusia.
+- Pemulihan merupakan pilihan terpisah bagi draf dengan satu nama terdeteksi dan tanpa penanda lain. Browser mengganti token dengan penanda acak 96 bit dari Web Crypto. Pemulihan satu kali memerlukan penanda identik, balasan teks yang lolos pemeriksaan dan jangka waktu lima menit sejak aktivasi. Perubahan draf atau aturan membatalkannya. Hasil hanya ditampilkan lewat textContent. Draf asli tetap terlihat sampai dibersihkan. Waktu habis dapat tertunda di tab yang ditangguhkan, sehingga waktu juga diperiksa saat penggunaan.
+- Penyaring dasar memakai ulang hasil normalisasi dan deteksi awal. Ruang tulis baru menghitung versi pembanding ketika panel dibuka. Lihat [protokol pengukuran](research/README.md) untuk pemisahan waktu penyaringan dari respons model.
+
+Gunakan opsi adaptive di JavaScript, adaptif di Python atau --adaptive di CLI. Di gateway dan MCP pengelola dapat memilih RID_ADAPTIVE=1. Detail teknis ada di [kit](platform/README.md) dan [SDK](portable/README.md). Plugin WordPress v0.2.0 memakai alur tersendiri.
 
 ### Jejak percakapan dan generalisasi v0.7
 
@@ -37,7 +49,7 @@ Setelah memasang dependensi seperti di bawah, jalankan `npm run build` untuk mem
 
 ### Pusat privasi dan izin agen
 
-Pusat privasi ada di `#privasi`. Uji dengan data sintetis. Coba [Izin agen](https://redaksi-id.windynarwhal128.chatgpt.site/#privasi/agen) untuk meninjau pesan setelah disaring dan mengunduh profil. Penerbitan izin nyata memerlukan [persetujuan di terminal](platform/README.md#profil-izin-dari-web). Terbitkan ulang izin klien jika memperbarui kit v0.3.0. Plugin WordPress v0.2.0 dan ekstensi v0.7.0 tetap terpisah.
+Pusat privasi ada di `#privasi`. Uji dengan data sintetis. Coba [Izin agen](https://redaksi-id.windynarwhal128.chatgpt.site/#privasi/agen) untuk meninjau pesan setelah disaring dan mengunduh profil. Penerbitan izin nyata memerlukan [persetujuan di terminal](platform/README.md#profil-izin-dari-web). Terbitkan ulang izin klien jika memperbarui kit v0.3.0. Plugin WordPress v0.2.0 dan ekstensi v0.8.0 tetap terpisah.
 
 | Layar | Fungsi |
 | --- | --- |
@@ -88,7 +100,7 @@ Jalankan `npm run train` untuk membangun kembali model regresi logistik tiga kel
 
 Uji memakai kecocokan label dan rentang. Sebagian data dipakai selama pengembangan. Satu label perangkat dalam korpus konteks masih salah dan dua nomor pada korpus variasi masih menjadi positif palsu. Pertahankan hasil skripsi secara terpisah. Simulasi agen tidak memberikan otorisasi ke layanan nyata. Rahasia asli harus tetap di sisi server.
 
-## Redaksi-ID • Kit v0.7.0, ekstensi v0.7.0 dan plugin WordPress v0.2.0
+## Redaksi-ID • Kit v0.8.0, ekstensi v0.8.0 dan plugin WordPress v0.2.0
 
 [Buka halaman Integrasi](https://redaksi-id.windynarwhal128.chatgpt.site/#integrasi) untuk mencoba penyaringan dan simulasi izin dengan contoh fiktif. Pengujian di situs berlangsung lokal. Situs unduhan tidak menyimpan kunci dan tidak menyediakan API publik.
 

@@ -6,8 +6,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>Ruang tulis · Redaksi-ID</title>
-<link rel="stylesheet" href="tulis.css?v=f423c580b6a2">
-<script defer src="regions.js?v=4ae993691c91"></script><script defer src="policy.js?v=e22ed744a176"></script><script defer src="filter.js?v=02fa78a2c924"></script><script defer src="guard.js?v=e6218f153c05"></script><script defer src="portable.js?v=a31f1637bfc4"></script><script defer src="context-model.js?v=5ece50adcfe7"></script><script defer src="name-model.js?v=417585426b69"></script><script defer src="names.js?v=744ae691ebd2"></script><script defer src="context.js?v=7234d0fe9ac6"></script><script defer src="risk.js?v=07fae529e73a"></script><script defer src="bridge.js?v=c20e6485e7e2"></script><script defer src="session.js?v=2cfb5f061eaa"></script><script defer src="contoh.js?v=b203c0f8dd92"></script><script defer src="tulis.js?v=1dbf13be6ca0"></script>
+<link rel="stylesheet" href="tulis.css?v=62c919978265">
+<script defer src="regions.js?v=4ae993691c91"></script><script defer src="policy.js?v=e22ed744a176"></script><script defer src="filter.js?v=02fa78a2c924"></script><script defer src="guard.js?v=e6218f153c05"></script><script defer src="portable.js?v=5ace2756ecd7"></script><script defer src="context-model.js?v=5ece50adcfe7"></script><script defer src="name-model.js?v=417585426b69"></script><script defer src="names.js?v=744ae691ebd2"></script><script defer src="context.js?v=0a626418d035"></script><script defer src="risk.js?v=07fae529e73a"></script><script defer src="bridge.js?v=67babfb9c4ab"></script><script defer src="session.js?v=0c25b7ab967b"></script><script defer src="contoh.js?v=272bc0ff8ddd"></script><script defer src="tulis.js?v=cb2df12b609a"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -21,7 +21,7 @@
 </svg>
 <header><div class="wrap bar">
 <strong class="brand"><svg aria-hidden="true"><use href="#logo"/></svg>Redaksi-ID</strong>
-<nav aria-label="Navigasi"><a href="./#integrasi" data-web>Integrasi</a><a href="redaksi-portabel.zip?v=def7079ba093" class="outline" download data-web><svg aria-hidden="true"><use href="#saveIcon"/></svg>Versi offline</a><span id="offline" hidden>Versi offline · 0.7.0</span></nav>
+<nav aria-label="Navigasi"><a href="./#integrasi" data-web>Integrasi</a><a href="redaksi-portabel.zip?v=712164a6f3e3" class="outline" download data-web><svg aria-hidden="true"><use href="#saveIcon"/></svg>Versi offline</a><span id="offline" hidden>Versi offline · 0.8.0</span></nav>
 </div></header>
 <main class="wrap">
 <div class="intro">
@@ -271,13 +271,15 @@
 <p>Memilih contoh akan menyesuaikan aturan. Kembalikan ke <b>Samarkan data</b> bila ingin memakai aturan awal.</p>
 <a href="./#panduan" target="_blank" rel="noopener noreferrer" data-web>Pelajari panduan lengkap di tab baru</a>
 </details>
+<div class="shortcuts"><strong>Coba langsung</strong><button data-guide="skripsi">Jadwal skripsi</button><button data-guide="surat">Surat dengan nama</button><a href="./#makna" data-web>Uji konteks dan jawaban AI</a></div>
 <div id="lesson" hidden><p id="lessonHint"></p><button id="hideLesson">Tutup petunjuk</button></div>
 <noscript>Aktifkan JavaScript untuk menyaring draf.</noscript>
 <div class="work">
 <div class="control">
 <div class="choice"><label for="policy">Aturan</label>
 <select id="policy"><option value="basic">Samarkan data</option><option value="health">Tahan data kesehatan</option><option value="contact">Tahan kontak</option></select></div>
-<label class="check semantic"><input type="checkbox" id="semantic">Perumum detail</label>
+<div class="modes"><label class="check semantic"><input type="checkbox" id="adaptive">Jaga konteks</label>
+<label class="check semantic"><input type="checkbox" id="semantic">Perumum detail</label></div>
 <div class="tools"><button id="example">Isi contoh</button><button id="open"><svg aria-hidden="true"><use href="#file"/></svg>Buka teks</button><input type="file" id="upload" accept=".txt,.md,text/plain,text/markdown" hidden><button id="clear">Bersihkan</button></div>
 </div>
 <div class="editor">
@@ -293,6 +295,14 @@
 </section>
 <span class="switch" aria-hidden="true"><svg><use href="#arrow"/></svg></span>
 </div>
+<div id="contextOptions" class="contextBar" hidden>
+<div class="contextHead"><strong id="task"></strong><span id="speed"></span></div>
+<div id="choices"></div><p id="explain" role="status"></p>
+<details id="compare"><summary>Bandingkan dengan Perumum detail</summary><p id="strictText" translate="no"></p></details>
+</div>
+<div id="replyOption" class="replyBlock" hidden>
+<label class="check"><input type="checkbox" id="replyMode">Tampilkan lagi nama saya di jawaban</label>
+<p id="replyHint">Untuk satu nama. Hanya di layar ini, sekali dalam 5 menit. AI perlu menyalin penanda nama persis seperti di hasil.</p></div>
 <div class="trace" id="trace">
 <div class="traceHead"><strong>Jejak percakapan</strong><span id="turns">0 pesan dicatat</span><button id="tryTurns">Coba 3 pesan</button><button id="forget">Reset sesi</button></div>
 <div id="traces" aria-label="Jenis petunjuk dalam sesi"></div>
@@ -302,10 +312,21 @@
 <p id="reviewHint" hidden></p>
 <div class="finish">
 <label class="check"><input type="checkbox" id="review" aria-describedby="reviewHint" disabled>Saya sudah memeriksa hasilnya</label>
-<div class="tools"><button id="record" disabled>Catat &amp; lanjut<svg aria-hidden="true"><use href="#arrow"/></svg></button><button class="outline" id="save" disabled><svg aria-hidden="true"><use href="#saveIcon"/></svg>Unduh TXT</button><button class="primary" id="copy" disabled><svg aria-hidden="true"><use href="#duplicate"/></svg>Salin hasil</button></div>
+<div class="tools"><button id="record" disabled>Catat &amp; lanjut<svg aria-hidden="true"><use href="#arrow"/></svg></button><button class="outline" id="save" disabled><svg aria-hidden="true"><use href="#saveIcon"/></svg>Unduh TXT</button><button class="primary" id="quick" hidden>Sudah cek, salin</button><button class="primary" id="copy" disabled><svg aria-hidden="true"><use href="#duplicate"/></svg>Salin hasil</button></div>
 </div>
+</div>
+<div id="answerBox" class="replyBlock" hidden>
+<div class="contextHead"><strong>Jawaban untuk Anda</strong><button id="endReply">Hapus dan tutup</button></div>
+<label id="replyLabel" for="reply">Tempel balasan AI yang berisi satu penanda nama. Jangan tempel rahasia.</label>
+<textarea id="reply" rows="3" maxlength="8192" autocomplete="off" autocorrect="off" spellcheck="false" translate="no"></textarea>
+<button id="simulateReply">Coba balasan contoh</button><p role="status" id="localResult" translate="no"></p>
 </div>
 <p id="note" role="status">Nama tanpa penanda bisa terlewat. Baca kembali hasil sebelum menyalin.</p>
+<details><summary>Apa yang masih bisa dibaca AI?</summary>
+<p><b>Jaga konteks</b> mengenali beberapa kata tentang tugas kuliah. Semester tetap terlihat untuk tugas itu. Usia menjadi rentang dan nama kampus yang dikenali menjadi jenis institusi. Jika detail itu penting, centang Usia atau Semester di bawah hasil. Orang lain mungkin bisa mengenali Anda dari gabungan detail tersebut.</p>
+<p>Sistem bisa salah membaca tujuan Anda. Cek tenggat, angka dan hubungan antarorang sebelum menyalin. Untuk membandingkan, buka <b>Bandingkan dengan Perumum detail</b>. Waktu yang tampil hanya untuk menyaring teks di perangkat ini.</p>
+<p>Jika satu nama dikenali tanpa data lain yang ditandai, Anda bisa meminta AI mempertahankan penanda nama. Tempel balasannya di sini. Nama hanya muncul di pratinjau lokal. Mengedit draf atau aturan akan membatalkan penanda. Jika AI mengubahnya, mengulanginya atau menyertakan tautan, nama bisa tetap tersamar. Hindari nama asli untuk latihan.</p>
+</details>
 <details><summary>Cara membaca jejak percakapan</summary>
 <p>Gunakan satu sesi untuk satu orang dan satu percakapan. Tekan <b>Catat &amp; lanjut</b> untuk mencatat jenis petunjuk yang masih spesifik di hasil dan mengosongkan draf. Tombol ini tidak mengirim pesan. Salin dan Unduh TXT tidak mencatat pesan otomatis.</p>
 <p>Peringatan muncul saat tiga jenis petunjuk atau lebih terkumpul dari sesi dan draf saat ini. Ambang ini adalah aturan uji. Jumlah jenis tidak menunjukkan peluang identifikasi. Petunjuk yang sudah dicatat tetap dihitung meskipun pesan berikutnya diperumum.</p>
@@ -319,6 +340,6 @@
 </details>
 <details><summary>Apa bedanya Salin hasil dan Catat &amp; lanjut?</summary><p><b>Salin hasil</b> menaruh teks hasil di papan klip perangkat agar Anda bisa menempelkannya di aplikasi lain. <b>Catat &amp; lanjut</b> mencatat jenis petunjuk untuk pesan berikutnya lalu mengosongkan draf. Jika ingin keduanya, salin dulu. Kedua tombol ini tidak mengirim apa pun ke AI.</p></details>
 </main>
-<footer class="wrap">Redaksi-ID · 0.7.0<span>TXT dan Markdown · UTF-8</span></footer>
+<footer class="wrap">Redaksi-ID · 0.8.0<span>TXT dan Markdown · UTF-8</span></footer>
 </body>
 </html>

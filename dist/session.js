@@ -11,9 +11,10 @@ const contextPrivacy=(()=>{
   const city=new RegExp(String.raw`\b((?:[Ll]ive in|[Ll]iving in|[Bb]ased in|[Ll]ocated in|[Ff]rom|[Ii]n)[ \t]+)${title}`,'gu');
   const role=new RegExp(String.raw`\b(?:[Kk]etua|[Ss]ekretaris|[Bb]endahara|[Pp]residen|[Kk]oordinator)[ \t]+${title}`,'gu');
   const workplace=new RegExp(String.raw`\b(?:[Cc]hair of|[Pp]resident of|[Tt]reasurer of)[ \t]+(?:the )?${title}`,'gu');
-  function generalize(text){
+  function generalize(text,exact=[],adaptive=false){
     const types=new Set(),changes=[];
     function apply(type,pattern,fn){
+      if(exact.includes(type))return;
       text=text.replace(pattern,(...args)=>{
         const value=fn(...args);
         if(value!==args[0]){types.add(type);changes.push(type);}
@@ -22,7 +23,7 @@ const contextPrivacy=(()=>{
     }
     function band(n){const lower=Math.floor(+n/10)*10;return lower+'–'+Math.min(129,lower+9);}
     apply('age',/\b((?:berusia|umur(?:\s+saya)?|usia(?:\s+saya)?|saya berumur|berumur)[ \t]*:?[ \t]+)([1-9]\d?|1[0-2]\d)(?![\d–-]|[.,]\d)(?=[ \t]+tahun\b|[.!?,;]|$)/gi,
-      (_,a,n)=>a+band(n));
+      (s,a,n,pos,src)=>adaptive&&/^usia/i.test(a)&&/\b(?:batas|syarat|batas minimal|batas maksimal) $/i.test(src.slice(0,pos))?s:a+band(n));
     apply('age',/\b((?:i am|i'm|i’m|aged?|age:)[ \t]+)([1-9]\d?|1[0-2]\d)(?=[ \t]+years? old\b|[.!?,;]|$)/gi,(_,a,n)=>a+band(n));
     apply('semester',/\b(semester[ \t]+(?:ke[- ]?)?)(1[0-6]|[1-9])(?![\d–-]|[.,]\d)\b/gi,
       (_,a,n)=>a.replace(/ke[- ]?$/i,'')+(+n<5?'1–4':+n<9?'5–8':'9–16'));
@@ -35,19 +36,79 @@ const contextPrivacy=(()=>{
     apply('place',city,(s,pre)=>time.test(s)?s:pre+'a region');
     return {text,types:[...types],count:changes.length};
   }
-  function inspect(value,{semantic=false,hold=[]}={}){
+  // Use task cues in already screened text. Uncertain tasks retain the
+  // conservative policy. Only two contextual categories can be kept exactly.
+  const academic=/\b(?:skripsi|bimbingan|kuliah|mahasiswa|kampus|sks|jadwal belajar|rencana belajar|tugas akhir|tesis|thesis|study plan|study schedule|college student|coursework|academic|university student)\b/i;
+  const letter=/\b(?:surat|email untuk|tulis email|balasan|balas|surel|undangan|letter|write an email|reply|invitation|terjemah\w*|translate|edit|proofread|ubah kalimat|kutip\w*)\b/i;
+  const studyTask=/\b(?:susun\w*|buat\w*|rencana\w*|siapkan|bantu\w*|atur\w*|jadwal\w*|plan|prepare|draft|schedule|help|make|create)\b/i;
+  function purpose(text){
+    if(letter.test(text))return 'writing';
+    if(academic.test(text))return 'study';
+    if(/\b(?:jadwal|rapat|pengingat|rencana|itinerary|plan|meeting|reminder|schedule)\b/i.test(text))return 'plan';
+    return 'general';
+  }
+  function inspect(value,{semantic=false,adaptive=false,keep=null,hold=[]}={}){
     const base=accessPolicy.screen(value,false,hold);
     const deny=()=>({text:'',status:'blocked',count:0,types:{},details:[],generalized:[],changes:0});
-    if(base.status==='blocked'||typeof semantic!=='boolean')return deny();
-    const simplified=generalize(base.text);
-    const changed=semantic&&simplified.count>0;
-    if(changed){
-      const check=accessPolicy.screen(simplified.text,false,hold);
-      if(check.status==='blocked'||check.text!==simplified.text)return deny();
+    if(base.status==='blocked'||typeof semantic!=='boolean'||typeof adaptive!=='boolean'||(adaptive&&semantic)||
+       (keep!==null&&(!adaptive||!Array.isArray(keep)||keep.length>2||new Set(keep).size!==keep.length||
+         !keep.every(k=>k==='semester'||k==='age'))))return deny();
+    const task=adaptive?purpose(base.text):null;
+    const exact=adaptive?(keep??(task==='study'?['semester']:[])):[];
+    let clean=base.text,omitted=0;
+    // Do not trim instructions, quoted text, embedded fields or ambiguous requests.
+    if(adaptive&&task==='study'&&studyTask.test(clean)&&!/(?:["“”]|kalimat contoh|kutipan|example sentence|salin|copy|format|alamat|hubungi|contact|identitas|kirim|send|telepon|phone|e-?mail (?:ke|to|address)|sertakan|include)/i.test(clean)){
+      const pattern=/([.!?]\s+)(?:Email saya|Surel saya|My email is)\s+\[EMAIL_\d+\]\.\s*$/i;
+      const compact=clean.replace(pattern,(_,sep)=>sep).trim();
+      if(compact!==clean.trim()&&compact&&studyTask.test(compact)){
+        omitted=1;
+        clean=compact.replace(/([.!?]) {2,}/g,'$1 ');
+      }
     }
-    return {...base,text:changed?simplified.text:base.text,status:changed?'masked':base.status,
-      details:changed?generalize(simplified.text).types:simplified.types,
-      generalized:changed?simplified.types:[],changes:changed?simplified.count:0};
+    const transformed=semantic||adaptive;
+    const simplified=generalize(clean,exact,adaptive);
+    const changed=transformed&&(simplified.count>0||omitted>0);
+    const text=changed?simplified.text:base.text;
+    if(changed){
+      const check=accessPolicy.screen(text,false,hold);
+      if(check.status==='blocked'||check.text!==text)return deny();
+    }
+    const details=changed||exact.length?generalize(text,[],adaptive).types:simplified.types;
+    return {...base,text,status:changed?'masked':base.status,details,
+      generalized:changed?simplified.types:[],changes:changed?simplified.count:0,
+      ...(adaptive?{task,kept:exact.filter(k=>details.includes(k)),omitted}:{} )};
+  }
+  // One local display only. The sender sees a random, single-draft placeholder.
+  // There is no reverse lookup API for incoming tokens or for credentials.
+  function prepareLocalReply(value,options={}){
+    const cfg={...options,hold:[...(options.hold||[])]};
+    const result=inspect(value,cfg);
+    if(result.status==='blocked'||result.count!==1||result.types.NAMA!==1||!result.text.includes('[NAMA_1]')||
+      /[\[\]<>]/.test(value.normalize('NFKC'))||!globalThis.crypto?.getRandomValues)return null;
+    const raw=normalizeSensitive(value.normalize('NFKC')).replace(/\p{Cf}/gu,'');
+    let name=hybridRedact(raw).values.get('[NAMA_1]');
+    if(!name||!/^\p{Lu}[\p{L}’'-]{1,34}(?: \p{Lu}[\p{L}’'-]{1,34}){0,3}$/u.test(name))return null;
+    const bytes=crypto.getRandomValues(new Uint8Array(12));
+    const ref='[NAMA_'+Array.from(bytes,n=>String.fromCharCode(65+(n>>4),65+(n&15))).join('')+']';
+    const instruction=/\b(saya|nama|surat|tolong|bantu|untuk|dari|dengan|panggil)\b/i.test(result.text)?
+      'Gunakan penanda nama persis satu kali dalam jawaban, tanpa mengubahnya.':
+      'Use the name placeholder exactly once in the reply, unchanged.';
+    const prompt=result.text.replace('[NAMA_1]',ref)+'\n'+instruction;
+    if(accessPolicy.screen(prompt,false,cfg.hold).text!==prompt)return null;
+    const expires=Date.now()+300000;
+    function clear(){name=null;}
+    function restore(reply){
+      if(Date.now()>=expires){clear();return null;}
+      if(!name||typeof reply!=='string'||reply.length>8192||!reply.includes(ref))return null;
+      const without=reply.replace(ref,'');
+      if(/[\[\]<>@]|https?:|www\.|:\/\/|[{}]|[\p{Cf}]/iu.test(without))return null;
+      const safe=accessPolicy.screen(reply,true,cfg.hold);
+      if(safe.status!=='unmatched'||safe.text!==reply)return null;
+      const local=reply.replace(ref,name);
+      clear();
+      return local;
+    }
+    return Object.freeze({prompt,expires,restore,clear});
   }
   function createSession(){
     let seen=new Set(),turns=0,expires=0,latest=new WeakSet();
@@ -57,7 +118,14 @@ const contextPrivacy=(()=>{
       return {turns,expires,prior:[...seen]};
     }
     function preview(value,options){
-      const result=inspect(value,options),before=state();
+      const before=state();
+      let result=inspect(value,options);
+      // If retaining a new clue would cross the threshold, fall back to generalization.
+      if(result.kept?.length&&new Set([...before.prior,...result.details]).size>=threshold&&
+         result.kept.some(key=>!before.prior.includes(key))){
+        result={...inspect(value,{...options,keep:[]}),limited:true};
+      }
+      if(result.kept)Object.freeze(result.kept);
       const combined=[...new Set([...before.prior,...result.details])];
       for(const array of [result.details,result.generalized,before.prior,combined])Object.freeze(array);
       const out=Object.freeze({...result,...before,combined,warning:combined.length>=threshold});
@@ -75,5 +143,5 @@ const contextPrivacy=(()=>{
     }
     return Object.freeze({preview,commit,reset,state});
   }
-  return Object.freeze({labels,threshold,ttl,createSession,inspect});
+  return Object.freeze({labels,threshold,ttl,createSession,inspect,prepareLocalReply});
 })();

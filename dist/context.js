@@ -15,8 +15,7 @@ function contextClass(prefix){
   const key=contextModel.classes[scores.indexOf(m)];
   return prob>=.7 && key!=='DASAR'?key:null;
 }
-function hybridRedact(text){
-  const base=redact(text);
+function hybridRedact(text,base=redact(text)){
   const taken=new Set([...base.masked.matchAll(/\[[A-Z]+_\d+\]/gi)].map(m=>m[0].toUpperCase()));
   const values=new Map(),lookup=new Map(),indices={},aliases={};
   function tag(kind,value,baseline){

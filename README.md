@@ -12,6 +12,23 @@ Redaksi-ID membantu Anda menyembunyikan data pribadi sebelum menempelkan pesan k
 
 Ruang tulis mengganti alamat email dengan `[EMAIL_1]`. Hari Kamis tetap tertulis. Periksa hasilnya dulu, lalu salin dan tempel sendiri ke aplikasi AI. Jika muncul **Ditahan**, hapus bagian sensitif di draf sebelum melanjutkan.
 
+## Bagaimana supaya maksud pesan tetap jelas?
+
+[Coba jadwal skripsi](https://redaksi-id.windynarwhal128.chatgpt.site/tulis#contoh-skripsi). Untuk menyusun rencana belajar, AI perlu tahu semester Anda dan kapan tugas harus selesai. Nama kampus atau email pribadi mungkin tidak diperlukan.
+
+| Bagian pesan | Perumum detail | Jaga konteks |
+| --- | --- | --- |
+| Semester 7 | Semester 5–8 | Semester 7 |
+| Tenggat 3 hari | 3 hari | 3 hari |
+| Universitas Contoh | Sebuah perguruan tinggi | Sebuah perguruan tinggi |
+| Usia 22 tahun | 20–29 tahun | 20–29 tahun |
+| Kalimat email di akhir contoh | Email saya [EMAIL_1]. | Dihapus |
+
+Anda bisa memilih apakah usia atau semester perlu tetap persis. Untuk pertanyaan tentang syarat lomba, rentang 20–29 tahun bisa membuat AI kesulitan menilai batas usia 23 tahun. Jika cukup, Anda juga bisa menulis “usia saya di bawah batas lomba” sendiri. Periksa hasilnya sebelum memilih **Sudah cek, salin**.
+
+- [Bandingkan 20 contoh](https://redaksi-id.windynarwhal128.chatgpt.site/#makna). Salin dua versi pesan fiktif dan bandingkan jawaban dari model yang sama. Penghitung hanya memeriksa frasa persis.
+- [Coba surat dengan nama](https://redaksi-id.windynarwhal128.chatgpt.site/tulis#contoh-surat). Centang **Tampilkan lagi nama saya di jawaban**, periksa hasil dan centang persetujuan. Pilih **Coba balasan contoh** untuk melihat bagaimana penanda acak menjadi nama di layar Anda. Ini simulasi lokal. Jika Anda menempelkan jawaban sendiri, penanda harus sama persis dan muncul satu kali dalam lima menit. Jangan bagikan pratinjau yang sudah memuat nama pribadi.
+
 ## Apa yang berubah?
 
 Misalnya, Anda ingin AI membuat pengingat bimbingan. AI perlu tahu hari bimbingan. Anda bisa menyamarkan nama dan alamat email.
@@ -70,4 +87,4 @@ Jejak percakapan mencatat jenis petunjuk, jumlah pesan dan batas waktu di tab in
 | Memahami pengujian dan batasannya | [Protokol penelitian](research/README.md) dan [dokumentasi teknis](TEKNIS.md) |
 | Menjalankan proyek dari kode sumber | [Menjalankan versi web](TEKNIS.md#menjalankan-versi-web) |
 
-Web, ekstensi dan paket pengembang v0.7.0 · Plugin WordPress v0.2.0 · [Sumber dan lisensi](TEKNIS.md#sumber-dan-lisensi)
+Web, ekstensi dan paket pengembang v0.8.0 · Plugin WordPress v0.2.0 · [Sumber dan lisensi](TEKNIS.md#sumber-dan-lisensi)

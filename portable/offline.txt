@@ -1,4 +1,4 @@
-Redaksi-ID • Ruang tulis offline 0.7.0
+Redaksi-ID • Ruang tulis offline 0.8.0
 
 Redaksi-ID membantu menyamarkan data pribadi dalam pesan sebelum Anda menempelkannya ke aplikasi lain. Anda menentukan sendiri teks yang akan dikirim.
 
@@ -30,3 +30,5 @@ Ruang tulis tidak mengirim teks ke AI dan tidak membaca chat lain. Nama atau pet
 
 Kode GPL-2.0-or-later. Lisensi data wilayah dan font disertakan.
 Sumber https://github.com/khabenassaif/Redaksi-ID
+
+Pilih Jadwal skripsi untuk mencoba Jaga konteks. Centang atau matikan Semester dan Usia untuk menentukan rincian yang terlihat. Periksa hasil sebelum memilih Sudah cek, salin. Pada Surat dengan nama, centang Tampilkan lagi nama saya, periksa hasil, centang persetujuan dan coba balasan contoh. Satu penanda acak hanya berlaku di tab ini selama lima menit. Mengedit draf akan membatalkannya.

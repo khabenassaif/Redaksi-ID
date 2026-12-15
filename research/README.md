@@ -2,6 +2,27 @@
 
 Lihat [pengujian v0.2.0](../TEKNIS.md#bukti-pengujian-v020) untuk 13 jenis data tambahan dan penahanan rahasia.
 
+## Uji konteks v0.8.0
+
+[Buka 20 contoh](https://redaksi-id.windynarwhal128.chatgpt.site/#makna) atau baca [hasil lokal](results/context-080.json). Jalankan npm run build lalu node research/utility.mjs dari akar proyek. Kumpulan sintetis dari dist/utility.js terdiri dari 12 pesan Indonesia dan 8 pesan Inggris. Sebagian contohnya digunakan saat menyusun aturan. Ini uji regresi kecil dan belum menjadi bukti generalisasi untuk pengguna nyata atau korpus utama skripsi.
+
+| Mode | Frasa penting tetap persis / 55 | Isian privat yang masih tampak / 21 | Pesan yang mempertahankan semua frasa / 20 |
+| --- | --- | --- | --- |
+| Asli | 55 | 21 | 20 |
+| Samarkan data | 55 | 9 | 20 |
+| Perumum detail | 39 | 0 | 5 |
+| Jaga konteks | 51 | 0 | 16 |
+
+Frasa penting dipilih per tugas. Isian privat adalah 21 pasangan pesan dan nilai contoh seperti nama, alamat email, institusi atau organisasi. Pencocokan mengabaikan kapitalisasi, menghitung satu kali per nilai per pesan dan mengecualikan angka yang berubah menjadi ujung rentang. Ini tidak mendeteksi identifikasi ulang dari gabungan petunjuk, makna yang terbalik, parafrasa, atau detail yang belum diberi label. Contoh 3 dan 17 kehilangan usia tepat, 7 kehilangan kota perjalanan, dan 11 kehilangan angka semester yang harus diterjemahkan. Jangan mengartikan nol isian terlihat sebagai jaminan bebas kebocoran.
+
+Pada Node.js 24.24.0, tiap mode tersaring diuji 1.000 kali setelah 5 putaran pemanasan dengan urutan mode bergilir. Median Jaga konteks 0,044 ms dan persentil ke-95 0,090 ms per pesan. Median Perumum detail 0,049 ms dan persentil ke-95 0,092 ms. Variasi kecil ini bergantung pada perangkat dan beban proses. Pengukuran mengecualikan antarmuka, waktu pengguna meninjau, jaringan dan model AI.
+
+### Membandingkan jawaban model
+
+Belum ada hasil model generatif dalam laporan ini. Uji otomatis bawaan menggunakan fungsi gema lokal untuk memeriksa penghitung dan urutan. Untuk uji manual, buka Uji konteks, pilih contoh, salin pesan A dan B ke percakapan baru terpisah dengan model yang sama, lalu bandingkan dua jawaban. Jangan tempel data sungguhan. Nilai ketepatan tugas, pemenuhan batas waktu, rincian yang dikarang, paparan data dan kewajaran bahasa secara terpisah. Sebaiknya pengulas tidak mengetahui mode, gunakan pengulangan dan dokumentasikan model, waktu, urutan serta perubahan versi model.
+
+Untuk uji eksternal opsional, tetapkan RID_EVAL_KEY dan RID_EVAL_MODEL dari penyimpanan rahasia di lingkungan lokal. Jalankan node research/utility.mjs --live gemini atau node research/utility.mjs --live openai. Perintah ini dapat menimbulkan biaya dan mengirim 60 permintaan pendek berurutan jika semuanya berhasil, termasuk versi asli yang sepenuhnya fiktif. Setiap contoh memakai tiga mode bergilir dalam permintaan terpisah. Hanya model, penyedia, jumlah kecocokan dan durasi permintaan dicetak. Simpan hasil terpisah dari laporan lokal. Jangan menaruh kunci di kode, riwayat perintah, chat, tangkapan layar atau hasil penelitian. Perlu pengujian tambahan untuk menilai mutu isi jawaban.
+
 ## Studi awal v0.1.1
 
 Hasil pada 13 Desember 2026 menggunakan data fiktif. Baca [laporan](../dist/laporan-redaksi-id.pdf) dan [bagan alur terbaru](../dist/alur-redaksi-id.svg). Laporan PDF dan eksperimen di bawah menggunakan v0.1.1. Sejak v0.1.2, pemulihan otomatis umum dinonaktifkan. Hasil tambahan dan prosedur pengujian tercantum di [panduan v0.1.2](../TEKNIS.md#uji). Kode dan berkas hasil dapat dipakai sebagai bahan metode dan pembahasan. Hasil ini tidak menyatakan kepatuhan regulasi, penerimaan pengguna, atau keamanan situs produksi.

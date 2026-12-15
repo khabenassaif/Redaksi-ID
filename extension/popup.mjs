@@ -5,9 +5,12 @@ const input=get('input'),preview=get('preview'),note=get('note'),copy=get('copy'
 const policies={basic:[],health:['BPJS','RM','DIAGNOSIS'],contact:['EMAIL','HP']};
 function filter(){
   const key=get('policy').value;
-  return Object.hasOwn(policies,key)?contextPrivacy.inspect(input.value,{hold:policies[key],semantic:get('semantic').checked}):{status:'blocked'};
+  return Object.hasOwn(policies,key)?contextPrivacy.inspect(input.value,{hold:policies[key],adaptive:get('adaptive').checked,semantic:get('semantic').checked}):{status:'blocked'};
 }
-get('policy').onchange=get('semantic').onchange=draw;
+get('policy').onchange=draw;
+for(const [key,other] of [['semantic','adaptive'],['adaptive','semantic']]){
+  get(key).onchange=()=>{if(get(key).checked)get(other).checked=false;draw();};
+}
 const origins=['https://chatgpt.com','https://gemini.google.com'];
 const hint='Tinjau hasil. Data tanpa label bisa luput. Pesan tidak dikirim otomatis.';
 function draw(){
@@ -16,14 +19,14 @@ function draw(){
   preview.parentNode.classList.toggle('blocked',!empty&&blocked);
   preview.textContent=empty?'Hasil akan muncul di sini.':blocked?'Draf ditahan. Periksa aturan, pola sensitif, format dan batas 8.192 karakter.':out.text;
   get('stats').textContent=empty?'Diproses di perangkat ini':blocked?'Tidak bisa disalin atau dimasukkan':out.changes?out.changes+' detail diperumum · '+out.count+' disamarkan':out.count?out.count+' data disamarkan':'Tidak ada pola yang dikenali';
-  note.textContent=hint;
+  note.textContent=(out.kept?.includes('semester')?'Semester tetap terlihat. ':'')+hint;
 }
 function reviewed(){
   const out=filter();
   return out.status!=='blocked'&&out.text===preview.textContent?out.text:'';
 }
 input.addEventListener('input',draw);
-get('example').onclick=()=>{input.value='Nama: Sari Contoh; Rekening: 0000012345; Email: uji@example.test';draw();};
+get('example').onclick=()=>{input.value=get('adaptive').checked?'Saya mahasiswa semester 7 di Universitas Contoh. Bantu buat jadwal skripsi untuk 3 hari.':'Nama: Sari Contoh; Rekening: 0000012345; Email: uji@example.test';draw();};
 get('clear').onclick=()=>{input.value='';draw();input.focus();};
 copy.onclick=async()=>{
   const text=reviewed();

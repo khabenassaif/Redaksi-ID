@@ -137,7 +137,7 @@
       }
       const csv=button('Unduh 192 hasil CSV',()=>downloadCsv('redaksi-id-aliran-'+preset+'.csv',[
         ['Versi','Aturan','ID','Kelompok','Acuan','Hasil','Sesuai','Nilai terbaca'],
-        ...rows.map(r=>['0.7.0',preset,r.id,r.group,r.expectedHold?'Tahan':r.kind?'Samarkan':'Lewat',r.blocked?'Tahan':r.input===r.output?'Lewat':'Samarkan',Number(r.match),Number(r.exposed)])
+        ...rows.map(r=>['0.8.0',preset,r.id,r.group,r.expectedHold?'Tahan':r.kind?'Samarkan':'Lewat',r.blocked?'Tahan':r.input===r.output?'Lewat':'Samarkan',Number(r.match),Number(r.exposed)])
       ]),'blue');
       const methods=node('details'),head=node('summary','Cara membaca hasil');head.append(node('span','+'));
       methods.append(head,node('p','Setiap kelompok berisi 24 variasi sintetis. Dari 192 pesan, 168 memuat satu nilai sensitif unik per pesan. Satu email bisa disebut dua kali. Sisa 24 pesan menjadi kontrol tanpa nilai sensitif.'),
@@ -181,13 +181,13 @@
     const records=Object.keys(suites).flatMap(id=>compare(id).map(r=>{const {rows,...rest}=r;return {corpus:id,...rest};}));
     const egress=Object.keys(presets).map(id=>flowLab.run(id).totals);
     const names=nameLab.run().metrics;
-    const info={egress,names,nameTrainingRows:nameModel.train,version:'0.7.0',timeUTC:stamp,source:'Korpus sintetis web. Terpisah dari korpus A dan B skripsi.',metric:'Exact label and span. Micro scores in percent.',trainingPrefixes:contextModel.train,records};
+    const info={egress,names,nameTrainingRows:nameModel.train,version:'0.8.0',timeUTC:stamp,source:'Korpus sintetis web. Terpisah dari korpus A dan B skripsi.',metric:'Exact label and span. Micro scores in percent.',trainingPrefixes:contextModel.train,records};
     const json=button('Unduh JSON',()=>{
       const url=URL.createObjectURL(new Blob([JSON.stringify(info,null,2)],{type:'application/json'}));
       const a=link('',url);a.download='redaksi-id-v070.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
     });
     const csv=button('Unduh CSV',()=>downloadCsv('redaksi-id-v070.csv',[['Versi','UTC','Korpus web sintetis','Metode','Kalimat','TP','FP','FN','Presisi (%)','Recall (%)','F1 mikro (%)'],...records.map(r=>[info.version,stamp,r.corpus,r.label,r.n,r.tp,r.fp,r.fn,r.precision,r.recall,r.f1])]),'blue');
-    root.append(notice('Redaksi-ID v0.7.0 · '+new Date(stamp).toLocaleString('id-ID')),
+    root.append(notice('Redaksi-ID v0.8.0 · '+new Date(stamp).toLocaleString('id-ID')),
       table(['Korpus web','Metode','Kalimat','TP','FP','FN','F1 mikro'],records.map(r=>[suites[r.corpus][0].split(' · ')[0],r.label,r.n,r.tp,r.fp,r.fn,pct(r.f1)])),
       actions(csv,json,button('Cetak / PDF',()=>window.print())),
       node('h2','Uji data yang lolos'),node('p','192 pesan yang sama diuji di tiga pengaturan. Masing-masing berisi 168 pesan sensitif dan 24 kontrol biasa.'),

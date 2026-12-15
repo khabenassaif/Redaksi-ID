@@ -152,8 +152,8 @@ test('HTTPS gateway validates a test certificate on loopback and filters the bod
    assert.equal(code,200);assert.ok(headers['strict-transport-security']);assert.equal(JSON.parse(body).text,masked);
  }finally{s.close();s.closeAllConnections();}
 });
-async function withMcp(chat,fn,account=one){
- const proc=spawn(process.execPath,[fileURLToPath(new URL('../../platform/mcp.mjs',import.meta.url))],{env:chat?{RID_PORT:String(port),RID_MCP_TOKEN:account.token,RID_MCP_REF:'openai'}:{},stdio:['pipe','pipe','pipe']});
+async function withMcp(chat,fn,account=one,adaptive=false){
+ const proc=spawn(process.execPath,[fileURLToPath(new URL('../../platform/mcp.mjs',import.meta.url))],{env:chat?{RID_PORT:String(port),RID_MCP_TOKEN:account.token,RID_MCP_REF:'openai'}:adaptive?{RID_ADAPTIVE:'1'}:{},stdio:['pipe','pipe','pipe']});
  const rl=createInterface({input:proc.stdout})[Symbol.asyncIterator]();
  const send=v=>proc.stdin.write(JSON.stringify({jsonrpc:'2.0',...v})+'\n');
  let id=0;
@@ -259,4 +259,23 @@ test('MCP pre-masking retains the class restriction before forwarding',async()=>
    const valid=await ask('tools/call',{name:'send_protected',arguments:{text:'Email uji [at] contoh [dot] test'}});
    assert.equal(valid.result.isError,false);assert.equal(sent.at(-1),'Email [EMAIL_1]');
  },g);
+});
+
+test('Adaptive gateway, middleware and MCP apply local rules before releasing text',async()=>{
+  const raw='Saya mahasiswa semester 7 di Universitas Contoh. Bantu buat jadwal skripsi. Email saya uji@example.test.';
+  const expected='Saya mahasiswa semester 7 di sebuah perguruan tinggi. Bantu buat jadwal skripsi.';
+  const flow=protect(async text=>{assert.equal(text,expected);return 'Siap';},{adaptive:true});
+  assert.equal((await flow(raw)).text,'Siap');
+  const app=gateway({adaptive:true});
+  app.listen(0,'127.0.0.1');await once(app,'listening');
+  try{
+    const local=grantOnce(accessPolicy.create('redact',5,[]));
+    const restricted=grantOnce(accessPolicy.create('redact',5,['EMAIL']));
+    assert.equal((await request('/v1/redact',{text:raw},local,{},app.address().port))[1].text,expected);
+    assert.equal((await request('/v1/redact',{text:raw},restricted,{},app.address().port))[0],422);
+  }finally{app.close();app.closeAllConnections();}
+  await withMcp(false,async ask=>{
+    const r=(await ask('tools/call',{name:'redact_text',arguments:{text:raw}})).result;
+    assert.equal(JSON.parse(r.content[0].text).text,expected);
+  },one,true);
 });

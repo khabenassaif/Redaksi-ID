@@ -28,6 +28,19 @@ const pdfText=s=>{
   return raw+xref+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+raw.length+'\n%%EOF';
 };
 async function exercise(){
+  nav('makna');assert(!q('#makna').hidden);
+  assert.equal(all('#caseSelect option').length,20);
+  assert.match(q('#promptA').textContent,/semester 5–8/);
+  assert.match(q('#promptB').textContent,/semester 7/);
+  let trialCopy='';
+  Object.defineProperty(w.navigator,'clipboard',{configurable:true,value:{writeText:async text=>{trialCopy=text;}}});
+  await q('#copyB').onclick();assert.equal(trialCopy,q('#promptB').textContent);assert.ok(!trialCopy.includes('@'));
+  delete w.navigator.clipboard;
+  q('#answerB').value='Jadwal skripsi semester 7 dalam 3 hari';q('#answerB').oninput();
+  assert.match(q('#resultB').textContent,/3\/3/);
+  q('#caseSelect').value='2';q('#caseSelect').onchange();
+  assert.equal(q('#answerB').value,'');assert.match(q('#lossB').textContent,/22 tahun/);
+  q('#answerA').value='test';nav('panduan');assert.equal(q('#answerA').value,'');
   nav('panduan');assert(!q('#panduan').hidden);
   assert.equal(all('#panduan [data-lesson]').length,3);
   assert.equal(all('#panduan details').length,7);
@@ -142,7 +155,7 @@ async function exercise(){
   act('Unduh 48 hasil CSV');assert.equal((await blob.text()).split('\r\n').length,49);
   nav('privasi/laporan');act('Unduh JSON');
   const report=JSON.parse(await blob.text());assert.equal(report.egress.length,3);assert.equal(report.names[2].fn,8);
-  assert.equal(report.version,'0.7.0');assert(!JSON.stringify(report).includes('Ari Biru'));
+  assert.equal(report.version,'0.8.0');assert(!JSON.stringify(report).includes('Ari Biru'));
   nav('privasi/kebijakan');act('Tahan data kesehatan');
   nav('privasi/agen');act('Unduh profil JSON');
   assert.deepEqual(JSON.parse(await blob.text()).hold,['BPJS','DIAGNOSIS','RM']);

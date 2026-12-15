@@ -1,7 +1,7 @@
 import http from 'node:http';
 import https from 'node:https';
 import {randomUUID} from 'node:crypto';
-import {screen,screenReply} from './middleware.mjs';
+import {screen,screenReply,inspectContext} from './middleware.mjs';
 import {authorize,claim} from './access.mjs';
 
 const endpoints=['/v1/redact','/v1/chat','/v1/chat/completions'];
@@ -33,7 +33,8 @@ function quota(){
     return ++entry.n<=max;
   };
 }
-export function gateway({targets={},tls=null,host=null,limit=30}={}){
+export function gateway({targets={},tls=null,host=null,limit=30,adaptive=false}={}){
+  if(typeof adaptive!=='boolean')throw Error('Invalid policy');
   if(tls&&(!host||!/^[a-z0-9.-]+(?::[0-9]{1,5})?$/.test(host)))throw Error('HTTPS host required');
   const allow=quota();
   let pending=0;
@@ -67,7 +68,7 @@ export function gateway({targets={},tls=null,host=null,limit=30}={}){
     if(!input||typeof input.text!=='string'||!input.text.trim()||input.text.length>8192)return fail(400,'plain_text_required');
     const local=req.url==='/v1/redact',ref=local?'redact':input.ref;
     if(client.scope!==ref||(!local&&!['gemini','openai'].includes(ref)))return fail(403,'scope_denied');
-    const filtered=screen(input.text,client.hold);
+    const filtered=adaptive?inspectContext(input.text,{adaptive,hold:client.hold}):screen(input.text,client.hold);
     if(filtered.status==='blocked')return fail(422,'blocked');
     if(!local&&!Object.hasOwn(targets,ref))return fail(503,'provider_disabled');
     if(!local&&pending>=6)return fail(429,'limited');

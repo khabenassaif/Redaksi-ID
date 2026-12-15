@@ -1,5 +1,5 @@
 // MCP stdio only. No HTTP listener, arbitrary destinations, filesystem tools or key retrieval.
-import {screen,screenReply} from './middleware.mjs';
+import {screen,screenReply,inspectContext} from './middleware.mjs';
 import {once} from 'node:events';
 const ref=process.env.RID_MCP_REF,token=process.env.RID_MCP_TOKEN;
 const port=Number(process.env.RID_PORT||8787);
@@ -13,7 +13,9 @@ function result(value,isError=false){return {content:[{type:'text',text:JSON.str
 const fail=()=>result({status:'blocked'},true);
 async function call({name,arguments:args}){
   if(!tools.some(t=>t.name===name)||!args||typeof args.text!=='string'||Object.keys(args).length!==1)return fail();
-  const masked=screen(args.text);
+  if(!['0','1'].includes(process.env.RID_ADAPTIVE??'0'))return fail();
+  // Forward typed markers intact so that the gateway can enforce its own holds.
+  const masked=name==='redact_text'&&process.env.RID_ADAPTIVE==='1'?inspectContext(args.text,{adaptive:true}):screen(args.text);
   if(masked.status==='blocked')return fail();
   if(name==='redact_text')return result(masked);
   const r=await fetch('http://127.0.0.1:'+port+'/v1/chat',{method:'POST',headers:{authorization:'Bearer '+token,'content-type':'application/json'},body:JSON.stringify({ref,text:masked.text}),redirect:'error',signal:AbortSignal.timeout(28000)});
@@ -38,7 +40,7 @@ async function handle(line){
   if(q.method==='initialize'&&phase===0){
     if(typeof q.params?.protocolVersion!=='string')return err(-32602,'Invalid params');
     phase=1;
-    return ok({protocolVersion:versions.includes(q.params.protocolVersion)?q.params.protocolVersion:versions[0],capabilities:{tools:{listChanged:false}},serverInfo:{name:'redaksi-id',version:'0.7.0'}});
+    return ok({protocolVersion:versions.includes(q.params.protocolVersion)?q.params.protocolVersion:versions[0],capabilities:{tools:{listChanged:false}},serverInfo:{name:'redaksi-id',version:'0.8.0'}});
   }
   if(phase!==2)return err(-32002,'Not initialized');
   if(q.method==='tools/list')return ok({tools});

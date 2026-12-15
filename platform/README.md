@@ -1,4 +1,4 @@
-# Redaksi-ID 0.7.0 • Kit integrasi
+# Redaksi-ID 0.8.0 • Kit integrasi
 
 Node.js 22 atau lebih baru. Tanpa dependensi runtime tambahan. Gunakan terminal di folder hasil ekstraksi. Jalankan **node smoke.mjs** untuk pemeriksaan lokal. Semua contoh memakai data buatan. Jangan meletakkan kunci di prompt, kode, URL, tangkapan layar, atau variabel JavaScript yang dikirim ke browser.
 
@@ -100,3 +100,9 @@ Kode GPL-2.0-or-later. Sumber https://github.com/khabenassaif/Redaksi-ID. Dokume
 Modul middleware.mjs juga mengekspor inspectContext dan createSession. Untuk memeriksa teks secara lokal, gunakan inspectContext(teks, {semantic:true, hold:['BPJS']}). Tinjau text, details dan generalized sebelum menggunakan hasilnya. Keluaran dapat mengandung informasi pribadi yang tidak terdeteksi. Hentikan pengiriman pada status blocked.
 
 Buat satu objek createSession() per percakapan. Jalankan preview(teks, opsi). Jika pengguna menyetujui hasil terbaru, jalankan commit(hasil) untuk memperbarui gabungan jenis petunjuk dalam memori, lalu gunakan hasil.text sesuai persetujuan pengguna. Hasil lama, hasil yang ditahan, dan hasil dari sesi lain ditolak. Panggil reset() ketika sesi berakhir. Pemeriksaan kedaluwarsa dilakukan saat pemanggilan berikutnya setelah 15 menit dari commit terakhir. Pemilik aplikasi dapat menjadwalkan reset lebih awal. Selalu periksa ulang izin agen di gateway. Persetujuan meninjau teks tidak memberi hak akses penyedia. Rute HTTP dan alat MCP tetap bekerja per pesan, tanpa riwayat otomatis.
+
+## Jaga konteks v0.8
+
+Setel RID_ADAPTIVE=1 pada proses gateway atau MCP untuk mengaktifkan penyaringan adaptif. Nilai bawaan 0. Gateway memeriksa larangan akun lebih dulu. Di MCP opsi ini mengatur redact_text lokal. Untuk send_protected, aktifkan opsi pada gateway agar penanda tetap diperiksa terhadap aturan akun. Opsi ini tidak mengubah kebijakan retensi penyedia. Hanya gunakan data sintetis saat menguji.
+
+Di Node, gunakan inspectContext(teks,{adaptive:true}) atau protect(transport,{adaptive:true,hold:['EMAIL']}). Semester dapat tetap spesifik untuk kuliah. Gunakan keep:[] untuk memperumum semua petunjuk yang dikenali. createSession().preview menerapkan batas gabungan petunjuk setelah commit. Gateway dan MCP tidak melacak sesi percakapan. Fungsi prepareLocalReply hanya untuk tampilan lokal pengguna, jangan diekspos sebagai alat agen, disimpan di log atau diteruskan ke model.

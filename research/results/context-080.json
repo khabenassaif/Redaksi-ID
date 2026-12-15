@@ -1,0 +1,167 @@
+{
+  "version": "0.8.0",
+  "kind": "synthetic text checks, no LLM",
+  "runtime": "v24.24.0",
+  "rounds": 50,
+  "n": 20,
+  "facts": 55,
+  "privateTerms": 21,
+  "results": {
+    "raw": {
+      "factsRetained": 55,
+      "privateTermsVisible": 21,
+      "allFactsRetained": 20,
+      "missing": []
+    },
+    "standard": {
+      "factsRetained": 55,
+      "privateTermsVisible": 9,
+      "allFactsRetained": 20,
+      "missing": [],
+      "local": {
+        "n": 1000,
+        "medianMs": 0.023,
+        "p95Ms": 0.046
+      }
+    },
+    "strict": {
+      "factsRetained": 39,
+      "privateTermsVisible": 0,
+      "allFactsRetained": 5,
+      "missing": [
+        {
+          "case": 1,
+          "terms": [
+            "semester 7"
+          ]
+        },
+        {
+          "case": 3,
+          "terms": [
+            "22 tahun",
+            "23 tahun"
+          ]
+        },
+        {
+          "case": 4,
+          "terms": [
+            "semester 7"
+          ]
+        },
+        {
+          "case": 5,
+          "terms": [
+            "semester 5"
+          ]
+        },
+        {
+          "case": 6,
+          "terms": [
+            "semester 4"
+          ]
+        },
+        {
+          "case": 7,
+          "terms": [
+            "Pekanbaru"
+          ]
+        },
+        {
+          "case": 8,
+          "terms": [
+            "semester 8"
+          ]
+        },
+        {
+          "case": 11,
+          "terms": [
+            "semester 3"
+          ]
+        },
+        {
+          "case": 12,
+          "terms": [
+            "semester ke-6"
+          ]
+        },
+        {
+          "case": 13,
+          "terms": [
+            "semester 3"
+          ]
+        },
+        {
+          "case": 15,
+          "terms": [
+            "semester 2"
+          ]
+        },
+        {
+          "case": 17,
+          "terms": [
+            "19 years old"
+          ]
+        },
+        {
+          "case": 18,
+          "terms": [
+            "semester 8"
+          ]
+        },
+        {
+          "case": 19,
+          "terms": [
+            "semester 1"
+          ]
+        },
+        {
+          "case": 20,
+          "terms": [
+            "semester 6"
+          ]
+        }
+      ],
+      "local": {
+        "n": 1000,
+        "medianMs": 0.049,
+        "p95Ms": 0.092
+      }
+    },
+    "adaptive": {
+      "factsRetained": 51,
+      "privateTermsVisible": 0,
+      "allFactsRetained": 16,
+      "missing": [
+        {
+          "case": 3,
+          "terms": [
+            "22 tahun"
+          ]
+        },
+        {
+          "case": 7,
+          "terms": [
+            "Pekanbaru"
+          ]
+        },
+        {
+          "case": 11,
+          "terms": [
+            "semester 3"
+          ]
+        },
+        {
+          "case": 17,
+          "terms": [
+            "19 years old"
+          ]
+        }
+      ],
+      "local": {
+        "n": 1000,
+        "medianMs": 0.044,
+        "p95Ms": 0.09
+      }
+    }
+  }
+}

@@ -1,6 +1,16 @@
 'use strict';
 // Only these fixed lessons travel between pages. Never put a draft in the URL.
 const contohPanduan = Object.freeze({
+  skripsi: {
+    text:'Saya mahasiswa semester 7 berusia 22 tahun di Universitas Contoh. Tenggat saya 3 hari lagi. Bantu susun jadwal skripsi. Email saya rani@example.test.',
+    adaptive:true,
+    hint:'Cek apakah semester 7 dan tenggat 3 hari masih ada. Matikan pilihan Semester di bawah hasil untuk melihat bedanya.'
+  },
+  surat: {
+    text:'Panggil saya Rani Kuning. Tulis surat izin bimbingan hari Kamis dan cantumkan nama saya.',
+    adaptive:true,
+    hint:'Centang “Tampilkan lagi nama saya” di bawah hasil. Periksa draf, centang persetujuan, lalu pilih Coba balasan contoh.'
+  },
   alur: {
     text:'Ingatkan saya hari Kamis. Email saya rani@example.test.',
     hint:'Alamat email diganti dengan [EMAIL_1]. Periksa apakah hari Kamis masih tertulis, lalu centang kotak pemeriksaan untuk menyalin hasil.'

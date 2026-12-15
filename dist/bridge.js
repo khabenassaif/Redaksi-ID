@@ -16,14 +16,14 @@ const accessPolicy=(()=>{
     const blocked=()=>({status:'blocked',text:'',count:0,types:{}});
     if(!Array.isArray(hold)||hold.some(k=>typeof k!=='string'||!Object.hasOwn(privacyRisk.levels,k)))return blocked();
     // Pre-filter unsupported inputs before normalization or model inference.
-    const initial=screenText(value,reply);
-    if(initial.status==='blocked')return initial;
-    const text=normalizeSensitive(value.normalize('NFKC')).replace(/\p{Cf}/gu,'');
-    const out=hybridRedact(text),r=privacyRisk.inspect(text,out,hold);
+    const checked=checkedText(value,reply);
+    if(!checked)return blocked();
+    const {text,base}=checked;
+    const out=hybridRedact(text,base),r=privacyRisk.inspect(text,out,hold);
     if(r.blocked||out.masked.length>8192||blockedInput(out.masked))return blocked();
     // Previously masked text (for example from MCP) has no reverse map or original class.
     // Withhold ambiguous reference/device tokens when either possible source label is held.
-    for(const m of text.matchAll(/\[([a-z]+)_\d+\]/gi)){
+    for(const m of text.matchAll(/\[([a-z]+)_(?:\d+|[A-P]{24})\]/gi)){
       const type=m[1].toUpperCase();
       if(hold.includes(type)||(['RUJUKAN','PERANGKAT'].includes(type)&&
         (hold.includes('NPWP')||hold.includes('KARTU'))))return blocked();
