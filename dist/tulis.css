@@ -160,3 +160,14 @@ details.firstHelp{margin:0 0 18px;font-size:1rem;line-height:1.7}
  .startChoices button{padding:0 9px}
  #help{font-size:.875rem}
 }
+.writerFlow{margin:12px 0}
+.writerFlow svg{display:block;width:100%;height:auto;stroke:none;stroke-width:1;fill:#112341;stroke-linecap:butt;stroke-linejoin:miter}
+.writerFlow svg+svg{display:none}
+.tryPicture{padding:0 18px;background:var(--blue);color:#fff;margin:12px 0}
+.tryPicture:hover:not(:disabled){color:#fff;background:#1045c7}
+@media(max-width:1030px){
+ .writerFlow{max-width:492px;margin:12px auto}
+ .writerFlow svg:first-child{display:none}
+ .writerFlow svg+svg{display:block}
+ .tryPicture{margin:12px auto}
+}

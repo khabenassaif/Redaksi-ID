@@ -39,6 +39,26 @@ async function exercise(){
     }
     return doc.window;
   };
+  const before='Ingatkan saya hari Kamis. Email saya rani@example.test.';
+  const after='Ingatkan saya hari Kamis. Email saya [EMAIL_1].';
+  for(const route of ['panduan','cara-kerja']){
+    nav(route);
+    const root=q('#'+route+' .messageFlow');
+    const img=root.querySelector('img'),mobile=root.querySelector('source');
+    assert.equal(root.querySelector('[download]').getAttribute('href'),'alur-pesan.png');
+    assert.equal(root.querySelector('a.btn').hash,'#contoh-alur');
+    for(const file of [img.getAttribute('src'),mobile.getAttribute('srcset')]){
+      const svg=new JSDOM(fs.readFileSync('dist/'+file,'utf8'),{contentType:'image/svg+xml'}).window.document;
+      const lines=Array.from(svg.querySelectorAll('text'),el=>el.textContent).join(' ');
+      assert(lines.includes(before)&&lines.includes(after));
+    }
+    const writer=openWriter(root.querySelector('a.btn').hash);
+    assert.equal(writer.document.querySelector('#draft').value,before);
+    assert.equal(writer.document.querySelector('#output').textContent,after);
+    assert(writer.document.querySelector('#copy').disabled);
+    writer.close();
+  }
+  nav('panduan');
   for(const [key,part] of [['kontak','[EMAIL_1]'],['kampus','sebuah perguruan tinggi'],['kampus-rinci','Universitas Contoh'],['tahan','Ada alamat email']]){
     if(key==='kampus-rinci')click('#guideSemantic');else click('[data-lesson='+key+']');
     assert.equal(q('#guideOpen').hash,'#contoh-'+key);

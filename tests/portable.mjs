@@ -161,3 +161,22 @@ test('Beginner guide works offline, including correcting a held message and decl
   assert.equal(q('output').textContent,q('draft').value);assert(!q('review').disabled);
   q('review').click();assert(!q('copy').disabled);q('clear').click();assert(q('copy').disabled);w.close();
 });
+test('Offline workflow has both layouts, intact local references and a working email example',()=>{
+  const {window:w}=dom(),doc=w.document;
+  const drawings=doc.querySelectorAll('.writerFlow svg');
+  assert.equal(drawings.length,2);
+  for(const svg of drawings){
+    for(const el of svg.querySelectorAll('use')){
+      const ref=el.getAttribute('xlink:href');
+      assert(ref.startsWith('#')&&svg.querySelector(ref));
+    }
+    for(const el of svg.querySelectorAll('[fill^="url("],[stroke^="url("]')){
+      const ref=[el.getAttribute('fill'),el.getAttribute('stroke')].find(v=>v?.startsWith('url('));
+      assert(svg.querySelector(ref.slice(4,-1)));
+    }
+  }
+  doc.querySelector('#firstHelp').open=true;
+  doc.querySelector('[data-guide="alur"]').click();
+  assert.equal(doc.querySelector('#output').textContent,'Ingatkan saya hari Kamis. Email saya [EMAIL_1].');
+  assert(doc.querySelector('#copy').disabled);w.close();
+});

@@ -5,7 +5,7 @@ Redaksi-ID membantu menyamarkan data pribadi dalam pesan sebelum Anda menempelka
 MULAI TANPA INTERNET
 
 1. Ekstrak ZIP, lalu buka Redaksi-ID.html dengan browser yang mendukung JavaScript. Anda boleh memutus koneksi internet sebelum membuka berkas.
-2. Buka “Baru pertama kali? Lihat cara pakai”, lalu pilih “Nama dan email”. Anda juga bisa menekan “Isi contoh”. Gunakan contoh fiktif saat belajar.
+2. Buka “Baru pertama kali? Lihat cara pakai”. Lihat gambar empat langkah lalu tekan “Coba pesan di gambar” untuk mencoba contoh email. Pilih “Nama dan email” untuk contoh dengan dua data pribadi. Anda juga bisa menekan “Isi contoh”. Gunakan contoh fiktif saat belajar.
 3. Bandingkan Draf asli dan Hasil penyaringan. [NAMA_1] menggantikan nama pertama, [EMAIL_1] menggantikan alamat email pertama. Cek apakah hari bimbingan tetap benar.
 4. Jika data yang perlu disembunyikan masih terlihat, pilih bagian itu di draf asli lalu tekan Samarkan pilihan. Teks terpilih akan berubah menjadi penanda seperti [PRIVAT_1]. Cari juga kemunculan lainnya.
 5. Centang “Saya sudah memeriksa hasilnya”. Tekan Salin hasil untuk menempel di aplikasi lain atau Unduh TXT untuk menyimpan teks. Periksa sekali lagi sebelum membagikan.

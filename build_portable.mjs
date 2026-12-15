@@ -14,7 +14,20 @@ function pack(name,files){
   writeFileSync('dist/'+name+'.zip',data);
 }
 // Use the clean paths for the standalone HTML and the hashed paths on the web.
-const page=read('dist/tulis.html').replace(/\?v=[a-f0-9]{12}(?=")/g,''),scripts=[...page.matchAll(/<script defer src="([\w.-]+)"><\/script>/g)].map(m=>m[1]);
+// Embed both diagrams so the writer keeps its offline-only network policy.
+// Namespace the local references separately to avoid duplicate ids.
+function writerImage(name,prefix){
+  const svg=read('dist/'+name+'.svg').trim();
+  if(/<(?:script|foreignObject|image|style)\b|\son\w+\s*=|href=["'](?!#)/i.test(svg))throw Error('Invalid diagram');
+  return svg.replace(/(id="|xlink:href="#|url\(#)([\w-]+)/g,(_,ref,id)=>ref+prefix+id)
+    .replace('aria-labelledby="title desc"','aria-labelledby="'+prefix+'title '+prefix+'desc"');
+}
+const illustrations=writerImage('alur-pesan','wide-')+'\n'+writerImage('alur-pesan-hp','phone-');
+const original=read('dist/tulis.html');
+const writer=original.replace(/<!--flow-start-->[\s\S]*?<!--flow-end-->/,()=>'<!--flow-start-->\n'+illustrations+'\n<!--flow-end-->');
+if(!writer.includes(illustrations))throw Error('Missing flow diagrams in writer');
+if(writer!==original)writeFileSync('dist/tulis.html',writer);
+const page=writer.replace(/\?v=[a-f0-9]{12}(?=")/g,''),scripts=[...page.matchAll(/<script defer src="([\w.-]+)"><\/script>/g)].map(m=>m[1]);
 const shared=scripts.slice(0,-2).map(f=>read('dist/'+f)).join('\n');
 const engine=read('platform/engine.mjs');
 if(engine!==shared+'\nexport {screenText,accessPolicy,contextPrivacy};\n'||scripts.slice(-2).join(',')!=='contoh.js,tulis.js')throw Error('Filter mismatch');

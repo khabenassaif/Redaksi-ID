@@ -187,7 +187,7 @@
   }
   reset();
   // Links select only bundled training examples on a new page, never user-provided text.
-  const requested=/^#contoh-(kontak|kampus|kampus-rinci|tahan)$/.exec(location.hash);
+  const requested=/^#contoh-(alur|kontak|kampus|kampus-rinci|tahan)$/.exec(location.hash);
   if(requested)loadLesson(requested[1].split('-')[0],requested[1]==='kampus-rinci');
   if(location.hash==='#latihan')by('tryTurns').click();
 })();

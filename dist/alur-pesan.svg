@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1240" height="476" viewBox="0 0 1240 476" font-family="Inter, Arial, sans-serif" role="img" aria-labelledby="title desc">
+<title id="title">Cara kerja Redaksi-ID di Ruang tulis</title>
+<desc id="desc">Tulis pesan. Redaksi-ID mengganti alamat email dengan [EMAIL_1]. Periksa dan centang hasilnya. Anda sendiri yang menyalin, menempel, dan mengirim pesan ke AI.</desc>
+<defs>
+  <linearGradient id="paper" x1="0" y1="0" x2=".65" y2="1"><stop stop-color="#fff"/><stop offset=".72" stop-color="#f5f9ff"/><stop offset="1" stop-color="#d6e6ff"/></linearGradient>
+  <linearGradient id="sky" x1=".2" y1="0" x2=".72" y2="1"><stop stop-color="#7fc4ff"/><stop offset=".5" stop-color="#408cff"/><stop offset="1" stop-color="#1550d9"/></linearGradient>
+  <linearGradient id="blue" x1=".25" y1="0" x2=".6" y2="1"><stop stop-color="#4283ff"/><stop offset=".58" stop-color="#1957f4"/><stop offset="1" stop-color="#123eb8"/></linearGradient>
+  <linearGradient id="mint" x1=".25" y1="0" x2=".6" y2="1"><stop stop-color="#3ad8b5"/><stop offset="1" stop-color="#008574"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1=".3" x2="1" y2=".4"><stop stop-color="#ffdc83"/><stop offset=".5" stop-color="#ffbf40"/><stop offset=".51" stop-color="#f79a22"/><stop offset="1" stop-color="#e78219"/></linearGradient>
+  <radialGradient id="halo"><stop stop-color="#d9eaff"/><stop offset="1" stop-color="#edf5ff"/></radialGradient>
+  <g id="spark"><path d="M0-9 Q1-1 8 0 Q1 1 0 9 Q-1 1 -8 0 Q-1-1 0-9Z" fill="#4394fb"/></g>
+  <g id="base">
+    <ellipse cy="-1" rx="74" ry="70" fill="url(#halo)"/>
+    <ellipse cx="1" cy="56" rx="58" ry="7" fill="#0d53c9" opacity=".085"/>
+    <ellipse cx="1" cy="55" rx="40" ry="5" fill="#0d53c9" opacity=".08"/>
+    <circle cx="-75" cy="20" r="3" fill="#a9cdff"/>
+    <circle cx="61" cy="-43" r="3.5" fill="#90c0ff"/>
+    <use xlink:href="#spark" transform="translate(-64 -32) scale(.8)"/>
+    <use xlink:href="#spark" transform="translate(70 16) scale(.62)"/>
+  </g>
+  <g id="write">
+    <use xlink:href="#base"/>
+    <g transform="translate(-6 1) rotate(-9)" stroke-linejoin="round">
+      <rect x="-43" y="-46" width="78" height="100" rx="10" fill="#427bea"/>
+      <rect x="-43" y="-50" width="78" height="100" rx="10" fill="url(#paper)" stroke="#88b5fb" stroke-width="2"/>
+      <rect x="-29" y="-32" width="32" height="7" rx="3.5" fill="#2869f4"/>
+      <path d="M-26-11 H17 M-26 2 H12 M-26 15 H-3" stroke="#94b9f2" stroke-linecap="round" stroke-width="5"/>
+      <path d="M-27 33 Q-14 22 -20 33 Q-11 27 -12 34 L-5 31" stroke="#1b5bdf" stroke-linecap="round" stroke-width="3" fill="none"/>
+    </g>
+    <g transform="translate(28 5) rotate(36)" stroke-linejoin="round">
+      <path d="M-10-31 V23 L0 42 L10 23 V-31Z" fill="url(#gold)" stroke="#d77812" stroke-width="1.2"/>
+      <path d="M-10 23 L0 42 L10 23 Q6 19 0 23 Q-5 19 -10 23Z" fill="#ffebca"/>
+      <path d="M-4 34 L0 42 L4 34 Q0 32 -4 34Z" fill="#19386e"/>
+      <path d="M-10-30 V-41 Q-10-48 -3-48 H3 Q10-48 10-41 V-30Z" fill="url(#blue)"/>
+      <rect x="-11" y="-34" width="22" height="7" rx="2" fill="#d3e6ff" stroke="#86aaf0"/>
+      <path d="M-6-23 V15" stroke="#ffefad" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+  </g>
+  <g id="protect">
+    <use xlink:href="#base"/>
+    <g transform="translate(-10 -6) rotate(-6)" stroke-linejoin="round">
+      <path d="M0-52 Q22-39 48-35 V-1 Q47 35 0 57 Q-47 35 -48-1 V-35 Q-22-39 0-52Z" fill="#1142b9" transform="translate(0 4)"/>
+      <path d="M0-52 Q22-39 48-35 V-1 Q47 35 0 57 Q-47 35 -48-1 V-35 Q-22-39 0-52Z" fill="url(#blue)" stroke="#5397ff" stroke-width="2"/>
+      <path d="M0-42 Q20-31 39-28 V-2 Q38 27 0 46 Q-38 27 -39-2 V-28 Q-20-31 0-42Z" fill="none" stroke="#9bccff" stroke-width="2.1"/>
+      <path d="M-14-4 V-14 A14 14 0 0 1 14-14 V-4" stroke="#fcfdff" fill="none" stroke-width="6"/>
+      <rect x="-21" y="-7" width="42" height="32" rx="7" fill="url(#paper)"/>
+      <circle cy="5" r="4" fill="#1450cc"/><path d="M0 6 V15" stroke="#1450cc" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(29 38) rotate(7)">
+      <rect x="-36" y="-15" width="72" height="30" rx="10" fill="#1451c0" opacity=".22" transform="translate(0 3)"/>
+      <rect x="-36" y="-15" width="72" height="30" rx="10" fill="url(#paper)" stroke="#8ab5fc" stroke-width="1.6"/>
+      <g fill="#164fd2"><circle cx="-21" r="3.7"/><circle cx="-7" r="3.7"/><circle cx="7" r="3.7"/><circle cx="21" r="3.7"/></g>
+    </g>
+  </g>
+  <g id="check">
+    <use xlink:href="#base"/>
+    <g transform="translate(-9 -7) rotate(7)">
+      <rect x="-40" y="-42" width="83" height="96" rx="11" fill="#84aceb"/>
+      <rect x="-40" y="-46" width="83" height="96" rx="11" fill="url(#paper)" stroke="#8bb5fa" stroke-width="1.8"/>
+      <path d="M-24-30 H21 M-24 33 H5" stroke="#8cb8f4" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <path d="M18 18 L51 48" stroke="#10358d" stroke-width="19" stroke-linecap="round"/>
+    <path d="M20 17 L52 46" stroke="url(#blue)" stroke-width="16" stroke-linecap="round"/>
+    <path d="M30 22 L51 41" stroke="#71abff" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="-5" cy="-4" r="39" fill="#0f42be"/>
+    <circle cx="-5" cy="-7" r="39" fill="url(#sky)"/>
+    <circle cx="-5" cy="-7" r="31" fill="#f7fbff" stroke="#1657ce" stroke-width="2"/>
+    <path d="M-20-6 L-9 5 L11-17" fill="none" stroke="#009881" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M-32-28 Q-22-42 -5-42" stroke="#b8e2ff" stroke-width="2.7" stroke-linecap="round" fill="none"/>
+  </g>
+  <g id="send">
+    <use xlink:href="#base"/>
+    <g transform="translate(-11 7) rotate(-5)">
+      <path d="M-36-33 H28 Q45-33 45-16 V12 Q45 30 28 30 H-14 L-35 47 L-34 30 Q-52 29 -52 12 V-16 Q-52-33-36-33Z" fill="#83aef6" transform="translate(0 4)"/>
+      <path d="M-36-33 H28 Q45-33 45-16 V12 Q45 30 28 30 H-14 L-35 47 L-34 30 Q-52 29 -52 12 V-16 Q-52-33-36-33Z" fill="url(#paper)" stroke="#88b6ff" stroke-width="1.8"/>
+      <g fill="#2565ee"><circle cx="-32" cy="4" r="4"/><circle cx="-18" cy="4" r="4"/><circle cx="-4" cy="4" r="4"/></g>
+    </g>
+    <g transform="translate(26 -20) rotate(-4)" stroke-linejoin="round">
+      <path d="M-42-6 L38-38 L13 41 L-9 19 L-22 32 L-23 2Z" fill="#1349c6" transform="translate(0 3)"/>
+      <path d="M-42-6 L38-38 L-20 7Z" fill="url(#sky)" stroke="#1c6aff" stroke-width="1.5"/>
+      <path d="M-20 7 L38-38 L-10 15 L-22 32Z" fill="#a0caff"/>
+      <path d="M-10 15 L38-38 L13 41Z" fill="url(#blue)" stroke="#1659d8" stroke-width="1.5"/>
+      <path d="M-19 6 L36-36" fill="none" stroke="#e3f4ff" stroke-width="2.2"/>
+    </g>
+  </g>
+</defs>
+<rect x="0" y="0" width="1240" height="476" rx="24" fill="#fff"/>
+<rect x="1" y="1" width="1238" height="474" rx="23" fill="none" stroke="#ceddf4" stroke-width="2"/><g transform="translate(34 24) scale(.9)"><path fill="#1957f4" d="M20 1c6 3.6 12 5 19 6v12c0 11-8 19-19 24C9 38 1 30 1 19V7C8 6 14 4.6 20 1Z"/><path fill="white" d="M10 12h21l-3 5H7zm4 8h17l-3 5H11zm4 8h9l-3 5h-9z"/></g><text x="85" y="54" text-anchor="start" font-size="29" font-weight="700" fill="#112341">Cara kerja Redaksi-ID</text>
+<text x="1205" y="51" text-anchor="end" font-size="19" font-weight="400" fill="#304664">Contoh di Ruang tulis</text>
+<path d="M34 85 H1206" stroke="#dfebfc" stroke-width="1.5"/><g transform="translate(316 177)" fill="none" stroke="#5489e9" stroke-linecap="round" stroke-width="3"><path d="M-48 0 H31" stroke-dasharray="5 8"/><path d="M28 0 H48 L37-10 M48 0 L37 10"/></g><use xlink:href="#write" transform="translate(164 177) scale(1)"/><circle cx="91" cy="280" r="15" fill="#1b59e9"/><text x="91" y="287" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">1</text>
+<text x="118" y="287" text-anchor="start" font-size="23" font-weight="700" fill="#112341">Tulis pesan</text>
+<text x="164" y="322" text-anchor="middle" font-size="19.5" font-weight="400" fill="#304664">Ingatkan saya hari Kamis.</text>
+<text x="164" y="351" text-anchor="middle" font-size="19.5" font-weight="400" fill="#304664">Email saya</text>
+<rect x="59.5" y="359" width="209" height="29" rx="6" fill="#ffedcb"/>
+<text x="164" y="380" text-anchor="middle" font-size="19.5" font-weight="700" fill="#814006">rani@example.test.</text>
+<g transform="translate(620 177)" fill="none" stroke="#5489e9" stroke-linecap="round" stroke-width="3"><path d="M-48 0 H31" stroke-dasharray="5 8"/><path d="M28 0 H48 L37-10 M48 0 L37 10"/></g><use xlink:href="#protect" transform="translate(468 177) scale(1)"/><circle cx="358" cy="280" r="15" fill="#1b59e9"/><text x="358" y="287" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">2</text>
+<text x="385" y="287" text-anchor="start" font-size="23" font-weight="700" fill="#112341">Email disamarkan</text>
+<text x="468" y="322" text-anchor="middle" font-size="19.5" font-weight="400" fill="#304664">Ingatkan saya hari Kamis.</text>
+<text x="468" y="351" text-anchor="middle" font-size="19.5" font-weight="400" fill="#304664">Email saya</text>
+<rect x="411.5" y="359" width="113" height="29" rx="6" fill="#deebff"/>
+<text x="468" y="380" text-anchor="middle" font-size="19.5" font-weight="700" fill="#154fce">[EMAIL_1].</text>
+<g transform="translate(924 177)" fill="none" stroke="#5489e9" stroke-linecap="round" stroke-width="3"><path d="M-48 0 H31" stroke-dasharray="5 8"/><path d="M28 0 H48 L37-10 M48 0 L37 10"/></g><use xlink:href="#check" transform="translate(772 177) scale(1)"/><circle cx="686" cy="280" r="15" fill="#1b59e9"/><text x="686" y="287" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">3</text>
+<text x="713" y="287" text-anchor="start" font-size="23" font-weight="700" fill="#112341">Periksa hasil</text>
+<text x="772" y="322" text-anchor="middle" font-size="19.5" font-weight="400" fill="#304664">Email sudah tersembunyi?</text>
+<text x="772" y="351" text-anchor="middle" font-size="19.5" font-weight="400" fill="#304664">Harinya masih benar?</text>
+<text x="772" y="380" text-anchor="middle" font-size="19.5" font-weight="400" fill="#304664">Jika ya, centang kotaknya.</text>
+<use xlink:href="#send" transform="translate(1076 177) scale(1)"/><circle cx="980" cy="280" r="15" fill="#1b59e9"/><text x="980" y="287" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">4</text>
+<text x="1007" y="287" text-anchor="start" font-size="23" font-weight="700" fill="#112341">Salin lalu kirim</text>
+<text x="1076" y="322" text-anchor="middle" font-size="19.5" font-weight="700" fill="#304664">Tekan Salin hasil.</text>
+<text x="1076" y="351" text-anchor="middle" font-size="19.5" font-weight="400" fill="#304664">Tempel di aplikasi AI,</text>
+<text x="1076" y="380" text-anchor="middle" font-size="19.5" font-weight="400" fill="#304664">lalu kirim sendiri.</text>
+<rect x="26" y="414" width="1188" height="44" rx="12" fill="#edf5ff"/>
+<text x="620" y="443" text-anchor="middle" font-size="19" font-weight="400" fill="#304664"><tspan fill="#144caf" font-weight="700">Masih ada data pribadi?</tspan>  Pilih teks itu di Draf asli, lalu tekan <tspan font-weight="700">Samarkan pilihan.</tspan></text>
+</svg>

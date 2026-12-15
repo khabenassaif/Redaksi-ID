@@ -1,6 +1,10 @@
 'use strict';
 // Only these fixed lessons travel between pages. Never put a draft in the URL.
 const contohPanduan = Object.freeze({
+  alur: {
+    text:'Ingatkan saya hari Kamis. Email saya rani@example.test.',
+    hint:'Alamat email diganti dengan [EMAIL_1]. Periksa apakah hari Kamis masih tertulis, lalu centang kotak pemeriksaan untuk menyalin hasil.'
+  },
   kontak: {
     text:'Panggil saya Rani Kuning. Buatkan pengingat bimbingan hari Kamis. Email saya rani@example.test.',
     values:['Rani Kuning','rani@example.test'],

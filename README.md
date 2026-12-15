@@ -4,6 +4,14 @@ Redaksi-ID membantu Anda menyembunyikan data pribadi sebelum menempelkan pesan k
 
 [**Buka panduan interaktif**](https://redaksi-id.windynarwhal128.chatgpt.site/#panduan) · [**Coba pesan fiktif**](https://redaksi-id.windynarwhal128.chatgpt.site/tulis#contoh-kontak) · [Mulai dengan draf kosong](https://redaksi-id.windynarwhal128.chatgpt.site/tulis)
 
+## Cara kerja dalam empat langkah
+
+![Tulis pesan, periksa email yang disamarkan, lalu salin hasil dan kirim sendiri ke AI.](dist/alur-pesan.svg)
+
+[Coba pesan di gambar](https://redaksi-id.windynarwhal128.chatgpt.site/tulis#contoh-alur) · [Lihat gambar versi HP](dist/alur-pesan-hp.svg) · [Unduh gambar PNG](https://redaksi-id.windynarwhal128.chatgpt.site/alur-pesan.png)
+
+Ruang tulis mengganti alamat email dengan `[EMAIL_1]`. Hari Kamis tetap tertulis. Periksa hasilnya dulu, lalu salin dan tempel sendiri ke aplikasi AI. Jika muncul **Ditahan**, hapus bagian sensitif di draf sebelum melanjutkan.
+
 ## Apa yang berubah?
 
 Misalnya, Anda ingin AI membuat pengingat bimbingan. AI perlu tahu hari bimbingan. Anda bisa menyamarkan nama dan alamat email.

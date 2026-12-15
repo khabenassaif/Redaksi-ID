@@ -75,3 +75,29 @@
  .guideSteps,.learnNote{margin-top:20px}
  .guidePane,.guideSteps li, .guideHelp details{break-inside:avoid}
 }
+
+/* The portrait layout keeps the captions readable without horizontal scrolling. */
+.messageFlow{margin:0;padding:28px 0 26px;border-bottom:1px solid var(--rule)}
+#panduan .learnHeading{padding-bottom:0;border-bottom:0}
+#cara-kerja .messageFlow{padding-top:0}
+.messageFlow picture,.messageFlow img{display:block;width:100%;height:auto}
+.messageFlow figcaption,.flowFile{display:flex;align-items:center;justify-content:center}
+.messageFlow figcaption{margin-top:18px;gap:10px 26px;flex-wrap:wrap}
+.messageFlow .flowFile{gap:8px;min-height:44px;color:#1249b9;font-weight:700;font-size:.96rem}
+.messageFlow .flowFile:hover{text-decoration:underline;text-underline-offset:4px}
+.pluginFlow{margin:44px 0 24px}
+.pluginFlow p{max-width:69ch;margin-top:10px;line-height:1.68}
+@media(max-width:1030px){
+ .messageFlow picture{max-width:492px;margin:0 auto}
+ .messageFlow figcaption{gap:6px 20px}
+}
+@media(max-width:600px){
+ .messageFlow{padding:19px 0}
+ .messageFlow figcaption{flex-direction:column;margin-top:14px}
+ .messageFlow .btn{width:min(100%,340px)}
+}
+@media print{
+ .messageFlow{break-inside:avoid}
+ .messageFlow figcaption{display:none}
+ .messageFlow img{max-height:67vh;object-fit:contain}
+}
