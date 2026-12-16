@@ -30,7 +30,7 @@ try {
     wp_set_current_user(1);
     // Check the source strings; the en_US translation would otherwise change the admin text.
     add_filter('override_load_textdomain', static fn($skip, $domain) => $domain === 'redaksi-id' ? true : $skip, 10, 2);
-    unload_textdomain('redaksi-id');
+    unload_textdomain('redaksi-id', true);
 
     // 1. Each block keeps a reason in the log and tells the visitor what to do, without echoing the value.
     $cases = [
@@ -182,11 +182,26 @@ try {
     $_REQUEST = $_POST;
     $scanned = $page();
     ok('scan.result_rendered', str_contains($scanned, '[HP_1]'));
+    // The scanner checks what was typed, markup included, like the outgoing path does.
+    $_POST = ['redaksi_id_scan' => '1', 'redaksi_id_scan_text' => 'Halo <script>Kode OTP saya: 482913</script>', '_wpnonce' => wp_create_nonce('redaksi_id_scan')];
+    $_REQUEST = $_POST;
+    $scanned = $page();
+    ok('scan.markup_checked', str_contains($scanned, 'would be held') && str_contains($scanned, '&lt;script&gt;Kode OTP'));
     $_POST = $_REQUEST = [];
+    // Text that looks like JSON is still a chat message, not a request body.
+    ok('scan.bracket_text', Plugin::inspect('[Halo]', true)['held'] === '' && Plugin::inspect('{"a":1}', true)['held'] === '');
+    // A fresh install stores no default notice, so visitors get it in the site's language on each request.
+    $saved = get_option('redaksi_id_settings');
+    delete_option('redaksi_id_settings');
+    Plugin::install();
+    ok('install.notice_not_stored', !array_key_exists('notice', (array) get_option('redaksi_id_settings')) && Plugin::settings()['notice'] === Plugin::notice());
+    update_option('redaksi_id_settings', $saved);
 
     remove_all_filters('override_load_textdomain');
     add_filter('plugin_locale', static fn() => 'id_ID');
     add_filter('locale', static fn() => 'id_ID');
+    // determine_locale wins over a user's own locale, which WP_ADMIN requests would otherwise use.
+    add_filter('determine_locale', static fn() => 'id_ID');
     unload_textdomain('redaksi-id', true);
     ok('i18n.indonesian_site', str_contains(Plugin::message('secret'), 'Hapus bagian itu') && str_contains(Plugin::message('stream'), 'pengelola situs'));
     ok('i18n.scanner', str_contains($page(), 'Uji mandiri'));

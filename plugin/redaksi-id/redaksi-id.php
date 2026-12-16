@@ -41,7 +41,8 @@ final class Plugin {
             PRIMARY KEY  (id),
             KEY waktu (waktu)
         ) " . $wpdb->get_charset_collate() . ';');
-        add_option('redaksi_id_settings', ['mode'=>'redaksi','hosts'=>[],'notice'=>self::notice()]);
+        // No notice is stored: settings() supplies the default in the language of each request.
+        add_option('redaksi_id_settings', ['mode'=>'redaksi','hosts'=>[]]);
         // dbDelta() does not report a failed ALTER; a later load retries while the version stays old.
         if (self::has_reason()) update_option('redaksi_id_db', self::DB_VERSION, false);
         self::schedule();
@@ -114,7 +115,11 @@ final class Plugin {
     public static function inspect(string $message, bool $names): array {
         $held = '';
         try {
-            Guard::input($message);
+            // Checked as the content of one chat message, as the outgoing path sees it, so text
+            // such as "[Halo]" is not mistaken for a request body.
+            $body = wp_json_encode(['messages' => [['role' => 'user', 'content' => $message]]]);
+            if ($body === false) throw new \RuntimeException('format');
+            Guard::input($body);
         } catch (\Throwable $error) {
             $held = self::reason($error);
         }
@@ -143,6 +148,7 @@ final class Plugin {
     public static function settings(): array {
         $s = (array)get_option('redaksi_id_settings', []) + ['mode'=>'redaksi','hosts'=>[],'notice'=>self::notice(),'names'=>true];
         if ($s['mode'] !== 'monitor') $s['mode'] = 'redaksi';
+        if (!is_string($s['notice']) || trim($s['notice']) === '') $s['notice'] = self::notice();
         if (!is_array($s['hosts'])) $s['hosts'] = [];
         $s['restore_contact'] = ($s['restore_contact']??false) === true;
         // Installations from before 0.3.0 have no key and get the name pass.

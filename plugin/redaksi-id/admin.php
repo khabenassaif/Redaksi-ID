@@ -50,7 +50,8 @@ function dashboard(): void {
     $scan_default = 'Halo, saya Budi Santoso. NIK 3273014508060001, HP 0812-3456-7890, email budi@contoh.test. Transfer ke BCA 1234567890 a.n. Budi Santoso, alamat Jl. Merdeka No. 10.';
     if (isset($_POST['redaksi_id_scan'])) {
         check_admin_referer('redaksi_id_scan');
-        $scan_text = sanitize_textarea_field(wp_unslash($_POST['redaksi_id_scan_text'] ?? ''));
+        // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- checked as typed, like an outgoing message: sanitizing would strip markup the check must see. Kept in memory only and escaped on output.
+        $scan_text = is_string($_POST['redaksi_id_scan_text'] ?? null) ? wp_unslash($_POST['redaksi_id_scan_text']) : '';
         if ($scan_text !== '') $scan = Plugin::inspect($scan_text, $settings['names']) + ['input' => $scan_text];
     }
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only pagination of the log table.

@@ -75,7 +75,7 @@ The optional recovery setting is limited to one email address or mobile number f
 
 = Self-test =
 
-Settings > Redaksi-ID has a self-test box. Paste a fictional message and Redaksi-ID shows what Redaction would mask, the type and count of each item, and whether the message would be held (for example because of an OTP). The check runs on your own site and is never sent to an AI service or written to the log. Use it with fictional data to see the coverage and the limits before you rely on it.
+Settings > Redaksi-ID has a self-test box. Paste a fictional message and Redaksi-ID shows whether it would be held (for example because of an OTP). A held message shows only the reason, because nothing of it would be sent. Otherwise you see what Redaction would mask and the type and count of each item. The check runs on your own site and is never sent to an AI service or written to the log. Use it with fictional data to see the coverage and the limits before you rely on it.
 
 == Installation ==
 
@@ -131,15 +131,16 @@ District codes are derived from cahyadsn/wilayah (MIT licence). See wilayah-LICE
 == Upgrade Notice ==
 
 = 0.4.0 =
-Adds a self-test box on the settings page to preview what a message would have masked, with no request and no log row.
+Requires WordPress 6.8 or later. The admin screen is now in English with an Indonesian translation included. Adds a self-test box on the settings page that shows whether a message would be held and, if not, what it would mask, with no request and no log row.
 
 = 0.3.0 =
-Requires WordPress 6.8 or later. Adds detection of unlabelled accounts, addresses and names, refusal reasons, warnings for unregistered AI hosts and 90-day log retention.
+Adds detection of unlabelled accounts, addresses and names, refusal reasons, warnings for unregistered AI hosts and 90-day log retention.
 
 == Changelog ==
 
 = 0.4.0 =
-* Self-test box in Settings > Redaksi-ID: paste a fictional message to see what Redaction would mask, the type and count of each item, and whether it would be held. Runs locally, sends nothing and writes no log row.
+* Self-test box in Settings > Redaksi-ID: paste a fictional message to see whether it would be held and, if not, what Redaction would mask and the type and count of each item. Runs locally, sends nothing and writes no log row.
+* Source strings are now in English, with an Indonesian translation included. Requires WordPress 6.8.
 
 = 0.3.0 =
 * Detects bank accounts after a bank name, numbered street addresses and names without a label. Name detection can be turned off and changes are logged.
@@ -148,7 +149,6 @@ Requires WordPress 6.8 or later. Adds detection of unlabelled accounts, addresse
 * Deletes log rows after 90 days.
 * Labelled NIK and phone numbers accept untidy spacing, and +62 (812) formats are recognized. 16 digits after an NIK or KTP label always become an NIK token.
 * Contact recovery only restores values that are themselves a valid email address or mobile number.
-* Source strings are now in English, with an Indonesian translation included. Requires WordPress 6.8.
 
 = 0.2.0 =
 * 13 more data types, secret detection in conversations, JSON field filtering and wider reply checks. Only contacts that meet the old policy can be restored, optionally.
