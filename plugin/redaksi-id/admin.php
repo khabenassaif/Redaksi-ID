@@ -29,6 +29,8 @@ add_action('admin_post_redaksi_id_save', static function () {
     }
     $hosts = array_values(array_unique($hosts));
     if (!in_array($mode,['redaksi','monitor'],true) || !$notice) wp_die(esc_html__('Select a mode and enter a notice.', 'redaksi-id'));
+    // The prefilled default is stored empty, so visitors keep getting it in their site's language.
+    if (trim($notice) === trim(Plugin::notice())) $notice = '';
     $confirm_monitor=$mode==='monitor';
     $restore_contact=$mode==='redaksi' && isset($_POST['restore_contact']) && sanitize_key(wp_unslash($_POST['restore_contact']))==='1';
     $names=isset($_POST['names']) && sanitize_key(wp_unslash($_POST['names']))==='1';
