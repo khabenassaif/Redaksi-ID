@@ -1,7 +1,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Redaksi-ID 0.3.0\n"
+"Project-Id-Version: Redaksi-ID 0.4.0\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -308,5 +308,42 @@ msgid_plural ""
 "%d requests in the last 24 hours were refused because of streaming or "
 "function calls. Visitors see a message that the chatbot is not set up. Turn "
 "off streaming and external functions in the chatbot plugin settings."
+msgstr[0] ""
+msgstr[1] ""
+
+#: admin.php:0
+msgid "Self-test"
+msgstr ""
+
+#: admin.php:0
+msgid ""
+"Paste a fictional message to see what Redaction would mask. It runs on this "
+"site and is never sent or logged."
+msgstr ""
+
+#: admin.php:0
+msgid "Message to check"
+msgstr ""
+
+#: admin.php:0
+msgid "Check message"
+msgstr ""
+
+#: admin.php:0
+msgid "This message would be held and not sent."
+msgstr ""
+
+#: admin.php:0
+msgid "No personal data was recognized in this text."
+msgstr ""
+
+#: admin.php:0
+msgid "Masked result"
+msgstr ""
+
+#: admin.php:0
+#, php-format
+msgid "%d item masked."
+msgid_plural "%d items masked."
 msgstr[0] ""
 msgstr[1] ""

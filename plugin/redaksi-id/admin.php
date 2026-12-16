@@ -46,6 +46,13 @@ function dashboard(): void {
     global $wpdb;
     if (!current_user_can('manage_options')) return;
     $settings = Plugin::settings();
+    $scan = null;
+    $scan_default = 'Halo, saya Budi Santoso. NIK 3273014508060001, HP 0812-3456-7890, email budi@contoh.test. Transfer ke BCA 1234567890 a.n. Budi Santoso, alamat Jl. Merdeka No. 10.';
+    if (isset($_POST['redaksi_id_scan'])) {
+        check_admin_referer('redaksi_id_scan');
+        $scan_text = sanitize_textarea_field(wp_unslash($_POST['redaksi_id_scan_text'] ?? ''));
+        if ($scan_text !== '') $scan = Plugin::inspect($scan_text, $settings['names']) + ['input' => $scan_text];
+    }
     // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only pagination of the log table.
     $page = max(1,absint(wp_unslash($_GET['logpage'] ?? 1)));
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- reads the plugin's own log table.
@@ -56,7 +63,7 @@ function dashboard(): void {
     $events = ['input_guard'=>__('Message blocked','redaksi-id'),'output_guard'=>__('Response blocked','redaksi-id'),'contact_policy'=>__('Contact recovery changed','redaksi-id'),'name_policy'=>__('Name detection changed','redaksi-id'),'transport'=>__('Transport rejected','redaksi-id'),'request'=>__('Request','redaksi-id'),'mode'=>__('Mode change','redaksi-id'),'filter_error'=>__('Filter failed','redaksi-id'),'response_error'=>__('Restoration failed','redaksi-id')];
     ?>
     <div class="wrap">
-    <h1>Redaksi-ID <small>0.3.0</small></h1>
+    <h1>Redaksi-ID <small>0.4.0</small></h1>
     <?php if ($settings['mode']==='monitor'): ?>
     <div class="notice notice-warning inline"><p><?php esc_html_e('Monitor is active. Original messages are forwarded and AI responses are unrestricted. Use Redaction for public chats.', 'redaksi-id'); ?></p></div>
     <?php endif; ?>
@@ -100,6 +107,30 @@ function dashboard(): void {
         <textarea id="rid-notice" class="large-text" rows="3" name="notice" required><?php echo esc_textarea($settings['notice']); ?></textarea>
         <?php submit_button(__('Save settings','redaksi-id')); ?>
     </form>
+    <h2 id="scan"><?php esc_html_e('Self-test','redaksi-id'); ?></h2>
+    <p><?php esc_html_e('Paste a fictional message to see what Redaction would mask. It runs on this site and is never sent or logged.','redaksi-id'); ?></p>
+    <form method="post" action="<?php echo esc_url(admin_url('options-general.php?page=redaksi-id').'#scan'); ?>">
+        <?php wp_nonce_field('redaksi_id_scan'); ?>
+        <input type="hidden" name="redaksi_id_scan" value="1">
+        <p><label for="rid-scan" class="screen-reader-text"><?php esc_html_e('Message to check','redaksi-id'); ?></label>
+        <textarea id="rid-scan" class="large-text code" rows="4" name="redaksi_id_scan_text"><?php echo esc_textarea($scan ? $scan['input'] : $scan_default); ?></textarea></p>
+        <?php submit_button(__('Check message','redaksi-id'),'secondary'); ?>
+    </form>
+    <?php if ($scan): ?>
+        <?php if ($scan['held']): ?>
+        <div class="notice notice-error inline"><p><strong><?php esc_html_e('This message would be held and not sent.','redaksi-id'); ?></strong> <?php echo esc_html(Plugin::message($scan['held'])); ?></p></div>
+        <?php else: $total = array_sum($scan['counts']); ?>
+        <p><strong><?php echo esc_html(sprintf(
+            /* translators: %d: number of masked items */
+            _n('%d item masked.','%d items masked.',$total,'redaksi-id'),$total)); ?></strong>
+        <?php if (!$total): esc_html_e('No personal data was recognized in this text.','redaksi-id'); endif; ?></p>
+        <?php if ($scan['counts']): $parts=[]; foreach ($scan['counts'] as $type=>$n) $parts[]=$type.' × '.(int)$n; ?>
+        <p><?php echo esc_html(implode(', ',$parts)); ?></p>
+        <?php endif; ?>
+        <p><label for="rid-scan-out" class="screen-reader-text"><?php esc_html_e('Masked result','redaksi-id'); ?></label>
+        <textarea id="rid-scan-out" class="large-text code" rows="4" readonly><?php echo esc_textarea($scan['output']); ?></textarea></p>
+        <?php endif; ?>
+    <?php endif; ?>
     <h2 id="log"><?php esc_html_e('Data flow log','redaksi-id'); ?></h2>
     <p><?php esc_html_e('Only requests through the WordPress HTTP API are logged. Token restoration requires a complete response without streaming.','redaksi-id'); ?>
     <?php echo esc_html(sprintf(

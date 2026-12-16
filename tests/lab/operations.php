@@ -168,11 +168,28 @@ try {
     ok('failed_upgrade.retried', get_option('redaksi_id_db') === Plugin::DB_VERSION && (bool) $wpdb->get_var("SHOW COLUMNS FROM $table LIKE 'reason'"));
     wp_remote_post($url, ['body' => $chat('Kode OTP saya: 555666')]);
     ok('failed_upgrade.flag_cleared', !get_option('redaksi_id_log_failed') && ($last()->reason ?? null) === 'secret');
+    // 6. Admin self-test scanner: inspect a message locally, no request and no log row.
+    $rows_before = (int) $wpdb->get_var("SELECT COUNT(*) FROM $table");
+    $probe = Plugin::inspect('Saya Budi Santoso, NIK 3273014508060001, HP 0812-3456-7890', true);
+    ok('scan.masks', $probe['held'] === '' && str_contains($probe['output'], '[NIK_1]') && str_contains($probe['output'], '[HP_1]') && str_contains($probe['output'], '[NAMA_1]'));
+    ok('scan.counts', ($probe['counts']['NIK'] ?? 0) === 1 && ($probe['counts']['HP'] ?? 0) === 1 && ($probe['counts']['NAMA'] ?? 0) === 1);
+    ok('scan.no_leak', !str_contains($probe['output'], 'Budi Santoso') && !str_contains($probe['output'], '0812-3456-7890'));
+    ok('scan.names_off', !str_contains(Plugin::inspect('Saya Budi Santoso', false)['output'], '[NAMA'));
+    ok('scan.secret_held', Plugin::inspect('Kode OTP saya: 482913', true)['held'] === 'secret');
+    ok('scan.no_db_write', (int) $wpdb->get_var("SELECT COUNT(*) FROM $table") === $rows_before);
+    ok('scan.form_rendered', str_contains($page(), 'name="redaksi_id_scan_text"'));
+    $_POST = ['redaksi_id_scan' => '1', 'redaksi_id_scan_text' => 'HP: 0812-3456-7890', '_wpnonce' => wp_create_nonce('redaksi_id_scan')];
+    $_REQUEST = $_POST;
+    $scanned = $page();
+    ok('scan.result_rendered', str_contains($scanned, '[HP_1]'));
+    $_POST = $_REQUEST = [];
+
     remove_all_filters('override_load_textdomain');
     add_filter('plugin_locale', static fn() => 'id_ID');
     add_filter('locale', static fn() => 'id_ID');
     unload_textdomain('redaksi-id', true);
     ok('i18n.indonesian_site', str_contains(Plugin::message('secret'), 'Hapus bagian itu') && str_contains(Plugin::message('stream'), 'pengelola situs'));
+    ok('i18n.scanner', str_contains($page(), 'Uji mandiri'));
     echo json_encode(['scope' => 'local-mock', 'wordpress' => get_bloginfo('version'), 'checks' => count($checks), 'passed' => $checks], JSON_PRETTY_PRINT), "\n";
 } finally {
     update_option('redaksi_id_settings', $previous);

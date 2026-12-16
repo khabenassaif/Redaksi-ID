@@ -3,7 +3,7 @@ Tags: privacy, redaction, indonesia, ai, personal data
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.3.0
+Stable tag: 0.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -73,6 +73,10 @@ Redaction refuses a number of risky instruction patterns, input that appears to 
 
 The optional recovery setting is limited to one email address or mobile number from the last visitor message. The whole final answer must be exactly the contact token created for that request, and the restored value must itself be a valid email address or Indonesian mobile number. It supports specific final formats of Chat Completions, Messages and Gemini. Earlier messages, metadata, links and function instructions are never restored. Recovery does not verify who the visitor is. Leave it off for public chatbots.
 
+= Self-test =
+
+Settings > Redaksi-ID has a self-test box. Paste a fictional message and Redaksi-ID shows what Redaction would mask, the type and count of each item, and whether the message would be held (for example because of an OTP). The check runs on your own site and is never sent to an AI service or written to the log. Use it with fictional data to see the coverage and the limits before you rely on it.
+
 == Installation ==
 
 1. Upload redaksi-id.zip in Plugins > Add New > Upload Plugin, then install and activate it on a single site.
@@ -126,10 +130,16 @@ District codes are derived from cahyadsn/wilayah (MIT licence). See wilayah-LICE
 
 == Upgrade Notice ==
 
+= 0.4.0 =
+Adds a self-test box on the settings page to preview what a message would have masked, with no request and no log row.
+
 = 0.3.0 =
 Requires WordPress 6.8 or later. Adds detection of unlabelled accounts, addresses and names, refusal reasons, warnings for unregistered AI hosts and 90-day log retention.
 
 == Changelog ==
+
+= 0.4.0 =
+* Self-test box in Settings > Redaksi-ID: paste a fictional message to see what Redaction would mask, the type and count of each item, and whether it would be held. Runs locally, sends nothing and writes no log row.
 
 = 0.3.0 =
 * Detects bank accounts after a bank name, numbered street addresses and names without a label. Name detection can be turned off and changes are logged.

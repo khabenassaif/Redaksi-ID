@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Redaksi-ID
  * Description: Masks personal data in AI requests sent through the WordPress HTTP API, before they leave the site.
- * Version: 0.3.0
+ * Version: 0.4.0
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * License: GPL v2 or later
@@ -105,6 +105,29 @@ final class Plugin {
         }
         if ($error instanceof \JsonException || in_array($m, ['format','unicode','unsupported'], true)) return 'format';
         return in_array($m, ['size','depth','limit'], true) ? 'size' : 'error';
+    }
+    /**
+     * Run the outgoing-message checks on one message, for the admin self-test.
+     * Mirrors the Redaction path (Guard hold, then token replacement) without sending or logging anything.
+     * Returns ['output' => masked text, 'counts' => type => count, 'held' => reason word or ''].
+     */
+    public static function inspect(string $message, bool $names): array {
+        $held = '';
+        try {
+            Guard::input($message);
+        } catch (\Throwable $error) {
+            $held = self::reason($error);
+        }
+        $output = $message;
+        $counts = [];
+        try {
+            $filter = new Filter(false, $names);
+            $output = $filter->redact($message);
+            $counts = $filter->counts();
+        } catch (\Throwable $error) {
+            if ($held === '') $held = self::reason($error);
+        }
+        return ['output' => $output, 'counts' => $counts, 'held' => $held];
     }
     /** What the visitor sees. Never includes the detected value. */
     public static function message(string $reason): string {
