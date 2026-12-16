@@ -37,9 +37,11 @@ try {
     if (!defined('MWAI_TIMEOUT')) define('MWAI_TIMEOUT', 5);
     if (!defined('MWAI_SSL_VERIFY')) define('MWAI_SSL_VERIFY', true);
     $engine = new Meow_MWAI_Engines_ChatML(new class { function get_option($k) { return false; } }, ['type' => 'openai', 'apikey' => 'mock']);
+    $sent = '';
     $engine->execute('POST', '/chat/completions', $payload);
     ok('ai_engine', $content() === $masked);
     require_once WP_PLUGIN_DIR.'/gpt3-ai-content-generator/classes/ai/http.php';
+    $sent = '';
     WPAICG\Core\AIPKit_HTTP_Request::request($url, ['method' => 'POST', 'body' => wp_json_encode($payload)]);
     ok('ai_puffer', $content() === $masked);
 
@@ -75,7 +77,7 @@ try {
     ob_start();
     RedaksiID\dashboard();
     $page = ob_get_clean();
-    ok('admin.checkbox_rendered', str_contains($page, 'name="names"') && str_contains($page, 'checked'));
+    ok('admin.checkbox_rendered', (bool) preg_match('/<input[^>]*name="names"[^>]*checked=/', $page));
 
     $rows = wp_json_encode($wpdb->get_results("SELECT * FROM {$wpdb->prefix}redaksi_id_log WHERE id > $start"));
     foreach (['Budi', 'Merdeka', '1234567890', '3456', 'Santoso'] as $private) ok("log.no_$private", !str_contains($rows, $private));

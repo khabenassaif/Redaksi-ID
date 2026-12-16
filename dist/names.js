@@ -27,7 +27,7 @@ const personContext=(()=>{
       const tokens=phrase.split(/[ \t]+/);let k=0;
       while(k<tokens.length&&skip.test(tokens[k]))k++;
       if(tokens.length-k<2||tokens.length-k>4)return phrase;
-      const offset=phrase.indexOf(tokens[k]),value=phrase.slice(offset);
+      const offset=phrase.split(/([ \t]+)/).slice(0,2*k).join('').length,value=phrase.slice(offset);
       const prefix=text.slice(Math.max(0,start+offset-65),start+offset).split(/[.!?;\n]/).at(-1);
       const suffix=text.slice(start+phrase.length,start+phrase.length+62).split(/[.!?;\n]/)[0];
       if(!classify(prefix,value,suffix))return phrase;

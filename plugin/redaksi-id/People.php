@@ -55,7 +55,7 @@ final class People {
             while ($k < count($tokens) && preg_match(self::SKIP, $tokens[$k])) $k++;
             $n = count($tokens) - $k;
             if ($n < 2 || $n > 4) return $phrase;
-            $offset = strpos($phrase, $tokens[$k]);
+            $offset = strlen(implode('', array_slice(preg_split('/([ \t]+)/', $phrase, -1, PREG_SPLIT_DELIM_CAPTURE), 0, 2 * $k)));
             $value = substr($phrase, $offset);
             $at = $start + $offset;
             $left = preg_replace('/^[\x80-\xBF]+/', '', substr($text, max(0, $at - 260), min(260, $at)));

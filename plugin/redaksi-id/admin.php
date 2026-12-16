@@ -33,13 +33,13 @@ add_action('admin_post_redaksi_id_save', static function () {
         if (!in_array($host, Plugin::HOSTS, true)) $hosts[] = $host;
     }
     $hosts = array_values(array_unique($hosts));
-    $seen = (array) get_option('redaksi_id_unlisted', []);
-    if (array_intersect_key($seen, array_flip($hosts))) update_option('redaksi_id_unlisted', array_diff_key($seen, array_flip($hosts)), false);
     if (!in_array($mode,['redaksi','monitor'],true) || !$notice) wp_die(esc_html__('Pilih mode dan isi pemberitahuan.', 'redaksi-id'));
     $confirm_monitor=$mode==='monitor';
     $restore_contact=$mode==='redaksi' && ($_POST['restore_contact']??'')==='1';
     $names=($_POST['names']??'')==='1';
     $changed = update_option('redaksi_id_settings',compact('mode','hosts','notice','restore_contact','confirm_monitor','names'));
+    $seen = (array) get_option('redaksi_id_unlisted', []);
+    if (array_intersect_key($seen, array_flip($hosts))) update_option('redaksi_id_unlisted', array_diff_key($seen, array_flip($hosts)), false);
     if ($changed && $old['restore_contact']!==$restore_contact) Plugin::log('',$mode,'contact_policy');
     if ($changed && $old['names']!==$names) Plugin::log('',$mode,'name_policy');
     if ($changed && $old['mode'] !== $mode) Plugin::log('',$mode,'mode');

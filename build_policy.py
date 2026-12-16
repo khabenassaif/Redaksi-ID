@@ -19,7 +19,9 @@ rules = {
  'NISN': (r'(?:nisn|nomor[ _-]+induk[ _-]+siswa[ _-]+nasional)',digits(10,10)),
  'NIM': (r'(?:nim|nomor[ _-]+induk[ _-]+mahasiswa|student[ _-]+id)',r'(?=[a-z0-9./-]{5,32}(?![a-z0-9]))(?=[a-z./-]*[0-9])[a-z0-9](?:[./-]?[a-z0-9]){4,23}(?![a-z0-9])'),
  'LAHIR': (r'(?:t(?:anggal|gl\.?)[ _-]*lahir|date[ _-]*of[ _-]*birth|dob)',r'(?:[0-9]{4}[./-][0-9]{1,2}[./-][0-9]{1,2}|[0-9]{1,2}(?:[./-][0-9]{1,2}[./-]|[ \t]+[a-z]{3,12}[ \t]+)[0-9]{2,4}|[0-9]{8})(?![0-9])'),
- 'REKENING': (number+r'(?:rekening(?:[ _-]+bank)?|rek\.?|bank[ _-]+account(?:[ _-]+number)?|account[ _-]+number|'+banks+')',r'(?![0-9]{1,3}(?:\.[0-9]{3})+(?![0-9]))'+digits(8,20)),
+ 'REKENING': (number+r'(?:rekening(?:[ _-]+bank)?|rek\.?|bank[ _-]+account(?:[ _-]+number)?|account[ _-]+number)',digits(8,20)),
+ # A bank name is a weaker cue than a label: "Saldo BCA 10.000.000" is an amount. The exclusion checks the whole value.
+ 'REKENING_BANK': (number+banks,r'(?![0-9]{1,3}(?:\.[0-9]{3})+(?![0-9]|\.[0-9]))'+digits(8,20)),
  'VA': (number+r'(?:va|virtual[ _-]+account|akun[ _-]+virtual)',digits(8,24)),
  'BPJS': (number+r'(?:bpjs(?:[ _-]+(?:kesehatan|ketenagakerjaan))?|jkn|kis)(?:[ _-]+(?:no\.?|nomor))?',digits(10,13)),
  'RM': (number+r'(?:rm|rekam[ _-]+medi[ks]|mrn|medical[ _-]+record(?:[ _-]+number)?)',r'(?:[a-z]{1,4}[ -]?)?[0-9](?:[ ./-]?[0-9]){3,17}(?![0-9])'),
@@ -76,7 +78,7 @@ def name_model():
     import re
     text=(root/'dist/name-model.js').read_text(encoding='utf-8')
     return json.loads(re.search(r'const nameModel=(\{.*\});',text).group(1))
-types=base+[key for key in rules if key not in base]
+types=base+[key for key in rules if key not in base and '_' not in key]
 def generate():
     php = """<?php
 namespace RedaksiID;

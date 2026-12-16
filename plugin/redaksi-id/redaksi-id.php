@@ -42,8 +42,13 @@ final class Plugin {
             KEY waktu (waktu)
         ) " . $wpdb->get_charset_collate() . ';');
         add_option('redaksi_id_settings', ['mode'=>'redaksi','hosts'=>[],'notice'=>self::notice()]);
-        update_option('redaksi_id_db', self::DB_VERSION, false);
+        // dbDelta() does not report a failed ALTER; a later load retries while the version stays old.
+        if (self::has_reason()) update_option('redaksi_id_db', self::DB_VERSION, false);
         self::schedule();
+    }
+    private static function has_reason(): bool {
+        global $wpdb;
+        return (bool) $wpdb->get_var($wpdb->prepare('SHOW COLUMNS FROM %i LIKE %s', $wpdb->prefix.'redaksi_id_log', 'reason'));
     }
     /** Activation does not run on plugin updates, so check the table version and the cleanup job on each load. */
     public static function upgrade(): void {
@@ -81,7 +86,7 @@ final class Plugin {
     /** Requests refused in the last 24 hours because the AI plugin streams or declares functions. */
     public static function blocked_recent(): int {
         global $wpdb;
-        return (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE reason IN ('stream','tools') AND waktu > %s",
+        return (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE event = 'input_guard' AND reason IN ('stream','tools') AND waktu > %s",
             $wpdb->prefix.'redaksi_id_log', gmdate('Y-m-d H:i:s', time() - DAY_IN_SECONDS)));
     }
     /** Unlisted hosts seen in the last 30 days that are still not registered. host => timestamp */
@@ -132,12 +137,18 @@ final class Plugin {
             || !in_array($host, array_merge(self::HOSTS,self::settings()['hosts']), true))) return;
         $counts = array_filter(array_intersect_key($counts,array_flip(Policy::TYPES)),
             static fn($v) => is_int($v) && $v > 0);
-        $saved = $wpdb->insert($wpdb->prefix . 'redaksi_id_log', [
-            'waktu'=>current_time('mysql',true),'host'=>$host,'mode'=>$mode,
+        $row = ['waktu'=>current_time('mysql',true),'host'=>$host,'mode'=>$mode,
             'event'=>$event,'counts'=>wp_json_encode($counts),
-            'reason'=>in_array($reason, self::REASONS, true) ? $reason : ''
-        ]);
+            'reason'=>in_array($reason, self::REASONS, true) ? $reason : ''];
+        $table = $wpdb->prefix . 'redaksi_id_log';
+        $saved = $wpdb->insert($table, $row);
+        // Table from 0.2.0 whose upgrade has not succeeded yet: keep the event, drop only the reason.
+        if (!$saved && get_option('redaksi_id_db') !== self::DB_VERSION) {
+            unset($row['reason']);
+            $saved = $wpdb->insert($table, $row);
+        }
         if (!$saved) update_option('redaksi_id_log_failed',1,false);
+        elseif (get_option('redaksi_id_log_failed')) delete_option('redaksi_id_log_failed');
     }
     public static function request(array $args, string $url): array {
         $host = strtolower(rtrim((string)wp_parse_url($url, PHP_URL_HOST),'.'));

@@ -37,5 +37,9 @@
  ["Rumah di Komplek Bumi Asri Blok F/12, Sukabirus", "Rumah di [ALAMAT_1], Sukabirus"],
  ["Alamat kos: Gang Haji Umar 5", "Alamat kos: [ALAMAT_1]"],
  ["Kirim ke Jl. Merdeka 10, Bandung", "Kirim ke [ALAMAT_1], Bandung"],
- ["Jalan tol 2 jalur macet", "Jalan tol 2 jalur macet"]
+ ["Jalan tol 2 jalur macet", "Jalan tol 2 jalur macet"],
+ ["Rekening: 123.456.7890", "Rekening: [REKENING_1]"],
+ ["Rekening: 123.456.789", "Rekening: [REKENING_1]"],
+ ["BCA 123.456.7890", "BCA [REKENING_1]"],
+ ["Saldo BCA saya 10.000.000.", "Saldo BCA saya 10.000.000."]
 ]

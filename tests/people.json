@@ -32,5 +32,7 @@
  ["Tanya ke Pak Satpam saja", "Tanya ke Pak Satpam saja"],
  ["Teman saya Rizky Ramadhan butuh pinjaman", "Teman saya [NAMA_1] butuh pinjaman"],
  ["Adikku Rina sakit sejak kemarin", "Adikku [NAMA_1] sakit sejak kemarin"],
- ["Teman saya Mahasiswa baru", "Teman saya Mahasiswa baru"]
+ ["Teman saya Mahasiswa baru", "Teman saya Mahasiswa baru"],
+ ["Hubungi Hu Tao", "Hubungi [NAMA_1]"],
+ ["Hubungi Han Tao", "Hubungi [NAMA_1]"]
 ]

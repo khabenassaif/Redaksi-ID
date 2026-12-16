@@ -55,6 +55,11 @@ try {
     $global = static function () { ob_start(); do_action('admin_notices'); return ob_get_clean(); };
     ok('admin.global_notice', str_contains($global(), 'options-general.php?page=redaksi-id'));
     ok('admin.reason_column', str_contains($html, 'Alasan') && str_contains($html, 'Streaming') && str_contains($html, 'Rahasia akses'));
+    // A reply refused after the provider got the request is not a configuration problem of the request.
+    $wpdb->query($wpdb->prepare("UPDATE $table SET waktu=%s WHERE reason IN ('stream','tools')", gmdate('Y-m-d H:i:s', time() - 2 * DAY_IN_SECONDS)));
+    $wpdb->insert($table, ['waktu' => gmdate('Y-m-d H:i:s'), 'host' => 'api.openai.com', 'mode' => 'redaksi', 'event' => 'output_guard', 'counts' => '{}', 'reason' => 'tools']);
+    ok('admin.reply_refusal_not_counted', Plugin::blocked_recent() === 0);
+    $wpdb->query("DELETE FROM $table WHERE event='output_guard' AND reason='tools'");
     $wpdb->query($wpdb->prepare("UPDATE $table SET waktu=%s WHERE reason IN ('stream','tools')", gmdate('Y-m-d H:i:s', time() - 2 * DAY_IN_SECONDS)));
     ok('admin.warning_expires', !str_contains($page(), 'streaming atau pemanggilan fungsi'));
     ok('admin.global_notice_quiet', !str_contains($global(), 'page=redaksi-id'));
@@ -69,6 +74,17 @@ try {
     ok('unlisted.recorded', array_keys($seen) === ['api.groq.com']);
     ok('unlisted.no_content', !str_contains(wp_json_encode($seen), 'Budi') && !str_contains(wp_json_encode($seen), '0812'));
     ok('unlisted.admin_notice', str_contains($page(), 'api.groq.com'));
+    // A rejected save (empty notice) must not erase the observation.
+    add_filter('wp_die_handler', static fn() => static function () { throw new DomainException('die'); });
+    add_filter('wp_redirect', static function () { throw new DomainException('redirect'); });
+    $_POST = ['mode' => 'redaksi', 'notice' => '   ', 'hosts' => 'api.groq.com'];
+    $_REQUEST = $_POST + ['_wpnonce' => wp_create_nonce('redaksi_id_save')];
+    try { do_action('admin_post_redaksi_id_save'); } catch (DomainException $e) { }
+    ok('unlisted.kept_on_rejected_save', isset(get_option('redaksi_id_unlisted', [])['api.groq.com']));
+    $_POST['notice'] = 'Uji';
+    $_REQUEST = $_POST + ['_wpnonce' => wp_create_nonce('redaksi_id_save')];
+    try { do_action('admin_post_redaksi_id_save'); } catch (DomainException $e) { }
+    ok('unlisted.removed_on_saved', !isset(get_option('redaksi_id_unlisted', [])['api.groq.com']));
     update_option('redaksi_id_settings', ['mode' => 'redaksi', 'hosts' => ['api.groq.com'], 'notice' => 'Uji']);
     ok('unlisted.cleared_when_added', !str_contains($page(), 'belum terdaftar'));
     wp_remote_post('https://api.groq.com/openai/v1/chat/completions', ['body' => $raw]);
@@ -102,6 +118,25 @@ try {
     ok('upgrade.scheduled', (bool) wp_next_scheduled('redaksi_id_prune'));
     wp_remote_post($url, ['body' => $chat('Kode OTP saya: 111222')]);
     ok('upgrade.logs_reason', ($last()->reason ?? null) === 'secret');
+
+    // 5. If adding the column fails, the version stays old, rows are still written, and a later load retries.
+    $wpdb->query("ALTER TABLE $table DROP COLUMN reason");
+    delete_option('redaksi_id_db');
+    update_option('redaksi_id_log_failed', 1, false);
+    $block = static fn($q) => preg_match('/^\s*ALTER TABLE .*ADD COLUMN `?reason/i', $q) ? 'SELECT * FROM redaksi_id_missing_table' : $q;
+    add_filter('query', $block);
+    $suppress = $wpdb->suppress_errors(true);
+    Plugin::upgrade();
+    ok('failed_upgrade.version_not_recorded', get_option('redaksi_id_db') !== Plugin::DB_VERSION);
+    $before = (int) $wpdb->get_var("SELECT MAX(id) FROM $table");
+    wp_remote_post($url, ['body' => $chat('Kode OTP saya: 333444')]);
+    ok('failed_upgrade.still_logs', (int) $wpdb->get_var("SELECT MAX(id) FROM $table") > $before);
+    remove_filter('query', $block);
+    $wpdb->suppress_errors($suppress);
+    Plugin::upgrade();
+    ok('failed_upgrade.retried', get_option('redaksi_id_db') === Plugin::DB_VERSION && (bool) $wpdb->get_var("SHOW COLUMNS FROM $table LIKE 'reason'"));
+    wp_remote_post($url, ['body' => $chat('Kode OTP saya: 555666')]);
+    ok('failed_upgrade.flag_cleared', !get_option('redaksi_id_log_failed') && ($last()->reason ?? null) === 'secret');
     echo json_encode(['scope' => 'local-mock', 'wordpress' => get_bloginfo('version'), 'checks' => count($checks), 'passed' => $checks], JSON_PRETTY_PRINT), "\n";
 } finally {
     update_option('redaksi_id_settings', $previous);
