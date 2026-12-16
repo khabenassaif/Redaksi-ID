@@ -21,6 +21,13 @@ const wp=read('plugin/redaksi-id/redaksi-id.php').match(/Requires at least: ([0-
 assert.equal(read('plugin/redaksi-id/readme.txt').match(/Requires at least: ([0-9.]+)/)?.[1],wp,'readme.txt minimum WordPress differs');
 assert.ok(page.includes(`WordPress ${wp} ke atas`),'index.html does not state WordPress '+wp);
 assert.ok(read('TEKNIS.md').includes(`WordPress ${wp}+`),'TEKNIS.md does not state WordPress '+wp);
+// The number of data types and the web demo follow the policy (KUSTOM is the owner's own rules).
+const types=JSON.parse(read('plugin/redaksi-id/Policy.php').match(/const TYPES = (\[.*\]);/)[1]).filter(t=>t!=='KUSTOM');
+for(const [where,text] of [['admin.php',`recognizes ${types.length} data types`],['languages/redaksi-id-id_ID.po',`mengenali ${types.length} jenis data`],['readme.txt',`= ${types.length} types of data =`]])
+  assert.ok(read('plugin/redaksi-id/'+where).includes(text),`${where} does not say: ${text}`);
+assert.ok(page.includes(`Coba ${types.length} jenis data`),'index.html type count');
+assert.ok(read('TEKNIS.md').includes(`${types.length} jenis token`),'TEKNIS.md type count');
+for(const type of types)for(const file of ['dist/risk.js','dist/app.js'])assert.match(read(file),new RegExp('\\b'+type+':\\['),`${file} has no entry for ${type}`);
 // Every 0.5.0 feature is documented for site owners.
 const readme=read('plugin/redaksi-id/readme.txt');
 for(const heading of ['= Live preview for visitors =','= Custom rules =','= For developers ='])assert.ok(readme.includes(heading),'readme.txt has no section '+heading);

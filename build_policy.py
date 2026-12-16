@@ -12,10 +12,21 @@ def digits(lo,hi):
 # A delimiter ends a free-text field. Avoid consuming other labelled fields or generated tokens.
 text = r"""(?!\[)[^;\r\n|<>"'\[\]{}\s](?:[^;\r\n|<>"\[\]{},]|,(?![ \t]*[a-z][a-z _.-]{0,35}[:=]))*"""
 banks = r'(?:bca|bri|bni|bsi|btn|btpn|mandiri|cimb(?:[ _-]+niaga)?|permata|danamon|ocbc(?:[ _-]+nisp)?|panin|maybank|muamalat|jago|seabank|jenius|bjb|bank[ \t]+[a-z]{3,15})'
+# Vehicle plates: region letters, up to four digits, an optional series of one to three letters.
+# A spaced series must not be an ordinary short word: "B 1234 di jalan" ends at 1234.
+series = r"(?:[a-z]{1,3}|[ .-](?!(?:ada|apa|dan|di|dgn|for|ini|is|itu|jam|ke|mau|pas|sdh|tak|the|utk|ya|yg)(?![a-z]))[a-z]{1,3})(?![a-z0-9])"
+# Without a series the number needs three digits, so steel grades such as "plat A36" stay readable.
+plate = r'[a-z]{1,2}[ .-]?(?:[1-9][0-9]{0,3}'+series+r'|[1-9][0-9]{2,3}(?![a-z0-9]))'
+# "dr 2019" is usually "dari 2019", so DR with a year needs a label.
+# After a vehicle word only a real region code, four digits and a series count: "Motor CB 150 R" is a model.
+plate_region = r'(?!dr[ .-]?(?:19|20)[0-9]{2}(?![0-9]))(?:a[abdeg]?|b[abdeghklmnp]?|c[cd]|d[abcdeghklmnprstw]?|e[abd]?|[fghlmnrstwz]|k[bhtu]?|p[abgsty]?)'
+vehicle = r'(?:mobil|motor|kendaraan|truk|bus|angkot|taksi)(?:nya|ku)?'
 rules = {
  'KK': (number+r'(?:kk|kartu[ _-]+keluarga)',digits(16,16)),
  'PASPOR': (number+r'(?:paspor|passport(?:[ _-]+number)?)',r'[a-z]{1,2}[ -]?[0-9]{6,8}(?![a-z0-9])'),
  'SIM': (number+r'sim(?:[ \t]+[abc])?',digits(12,16)),
+ 'PLAT': (r'(?:'+number+r'(?:plat(?:nya|ku)?(?:[ _-]+(?:nomor|no\.?))?|nopol|tnkb)|(?:no(?:mor)?\.?)[ _-]*(?:pol(?:isi)?\.?|kendaraan)|license[ _-]+plate(?:[ _-]+number)?)(?:[ _-]+'+vehicle+r')?',plate),
+ 'PLAT_KENDARAAN': (vehicle+r'(?:[ \t]+[a-z]{2,15}){0,3}',plate_region+r'[ .-]?[1-9][0-9]{3}'+series),
  'NISN': (r'(?:nisn|nomor[ _-]+induk[ _-]+siswa[ _-]+nasional)',digits(10,10)),
  'NIM': (r'(?:nim|nomor[ _-]+induk[ _-]+mahasiswa|student[ _-]+id)',r'(?=[a-z0-9./-]{5,32}(?![a-z0-9]))(?=[a-z./-]*[0-9])[a-z0-9](?:[./-]?[a-z0-9]){4,23}(?![a-z0-9])'),
  'LAHIR': (r'(?:t(?:anggal|gl\.?)[ _-]*lahir|date[ _-]*of[ _-]*birth|dob)',r'(?:[0-9]{4}[./-][0-9]{1,2}[./-][0-9]{1,2}|[0-9]{1,2}(?:[./-][0-9]{1,2}[./-]|[ \t]+[a-z]{3,12}[ \t]+)[0-9]{2,4}|[0-9]{8})(?![0-9])'),
@@ -34,7 +45,7 @@ rules = {
 }
 fields = {
  'KK':'kk noKK nomorKK kartuKeluarga nomorKartuKeluarga','PASPOR':'paspor passport noPaspor nomorPaspor passportNumber',
- 'SIM':'noSIM nomorSIM driverLicenseNumber','NISN':'nisn nomorIndukSiswaNasional','NIM':'nim nomorIndukMahasiswa studentId',
+ 'SIM':'noSIM nomorSIM driverLicenseNumber','PLAT':'plat platNomor nomorPlat noPlat nopol nomorPolisi noPolisi platKendaraan nomorKendaraan licensePlate licensePlateNumber plateNumber tnkb','NISN':'nisn nomorIndukSiswaNasional','NIM':'nim nomorIndukMahasiswa studentId',
  'LAHIR':'tglLahir tanggalLahir dateOfBirth dob birthDate','REKENING':'rekening noRek noRekening nomorRekening bankAccount accountNumber bankAccountNumber',
  'VA':'virtualAccount virtualAccountNumber nomorVA noVA','BPJS':'bpjs noBPJS nomorBPJS bpjsKesehatan jkn kis noKis nomorJkn',
  'RM':'noRM nomorRM rekamMedis noRekamMedis nomorRekamMedis medicalRecordNumber mrn',

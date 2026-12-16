@@ -53,7 +53,7 @@ if hasil['status'] != 'blocked':
 
 - Keluaran berisi status, text, count dan types. Nilai asli dari temuan tidak disertakan sebagai peta pemulihan. Status masked berarti ada penyamaran, unmatched berarti belum ada pola terdeteksi, blocked berarti hentikan alur. Pada blocked, text kosong. Nama dan format bebas masih dapat luput.
 - Gunakan screenReply atau balasan=True untuk teks jawaban model. Jangan menjalankan jawaban sebagai kode, HTML atau perintah. Lampiran, aliran token parsial, percakapan bertingkat dan objek JSON tidak didukung. Panjang maksimum adalah 8.192 unit UTF-16.
-- Kategori untuk ditahan meliputi EMAIL, HP, NIK, KARTU, NPWP, KK, PASPOR, SIM, NIM, NISN, NAMA, LAHIR, ALAMAT, REKENING, VA, BPJS, RM, DIAGNOSIS, PERANGKAT dan RUJUKAN. Pola kredensial dan instruksi berisiko tertentu ditahan secara bawaan.
+- Kategori untuk ditahan meliputi EMAIL, HP, NIK, KARTU, NPWP, KK, PASPOR, SIM, PLAT, NIM, NISN, NAMA, LAHIR, ALAMAT, REKENING, VA, BPJS, RM, DIAGNOSIS, PERANGKAT dan RUJUKAN. Pola kredensial dan instruksi berisiko tertentu ditahan secara bawaan.
 - Sumber https://github.com/khabenassaif/Redaksi-ID. Kode GPL-2.0-or-later. Sertakan wilayah-LICENSE.txt saat mendistribusikan kembali paket.
 
 ## Konteks percakapan di JavaScript

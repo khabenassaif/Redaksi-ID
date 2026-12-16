@@ -224,6 +224,7 @@ const kinds={
   KK:['Kartu keluarga','Nomor KK: 0000000000000123','Label KK atau Kartu Keluarga membedakan 16 digit ini dari NIK dan NPWP.'],
   PASPOR:['Nomor paspor','Paspor: X0000001','Gunakan label paspor diikuti satu atau dua huruf dan enam hingga delapan digit.'],
   SIM:['Surat izin mengemudi','SIM A: 0000-1111-2222','Label SIM membantu mengenali nomor 12 sampai 16 digit. Spasi, titik, dan tanda hubung dapat memisahkan angka.'],
+  PLAT:['Plat nomor kendaraan','Plat nomor: B 1234 XYZ','Gunakan label seperti plat nomor, nopol, atau nomor polisi. Setelah kata kendaraan seperti mobil atau motor, plat lengkap dengan empat angka juga dikenali.'],
   NAMA:['Nama lengkap','Nama pasien: Sari Contoh','Gunakan label Nama, Nama lengkap, atau Nama pasien dan tanda titik dua. Nama yang muncul bebas dalam kalimat bisa luput.'],
   ALAMAT:['Alamat tempat tinggal','Alamat: Jl. Contoh 1, Kota Uji','Label Alamat menandai awal teks yang akan disamarkan. Pisahkan data lain dengan titik koma atau baris baru.'],
   LAHIR:['Tanggal lahir','Tanggal lahir: 12 Mei 2001','Tanggal dengan label Tanggal lahir, Tgl lahir, atau DOB dapat dikenali. Tanggal rapat biasa tetap terlihat.'],
@@ -243,7 +244,7 @@ const kinds={
   KARTU:['Nomor kartu kredit','4111 1111 1111 1111','Filter memeriksa pola nomor dan digit pemeriksa dengan algoritma Luhn. Nomor yang lolos belum tentu kartu aktif.']
 };
 const families={
-  identitas:{NIK:'NIK',KK:'Kartu keluarga',PASPOR:'Paspor',SIM:'SIM',NAMA:'Nama',ALAMAT:'Alamat',LAHIR:'Tanggal lahir'},
+  identitas:{NIK:'NIK',KK:'Kartu keluarga',PASPOR:'Paspor',SIM:'SIM',PLAT:'Plat nomor',NAMA:'Nama',ALAMAT:'Alamat',LAHIR:'Tanggal lahir'},
   kontak:{HP:'Nomor HP',EMAIL:'Email',NISN:'NISN',NIM:'NIM'},
   keuangan:{REKENING:'Rekening',VA:'Virtual account',NPWP:'NPWP',KARTU:'Kartu kredit'},
   kesehatan:{BPJS:'BPJS',RM:'Rekam medis',DIAGNOSIS:'Diagnosis'},

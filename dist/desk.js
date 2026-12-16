@@ -40,10 +40,10 @@
     const state=notice(),list=node('div',undefined,'policyList'),pairs=[];
     function refresh(){
       const r=analyze(editor.value).review;
-      state.textContent=(r.empty?'Belum ada draf.':r.blocked?'Draf saat ini ditahan.':r.count?'Ada '+r.count+' temuan pada draf.':'Draf belum memiliki temuan.')+' '+hold.size+' dari 20 kategori disetel untuk ditahan. Rahasia akses dan instruksi berisiko yang terdeteksi selalu ditahan di demo.';
+      state.textContent=(r.empty?'Belum ada draf.':r.blocked?'Draf saat ini ditahan.':r.count?'Ada '+r.count+' temuan pada draf.':'Draf belum memiliki temuan.')+' '+hold.size+' dari 21 kategori disetel untuk ditahan. Rahasia akses dan instruksi berisiko yang terdeteksi selalu ditahan di demo.';
       render();
     }
-    for(const [title,keys] of [['Identitas dan kontak','NIK KK PASPOR SIM NAMA LAHIR ALAMAT HP EMAIL'],['Pendidikan dan kesehatan','NIM NISN RM DIAGNOSIS BPJS'],['Keuangan dan referensi','KARTU NPWP REKENING VA RUJUKAN PERANGKAT']]){
+    for(const [title,keys] of [['Identitas dan kontak','NIK KK PASPOR SIM PLAT NAMA LAHIR ALAMAT HP EMAIL'],['Pendidikan dan kesehatan','NIM NISN RM DIAGNOSIS BPJS'],['Keuangan dan referensi','KARTU NPWP REKENING VA RUJUKAN PERANGKAT']]){
       list.append(node('h2',title));
       for(const k of keys.split(' ')){
         const label=node('label'),box=node('input');box.type='checkbox';box.checked=hold.has(k);

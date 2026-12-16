@@ -2,7 +2,7 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Redaksi-ID 0.5.0\n"
+"Project-Id-Version: Redaksi-ID 0.6.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/redaksi-id\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -184,11 +184,11 @@ msgid "Sensitive data coverage"
 msgstr ""
 
 #: admin.php:184
-msgid "Redaction recognizes 18 data types. Label names, addresses, dates of birth, family cards, passports, driver licenses, student IDs, bank and virtual accounts, health insurance, medical record numbers and diagnoses. Follow each Indonesian label with a colon and separate fields with a semicolon or line break."
+msgid "Redaction recognizes 19 data types. Label names, addresses, dates of birth, family cards, passports, driver licenses, vehicle plates, student IDs, bank and virtual accounts, health insurance, medical record numbers and diagnoses. Follow each Indonesian label with a colon and separate fields with a semicolon or line break."
 msgstr ""
 
 #: admin.php:185
-msgid "Without a label, Redaksi also recognizes account numbers after a bank name, street addresses with a house or block number, and names after a form of address or a self-introduction when name detection is on."
+msgid "Without a label, Redaksi also recognizes account numbers after a bank name, full plate numbers after a vehicle word, street addresses with a house or block number, and names after a form of address or a self-introduction when name detection is on."
 msgstr ""
 
 #: admin.php:186

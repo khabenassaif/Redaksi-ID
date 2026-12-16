@@ -158,17 +158,17 @@ node tests/platform/sdk.mjs platform/mcp.mjs
 
 ## Cakupan v0.2.0
 
-Jenis data di [demo interaktif](https://redaksi-id.windynarwhal128.chatgpt.site/#jenis-data) dikelompokkan menurut penggunaannya. Mode Redaksi menerapkan 18 jenis token dan menahan pesan atau balasan dengan 6 kelompok rahasia akses yang dikenali. Simulasi memeriksa teks biasa di browser. WordPress juga memeriksa kolom JSON terpilih.
+Jenis data di [demo interaktif](https://redaksi-id.windynarwhal128.chatgpt.site/#jenis-data) dikelompokkan menurut penggunaannya. Mode Redaksi menerapkan 19 jenis token dan menahan pesan atau balasan dengan 6 kelompok rahasia akses yang dikenali. Simulasi memeriksa teks biasa di browser. WordPress juga memeriksa kolom JSON terpilih.
 
 | Kelompok | Jenis data | Keputusan di mode Redaksi |
 |---|---|---|
-| Identitas | NIK, KK, paspor, SIM, nama, alamat, tanggal lahir | Samarkan dengan token |
+| Identitas | NIK, KK, paspor, SIM, plat nomor kendaraan, nama, alamat, tanggal lahir | Samarkan dengan token |
 | Kontak dan pendidikan | HP, email, NISN, NIM | Samarkan dengan token |
 | Keuangan | NPWP, kartu, rekening, virtual account | Samarkan dengan token |
 | Kesehatan | BPJS/JKN/KIS, nomor rekam medis, diagnosis atau riwayat penyakit | Samarkan dengan token |
 | Rahasia akses | OTP, PIN, CVV/CVC, kata sandi, kunci API, token sesi | Tahan seluruh pesan atau balasan bila pola cocok |
 
-Ketiga belas jenis tambahan bergantung pada label atau nama kolom yang dikenal. Tulis satu isian per baris atau gunakan pemisah titik koma. Contohnya `Nama pasien: Sari Contoh; No. RM: 00-01-02; Diagnosis: Kondisi fiktif X`. Teks bebas, nilai yang terpisah di beberapa bagian, gambar dan berkas bisa luput. Nama atau diagnosis dapat menyerap teks lain hingga pemisah. Kolom sensitif yang cocok dapat diganti seluruhnya termasuk nilai berupa angka. Periksa kecocokan format pada integrasi Anda. Redaksi tidak menggantikan kontrol akses. Mode Monitor tetap meneruskan pesan asli.
+Keempat belas jenis tambahan bergantung pada label atau nama kolom yang dikenal. Tulis satu isian per baris atau gunakan pemisah titik koma. Contohnya `Nama pasien: Sari Contoh; No. RM: 00-01-02; Diagnosis: Kondisi fiktif X`. Teks bebas, nilai yang terpisah di beberapa bagian, gambar dan berkas bisa luput. Nama atau diagnosis dapat menyerap teks lain hingga pemisah. Kolom sensitif yang cocok dapat diganti seluruhnya termasuk nilai berupa angka. Periksa kecocokan format pada integrasi Anda. Redaksi tidak menggantikan kontrol akses. Mode Monitor tetap meneruskan pesan asli.
 
 Aturan lintas bahasa bersumber dari [build_policy.py](build_policy.py). Jalankan `python package.py` untuk membentuk kembali Policy.php, policy.js, dan ZIP. Uji browser dan plugin dari sumber yang sama.
 
