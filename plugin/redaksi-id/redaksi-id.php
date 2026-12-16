@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name: Redaksi-ID
- * Description: Saring data pribadi pada permintaan AI melalui WordPress HTTP API.
- * Version: 0.3.0
- * Requires at least: 6.5
+ * Description: Masks personal data in AI requests sent through the WordPress HTTP API, before they leave the site.
+ * Version: 0.4.0
+ * Requires at least: 6.8
  * Requires PHP: 8.0
  * License: GPL v2 or later
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -41,13 +41,15 @@ final class Plugin {
             PRIMARY KEY  (id),
             KEY waktu (waktu)
         ) " . $wpdb->get_charset_collate() . ';');
-        add_option('redaksi_id_settings', ['mode'=>'redaksi','hosts'=>[],'notice'=>self::notice()]);
+        // No notice is stored: settings() supplies the default in the language of each request.
+        add_option('redaksi_id_settings', ['mode'=>'redaksi','hosts'=>[]]);
         // dbDelta() does not report a failed ALTER; a later load retries while the version stays old.
         if (self::has_reason()) update_option('redaksi_id_db', self::DB_VERSION, false);
         self::schedule();
     }
     private static function has_reason(): bool {
         global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- schema check on the plugin's own log table.
         return (bool) $wpdb->get_var($wpdb->prepare('SHOW COLUMNS FROM %i LIKE %s', $wpdb->prefix.'redaksi_id_log', 'reason'));
     }
     /** Activation does not run on plugin updates, so check the table version and the cleanup job on each load. */
@@ -69,6 +71,7 @@ final class Plugin {
         global $wpdb;
         $cutoff = gmdate('Y-m-d H:i:s', time() - self::log_days() * DAY_IN_SECONDS);
         for ($i = 0; $i < 20; $i++) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- retention cleanup of the plugin's own log table.
             $deleted = $wpdb->query($wpdb->prepare('DELETE FROM %i WHERE waktu < %s LIMIT 5000', $wpdb->prefix.'redaksi_id_log', $cutoff));
             if (!$deleted || $deleted < 5000) break;
         }
@@ -86,6 +89,7 @@ final class Plugin {
     /** Requests refused in the last 24 hours because the AI plugin streams or declares functions. */
     public static function blocked_recent(): int {
         global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the count changes with every logged request; a cached value would hide new refusals.
         return (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE event = 'input_guard' AND reason IN ('stream','tools') AND waktu > %s",
             $wpdb->prefix.'redaksi_id_log', gmdate('Y-m-d H:i:s', time() - DAY_IN_SECONDS)));
     }
@@ -103,20 +107,48 @@ final class Plugin {
         if ($error instanceof \JsonException || in_array($m, ['format','unicode','unsupported'], true)) return 'format';
         return in_array($m, ['size','depth','limit'], true) ? 'size' : 'error';
     }
+    /**
+     * Run the outgoing-message checks on one message, for the admin self-test.
+     * Mirrors the Redaction path (Guard hold, then token replacement) without sending or logging anything.
+     * Returns ['output' => masked text, 'counts' => type => count, 'held' => reason word or ''].
+     */
+    public static function inspect(string $message, bool $names): array {
+        $held = '';
+        try {
+            // Checked as the content of one chat message, as the outgoing path sees it, so text
+            // such as "[Halo]" is not mistaken for a request body.
+            $body = wp_json_encode(['messages' => [['role' => 'user', 'content' => $message]]]);
+            if ($body === false) throw new \RuntimeException('format');
+            Guard::input($body);
+        } catch (\Throwable $error) {
+            $held = self::reason($error);
+        }
+        $output = $message;
+        $counts = [];
+        try {
+            $filter = new Filter(false, $names);
+            $output = $filter->redact($message);
+            $counts = $filter->counts();
+        } catch (\Throwable $error) {
+            if ($held === '') $held = self::reason($error);
+        }
+        return ['output' => $output, 'counts' => $counts, 'held' => $held];
+    }
     /** What the visitor sees. Never includes the detected value. */
     public static function message(string $reason): string {
         switch ($reason) {
-            case 'secret': return __('Pesan memuat kode atau rahasia akses seperti OTP, PIN, CVV atau kata sandi. Hapus bagian itu lalu kirim ulang.', 'redaksi-id');
-            case 'policy': return __('Pesan memuat instruksi yang tidak diizinkan. Ubah pesan lalu kirim ulang.', 'redaksi-id');
+            case 'secret': return __('Your message contains a code or access secret such as an OTP, PIN, CVV or password. Remove it and send again.', 'redaksi-id');
+            case 'policy': return __('Your message contains an instruction that is not allowed. Change it and send again.', 'redaksi-id');
             case 'stream': case 'tools': case 'transport':
-                return __('Chatbot ini belum diatur untuk penyaringan privasi, jadi pesan tidak dikirim. Hubungi pengelola situs.', 'redaksi-id');
-            case 'size': return __('Pesan terlalu panjang untuk diperiksa. Persingkat lalu kirim ulang.', 'redaksi-id');
-            default: return __('Penyaringan gagal. Permintaan tidak dikirim.', 'redaksi-id');
+                return __('This chatbot is not set up for privacy filtering, so your message was not sent. Contact the site owner.', 'redaksi-id');
+            case 'size': return __('Your message is too long to check. Shorten it and send again.', 'redaksi-id');
+            default: return __('Filtering failed. Your request was not sent.', 'redaksi-id');
         }
     }
     public static function settings(): array {
         $s = (array)get_option('redaksi_id_settings', []) + ['mode'=>'redaksi','hosts'=>[],'notice'=>self::notice(),'names'=>true];
         if ($s['mode'] !== 'monitor') $s['mode'] = 'redaksi';
+        if (!is_string($s['notice']) || trim($s['notice']) === '') $s['notice'] = self::notice();
         if (!is_array($s['hosts'])) $s['hosts'] = [];
         $s['restore_contact'] = ($s['restore_contact']??false) === true;
         // Installations from before 0.3.0 have no key and get the name pass.
@@ -126,7 +158,7 @@ final class Plugin {
         return $s;
     }
     public static function notice(): string {
-        return __('Pertanyaan Anda diproses oleh layanan AI yang mungkin berada di luar Indonesia. Hindari memasukkan data pribadi seperti NIK, nomor HP, atau nomor kartu.', 'redaksi-id');
+        return __('Your question is processed by an AI service that may be outside Indonesia. Avoid entering personal data such as a national ID, phone number or card number.', 'redaksi-id');
     }
     public static function log(string $host, string $mode, string $event, array $counts = [], string $reason = ''): void {
         global $wpdb;
@@ -141,11 +173,11 @@ final class Plugin {
             'event'=>$event,'counts'=>wp_json_encode($counts),
             'reason'=>in_array($reason, self::REASONS, true) ? $reason : ''];
         $table = $wpdb->prefix . 'redaksi_id_log';
-        $saved = $wpdb->insert($table, $row);
+        $saved = $wpdb->insert($table, $row); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- audit row in the plugin's own log table.
         // Table from 0.2.0 whose upgrade has not succeeded yet: keep the event, drop only the reason.
         if (!$saved && get_option('redaksi_id_db') !== self::DB_VERSION) {
             unset($row['reason']);
-            $saved = $wpdb->insert($table, $row);
+            $saved = $wpdb->insert($table, $row); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- audit row in the plugin's own log table.
         }
         if (!$saved) update_option('redaksi_id_log_failed',1,false);
         elseif (get_option('redaksi_id_log_failed')) delete_option('redaksi_id_log_failed');
@@ -250,7 +282,7 @@ final class Plugin {
             }
         } catch (\Throwable $error) {
             self::log($host,'redaksi','output_guard',[],self::reason($error));
-            return new \WP_Error('redaksi_output',__('Balasan dibatasi oleh kebijakan privasi.', 'redaksi-id'));
+            return new \WP_Error('redaksi_output',__('Response blocked by the privacy policy.', 'redaksi-id'));
         }
         return $response;
     }
@@ -264,7 +296,6 @@ register_deactivation_hook(__FILE__, [Plugin::class,'deactivate']);
 add_action('init', [Plugin::class,'upgrade']);
 add_action('redaksi_id_prune', [Plugin::class,'prune']);
 add_action('init', static function () {
-    load_plugin_textdomain('redaksi-id', false, dirname(plugin_basename(__FILE__)) . '/languages');
     add_shortcode('redaksi_id_notice',static function () {
         return '<aside class="redaksi-id-notice">' . nl2br(esc_html(Plugin::settings()['notice'])) . '</aside>';
     });

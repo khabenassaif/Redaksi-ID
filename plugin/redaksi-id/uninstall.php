@@ -1,6 +1,7 @@
 <?php
 defined('WP_UNINSTALL_PLUGIN') || exit;
 global $wpdb;
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- removes the plugin's own table on uninstall.
 $wpdb->query($wpdb->prepare('DROP TABLE IF EXISTS %i',$wpdb->prefix.'redaksi_id_log'));
 delete_option('redaksi_id_settings');
 delete_option('redaksi_id_log_failed');

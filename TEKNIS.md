@@ -195,7 +195,7 @@ Filter pola bisa salah mendeteksi atau melewatkan instruksi. Perlindungan hanya 
 ## Instalasi WordPress dan pratinjau lokal
 
 - Buka dist/index.html secara langsung atau jalankan `python -m http.server 8080 --directory dist`. Untuk mencoba berkas web yang sudah dikemas, Anda tidak memerlukan kunci API. Lihat langkah build di atas jika mengubah kode.
-- Pasang **dist/redaksi-id.zip** melalui menu Plugin di WordPress 6.5+ dengan PHP 8.0+. Berkas ZIP untuk seluruh kode proyek berbeda dengan ZIP instalasi.
+- Pasang **dist/redaksi-id.zip** melalui menu Plugin di WordPress 6.8+ dengan PHP 8.0+. Berkas ZIP untuk seluruh kode proyek berbeda dengan ZIP instalasi.
 - Aktifkan plugin pada satu situs. Buka Pengaturan › Redaksi-ID. Atur host, mode dan teks. Tampilkan `[redaksi_id_notice]` di dekat formulir. Mode awal Redaksi. Gunakan data fiktif untuk uji awal. Detail cakupan ada di plugin/redaksi-id/readme.txt.
 - Jalankan `python package.py` setiap kali sumber plugin berubah dan sertakan ZIP baru dalam commit berikutnya.
 
