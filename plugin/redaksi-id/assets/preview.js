@@ -34,8 +34,12 @@
 				return all;
 			});
 			var next = 0;
-			var values = {};
+			var values = Object.create(null);
 			out = out.replace(labelRule, function (all, before, label, value) {
+				// Spaces after the separator can shift the match; a value that is only a token stays.
+				if (/^\s*\[[A-Z]+_\d+\]\s*$/i.test(value)) {
+					return all;
+				}
 				if (!values[value]) {
 					do {
 						next += 1;

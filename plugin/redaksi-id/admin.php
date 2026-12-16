@@ -16,10 +16,6 @@ add_action('admin_post_redaksi_id_save', static function () {
     foreach (['mode','notice','hosts','custom_labels','custom_fields','settings_rev'] as $key) {
         if (isset($_POST[$key]) && !is_string($_POST[$key])) wp_die(esc_html__('Access denied.', 'redaksi-id'));
     }
-    // A form opened before someone else saved would silently undo their change, custom rules included.
-    if (isset($_POST['settings_rev']) && !hash_equals(Plugin::settings_rev(), sanitize_key(wp_unslash($_POST['settings_rev'])))) {
-        wp_die(esc_html__('These settings were changed in another session after you opened this page. Reload the page and make your change again.', 'redaksi-id'));
-    }
     $old = Plugin::settings();
     $mode = isset($_POST['mode']) ? sanitize_key(wp_unslash($_POST['mode'])) : '';
     $notice = sanitize_textarea_field(wp_unslash($_POST['notice'] ?? ''));
@@ -44,11 +40,31 @@ add_action('admin_post_redaksi_id_save', static function () {
     $preview_selector=sanitize_text_field(wp_unslash($_POST['preview_selector'] ?? ''));
     $custom_fields=isset($_POST['custom_fields']) ? Plugin::rules(explode("\n",sanitize_textarea_field(wp_unslash($_POST['custom_fields']))),true) : $old['custom_fields'];
     $intended = compact('mode','hosts','notice','restore_contact','confirm_monitor','names','custom_labels','custom_fields','preview','preview_selector');
+    // One save at a time: add_option() is an atomic insert, so a second save waits for the first.
+    // A lock older than 30 seconds is left over from a request that ended early and is taken over.
+    if (!add_option('redaksi_id_save_lock', time(), '', false)) {
+        if ((int) get_option('redaksi_id_save_lock') > time() - 30) wp_die(esc_html__('Another save of these settings is in progress. Wait a moment, reload the page and try again.', 'redaksi-id'));
+        update_option('redaksi_id_save_lock', time(), false);
+    }
+    $release = static function (): void { delete_option('redaksi_id_save_lock'); };
+    register_shutdown_function($release);
+    // A form opened before someone else saved would silently undo their change, custom rules included.
+    // Checked under the lock, so the check and the write cannot be split by another save.
+    if (isset($_POST['settings_rev']) && !hash_equals(Plugin::settings_rev(), sanitize_key(wp_unslash($_POST['settings_rev'])))) {
+        $release();
+        wp_die(esc_html__('These settings were changed in another session after you opened this page. Reload the page and make your change again.', 'redaksi-id'));
+    }
     $changed = update_option('redaksi_id_settings',$intended);
     // update_option() returns false both for "no change" and for a failed write; only the stored value tells them apart.
     if (get_option('redaksi_id_settings') !== $intended) {
+        $release();
         wp_safe_redirect(add_query_arg('error','save',admin_url('options-general.php?page=redaksi-id')));
         exit;
+    }
+    // Kept apart from the settings so a save by an older version cannot erase the rules for good.
+    update_option('redaksi_id_rules', ['labels' => $custom_labels, 'fields' => $custom_fields], false);
+    if ($old['custom_labels'] !== $custom_labels || $old['custom_fields'] !== $custom_fields) {
+        update_option('redaksi_id_rules_pending', (int) get_option('redaksi_id_rules_pending', 0) + 1, false);
     }
     $seen = (array) get_option('redaksi_id_unlisted', []);
     if (array_intersect_key($seen, array_flip($hosts))) update_option('redaksi_id_unlisted', array_diff_key($seen, array_flip($hosts)), false);
@@ -56,6 +72,7 @@ add_action('admin_post_redaksi_id_save', static function () {
     if ($changed && $old['names']!==$names) Plugin::log('',$mode,'name_policy');
     Plugin::audit_rules();
     if ($changed && $old['mode'] !== $mode) Plugin::log('',$mode,'mode');
+    $release();
     wp_safe_redirect(add_query_arg('saved',1,admin_url('options-general.php?page=redaksi-id')));
     exit;
 });
@@ -133,6 +150,7 @@ function dashboard(): void {
         <textarea id="rid-labels" class="large-text code" rows="3" name="custom_labels" placeholder="Nomor anggota"><?php echo esc_textarea(implode("\n",$settings['custom_labels'])); ?></textarea></p>
         <p><label for="rid-fields"><?php esc_html_e('JSON field names: the whole value of these fields is masked.', 'redaksi-id'); ?></label>
         <textarea id="rid-fields" class="large-text code" rows="3" name="custom_fields" placeholder="member_id"><?php echo esc_textarea(implode("\n",$settings['custom_fields'])); ?></textarea></p>
+        <p class="description"><?php esc_html_e('Lines that do not fit are discarded when you save. A label has 2 to 40 letters, digits, spaces, dots, slashes, underscores or hyphens and starts with a letter or digit. A JSON field name has 2 to 40 letters or digits once spaces, dots, underscores and hyphens are removed.', 'redaksi-id'); ?></p>
         <h2><?php esc_html_e('Destination hosts','redaksi-id'); ?></h2>
         <p><?php echo esc_html(implode(', ',Plugin::HOSTS)); ?></p>
         <p><label for="rid-hosts"><?php esc_html_e('Additional hosts, one per line. Example api.example.com','redaksi-id'); ?></label></p>

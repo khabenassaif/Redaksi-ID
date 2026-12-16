@@ -137,16 +137,17 @@ final class Plugin {
         }
         return array_values($out);
     }
-    /** Fingerprint of the custom rules, to tell whether their last change has an audit row. */
-    public static function rules_hash(array $settings): string {
-        return md5((string) wp_json_encode([$settings['custom_labels'], $settings['custom_fields']]));
-    }
-    /** Record a custom-rule change whose audit row is missing (for example after a failed insert). */
+    /**
+     * Write the audit rows for custom-rule changes that do not have one yet. Each saved change adds
+     * one pending row; a row stays pending until its insert succeeds (for example after a database error).
+     */
     public static function audit_rules(): void {
-        $s = self::settings();
-        $hash = self::rules_hash($s);
-        $done = get_option('redaksi_id_rules_audit', self::rules_hash(['custom_labels' => [], 'custom_fields' => []]));
-        if ($done !== $hash && self::log('', $s['mode'], 'custom_rules')) update_option('redaksi_id_rules_audit', $hash, false);
+        $pending = (int) get_option('redaksi_id_rules_pending', 0);
+        if ($pending < 1) return;
+        $mode = self::settings()['mode'];
+        while ($pending > 0 && self::log('', $mode, 'custom_rules')) $pending--;
+        if ($pending > 0) update_option('redaksi_id_rules_pending', $pending, false);
+        else delete_option('redaksi_id_rules_pending');
     }
     /** Fingerprint of the stored settings, sent with the form so a stale form cannot overwrite newer settings. */
     public static function settings_rev(): string {
@@ -232,7 +233,13 @@ final class Plugin {
         }
     }
     public static function settings(): array {
-        return self::settings_from((array) get_option('redaksi_id_settings', []));
+        $raw = (array) get_option('redaksi_id_settings', []);
+        // A save by an older version drops the rule keys; the copy kept on each save restores them.
+        if (!array_key_exists('custom_labels', $raw) && !array_key_exists('custom_fields', $raw)) {
+            $kept = get_option('redaksi_id_rules');
+            if (is_array($kept)) $raw += ['custom_labels' => (array) ($kept['labels'] ?? []), 'custom_fields' => (array) ($kept['fields'] ?? [])];
+        }
+        return self::settings_from($raw);
     }
     /** Normalize stored settings; every value is re-checked, whatever the option holds. */
     public static function settings_from(array $raw): array {

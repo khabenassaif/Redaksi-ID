@@ -124,6 +124,38 @@ try {
     ob_start(); RedaksiID\dashboard(); ob_end_clean();
     ok('audit.once', $audits() === $n + 1);
 
+    // 7. Edge cases from review.
+    $f = new RedaksiID\Filter(true, false, ['labels' => ['Nomor anggota']]);
+    ok('label.keeps_scoped_token', preg_match('/^Nomor anggota: \[EMAIL_1_[a-p]{32}\]$/', $f->redact('Nomor anggota: alice@example.test')) === 1);
+    $f = new RedaksiID\Filter(false, false, ['labels' => ['Nomor anggota']]);
+    ok('label.keeps_token_after_space', $f->redact('Nomor anggota:   alice@example.test') === 'Nomor anggota:   [EMAIL_1]');
+    $f = new RedaksiID\Filter(false, false, ['fields' => ['nama']]);
+    $out = json_decode((string) $f->body(wp_json_encode(['nama' => ['status' => true, 'gelar' => 'dr'], 'x' => 1])), true);
+    ok('field.builtin_name_whole', $out['nama'] === '[KUSTOM_1]');
+    $f = new RedaksiID\Filter(false, false, ['fields' => ['nama']]);
+    ok('field.builtin_name_string', json_decode((string) $f->body(wp_json_encode(['nama' => 'Budi Santoso'])), true)['nama'] === '[NAMA_1]');
+    // A malformed body that merely starts with a KUSTOM token is still held for its format.
+    $held = false;
+    try { RedaksiID\Guard::input('[KUSTOM_1] {"a":'); } catch (Throwable $e) { $held = true; }
+    ok('kustom.not_text_prefix', $held && !RedaksiID\Filter::startsWithToken('[KUSTOM_1] x') && RedaksiID\Filter::startsWithToken('[HP_1] x'));
+    // Every unaudited change keeps its pending audit, even when the rules return to an earlier value.
+    $n = $audits();
+    add_filter('query', $break); $suppress = $wpdb->suppress_errors(true);
+    $save(['custom_labels' => 'Nomor B', 'custom_fields' => 'member_id']);
+    remove_filter('query', $break); $wpdb->suppress_errors($suppress);
+    $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id']);
+    ok('audit.pending_counted', $audits() === $n + 2);
+    // A save in progress elsewhere holds a short lock; a stale lock is taken over.
+    add_option('redaksi_id_save_lock', time(), '', false);
+    ok('save.locked_refused', !$save(['custom_labels' => 'Nomor C', 'custom_fields' => '']) && Plugin::settings()['custom_labels'] === ['Nomor anggota', 'No polis']);
+    update_option('redaksi_id_save_lock', time() - 120, false);
+    ok('save.stale_lock_taken', $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id']) && !get_option('redaksi_id_save_lock'));
+    // A save by an older version drops the rule keys; the kept copy restores them.
+    $current = get_option('redaksi_id_settings');
+    update_option('redaksi_id_settings', ['mode' => 'redaksi', 'hosts' => [], 'notice' => 'Uji', 'names' => true]);
+    ok('rollback.rules_restored', Plugin::settings()['custom_labels'] === ['Nomor anggota', 'No polis'] && Plugin::settings()['custom_fields'] === ['memberid']);
+    update_option('redaksi_id_settings', $current);
+
     // 6. The settings page shows the saved rules.
     ob_start(); RedaksiID\dashboard(); $html = ob_get_clean();
     ok('admin.rendered', str_contains($html, 'name="custom_labels"') && str_contains($html, 'Nomor anggota') && str_contains($html, 'name="custom_fields"'));

@@ -73,6 +73,10 @@ async function page(config,html){
   assert.ok(!panel.hidden && panel.textContent.includes('[KUSTOM_2]; Nomor anggota: [KUSTOM_1]'),panel.textContent);
   panel=await type(g,'Nomor anggota: '+'x'.repeat(300)+'; HP 0812-3456-7890');
   assert.ok(panel.textContent.includes('Nomor anggota: [KUSTOM_1]; HP [HP_1]'),'long value');
+  panel=await type(g,'Nomor anggota: constructor');
+  assert.ok(!panel.hidden && panel.textContent.includes('Nomor anggota: [KUSTOM_1]'),'inherited names are values too');
+  panel=await type(g,'Nomor anggota:   budi@contoh.test');
+  assert.ok(panel.textContent.includes('Nomor anggota:   [EMAIL_1]'),panel.textContent);
   panel=await type(g,'Nomor anggota: 0812-3456-7890 cabang A-123; halo');
   assert.ok(panel.textContent.includes('Nomor anggota: [KUSTOM_1]; halo'),panel.textContent);
 

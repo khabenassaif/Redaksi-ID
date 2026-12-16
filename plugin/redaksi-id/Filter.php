@@ -33,7 +33,7 @@ REGEX;
         }
         // The whole value up to the next semicolon or line break, at any length. It is skipped only
         // when an earlier pass already turned the entire value into one token.
-        if ($labels) $this->labels = '~(?<![\p{L}\p{N}_])((?:'.implode('|', $labels).')[ \t]*[:=][ \t]*)(?!\[[A-Z]+_\d+(?:_[a-p]{32})?\][ \t]*(?:[;\r\n]|$))([^\r\n;]*[^\s;])~iu';
+        if ($labels) $this->labels = '~(?<![\p{L}\p{N}_])((?:'.implode('|', $labels).')[ \t]*[:=][ \t]*+)(?!\[[A-Z]+_\d+(?:_[a-p]{32})?\][ \t]*(?:[;\r\n]|$))([^\r\n;]*[^\s;])~iu';
         foreach ((array) ($custom['fields'] ?? []) as $field) $this->fields[self::key((string) $field)] = 'KUSTOM';
         if ($scoped) $this->suffix = '_' . strtr(bin2hex(random_bytes(16)),'0123456789','ghijklmnop');
     }
@@ -94,7 +94,8 @@ REGEX;
         return strtolower(str_replace(['_','-',' ','.'],'', self::normalize($key)));
     }
     public static function startsWithToken(string $text): bool {
-        return preg_match('/^\s*\[(?:'.implode('|',Policy::TYPES).')_\d+(?:_[a-p]{32})?\]/i',$text)===1;
+        // KUSTOM tokens are never restored and never start a body Redaksi-ID wrote, so they do not make a body plain text.
+        return preg_match('/^\s*\[(?:'.implode('|',array_diff(Policy::TYPES,['KUSTOM'])).')_\d+(?:_[a-p]{32})?\]/i',$text)===1;
     }
     public function reserve(string $text): void {
         if (preg_match_all('/\[[A-Z]+_\d+(?:_[a-p]{32})?\]/i',$text,$m)===false) throw new \RuntimeException('tokens');
@@ -132,7 +133,7 @@ REGEX;
         },$text,-1,$unused,PREG_OFFSET_CAPTURE);
         if($out===null)throw new \RuntimeException('regex');
         if($this->labels){
-            $out=preg_replace_callback($this->labels,fn($m)=>$m[1].$this->token('KUSTOM',$m[2]),$out);
+            $out=preg_replace_callback($this->labels,fn($m)=>preg_match('/^\s*\[[A-Z]+_\d+(?:_[a-p]{32})?\]\s*$/Di',$m[2])?$m[0]:$m[1].$this->token('KUSTOM',$m[2]),$out);
             if($out===null)throw new \RuntimeException('regex');
         }
         return $this->people?$this->names($out):$out;
@@ -161,7 +162,7 @@ REGEX;
         if ($depth > 64 || ++$this->nodes > 20000) throw new \RuntimeException('depth');
         if (is_string($node) && ($this->bytes += strlen($node)) > 1048576) throw new \RuntimeException('size');
         // A field the site owner marked is masked whole, whatever its shape: true/false, a list or an object.
-        if ($operation === 'redact' && isset($this->fields[$field]) && !isset(Policy::FIELDS[$field])) {
+        if ($operation === 'redact' && isset($this->fields[$field])) {
             if (is_bool($node)) return $this->token('KUSTOM', $node ? 'true' : 'false');
             if ((is_array($node) || $node instanceof \stdClass) && (array) $node !== []) {
                 $json = json_encode($node, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
