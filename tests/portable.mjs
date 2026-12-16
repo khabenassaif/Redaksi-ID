@@ -106,7 +106,8 @@ test('Website example uses safe text output and invalidates stale previews',asyn
 test('CLI stdin and exit status distinguish held text, malformed data and safe output',()=>{
   const cli=(input,...flags)=>spawnSync(process.execPath,['redaksi-cli.mjs',...flags],{cwd:tmp,input,encoding:'utf8'});
   assert.deepEqual(JSON.parse(cli(person).stdout),screen(person));
-  for(const r of [cli(email,'--hold=EMAIL'),cli(otp),cli('<script>contoh</script>','--reply')]){
+  const all='EMAIL,HP,NIK,KARTU,NPWP,KK,PASPOR,SIM,PLAT,NIM,NISN,NAMA,LAHIR,ALAMAT,REKENING,VA,BPJS,RM,DIAGNOSIS,PERANGKAT,RUJUKAN';
+  for(const r of [cli(email,'--hold='+all),cli(email,'--hold=EMAIL'),cli(otp),cli('<script>contoh</script>','--reply')]){
     assert.equal(r.status,2);assert.equal(JSON.parse(r.stdout).text,'');assert.equal(r.stderr,'');
   }
   for(const r of [cli(Buffer.from([255])),cli(email,'--bad'),cli('a'.repeat(40000))]){

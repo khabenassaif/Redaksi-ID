@@ -3,7 +3,7 @@ Tags: privacy, redaction, indonesia, ai, personal data
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.5.0
+Stable tag: 0.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,11 +24,11 @@ Both modes require HTTPS with WordPress's default certificate verification for r
 
 Redaction stops a request when the format is not supported, a string is larger than 1 MiB, the structure is too deep or the filter fails. Monitor forwards the original body when the filter fails and the connection meets the transport policy. Use fictional data when testing.
 
-= 18 types of data =
+= 19 types of data =
 
-Besides five basic patterns, Redaction masks 13 types of data when they follow a recognized label or field name. Separate entries with a semicolon or a new line.
+Besides five basic patterns, Redaction masks 14 types of data when they follow a recognized label or field name. Separate entries with a semicolon or a new line.
 
-* Identity: family card (KK), passport, driving licence (SIM), name, date of birth and address.
+* Identity: family card (KK), passport, driving licence (SIM), vehicle plate, name, date of birth and address.
 * Education: national student number (NISN) and university student number (NIM).
 * Finance: bank account and virtual account (VA) numbers.
 * Health: BPJS/JKN/KIS numbers, medical record numbers and diagnosis or medical history.
@@ -49,6 +49,7 @@ Since 0.3.0, some data is recognized from the surrounding words, without a label
 * Street addresses with a number marker, for example Jl. Merdeka No. 10 RT 02/RW 05, Perum Griya Asri Blok C2 or Jalan Raya Bogor KM 25.5. Everyday phrases such as "jalan kaki" (walking) are not masked.
 * Names after a form of address (Bapak, Ibu, Pak, Bu, Sdr., Mbak, Mas, Kak, Dr., Yth.), after "a.n." or "atas nama", after a self-introduction such as "saya bernama", and after relatives such as "teman saya". Titles and places such as Presiden, Menteri or Ibu Kota are not treated as names.
 * Other names are scored by the same context model as the Ruang tulis web demo. The model was trained on synthetic sentences and can be wrong.
+* Vehicle plates after a word such as mobil, motor, truk or bus, for example Mobil Avanza putih B 1234 XYZ. Without a label such as "Nopol:" or "Plat nomor:", only a known region code with four digits and a letter series counts, so models such as Motor CB 150 R are not masked and shorter plates can be missed.
 * Labelled NIK/KTP and phone numbers are recognized even with untidy spaces or hyphens, as are +62 (812) and (+62) 812 formats.
 
 Name detection is on by default and can be turned off in Settings > Redaksi-ID. Turn it off if visitors often ask about public figures, because their names can be masked too. Name detection applies to outgoing messages only. Replies are filtered with the basic patterns, without name detection.
@@ -152,6 +153,9 @@ District codes are derived from cahyadsn/wilayah (MIT licence). See wilayah-LICE
 
 == Upgrade Notice ==
 
+= 0.6.0 =
+Masks Indonesian vehicle plates as [PLAT_1], with a label or after a vehicle word. No settings change.
+
 = 0.5.0 =
 Adds an optional live preview for visitors, custom labels and JSON fields, and a PHP function, filter and REST route for other plugins.
 
@@ -162,6 +166,9 @@ Requires WordPress 6.8 or later. The admin screen is now in English with an Indo
 Adds detection of unlabelled accounts, addresses and names, refusal reasons, warnings for unregistered AI hosts and 90-day log retention.
 
 == Changelog ==
+
+= 0.6.0 =
+* Vehicle plates become [PLAT_n] tokens: after a label (plat nomor, nopol, nomor polisi, TNKB, license plate), and after a vehicle word. Works in requests, replies, the self-test, the live preview and the API. In the JSON body of a request or reply, fields such as nomor_polisi or licensePlate are masked too; JSON pasted as plain text is only checked as text.
 
 = 0.5.0 =
 * Live preview for visitors (off by default): a note under the chat field shows which personal data was found while they type. Runs in the browser only, only in Redaction mode, and does not claim to confirm how the chat sends the message.

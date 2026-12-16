@@ -7,7 +7,7 @@ const accessPolicy=(()=>{
       Object.keys(value).sort().join(',')!=='hold,minutes,schema,scope,uses'||
       value.schema!==schema||!['redact','gemini','openai'].includes(value.scope)||
       ![5,15,30].includes(value.minutes)||value.uses!==1||!Array.isArray(value.hold)||
-      value.hold.length>20||value.hold.some(k=>typeof k!=='string'||!Object.hasOwn(privacyRisk.levels,k))||
+      value.hold.length>Object.keys(privacyRisk.levels).length||value.hold.some(k=>typeof k!=='string'||!Object.hasOwn(privacyRisk.levels,k))||
       new Set(value.hold).size!==value.hold.length)throw Error('Invalid policy');
     return Object.freeze({schema,scope:value.scope,minutes:value.minutes,uses:1,hold:Object.freeze([...value.hold].sort())});
   }

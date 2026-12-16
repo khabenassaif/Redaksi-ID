@@ -12,7 +12,7 @@ def saring(teks, *, tahan=(), balasan=False, semantik=False, adaptif=False):
     """Kembalikan status, text, count, types. Hentikan pemrosesan saat terjadi kesalahan."""
     if (not isinstance(teks, str) or len(teks) > 8192 or type(balasan) is not bool
             or type(semantik) is not bool or type(adaptif) is not bool or sum((balasan, semantik, adaptif)) > 1
-            or not isinstance(tahan, (tuple, list)) or len(tahan) > 20
+            or not isinstance(tahan, (tuple, list)) or len(tahan) > 21
             or not all(isinstance(t, str) and re.fullmatch(r'[A-Z]{1,24}', t) for t in tahan)
             or len(tahan) != len(set(tahan))):
         raise ValueError('Teks atau kategori tidak valid')

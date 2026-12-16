@@ -6,7 +6,7 @@ const privacyRisk=(()=>{
     NIK:[80,'NIK','Enam belas digit cocok dengan kode wilayah dan pola tanggal lahir.'],
     KARTU:[85,'Kartu pembayaran','Panjang dan awalan cocok dengan nomor kartu serta lolos pemeriksaan Luhn.'],
     NPWP:[70,'NPWP','Format pajak, label NPWP, atau pola 15–16 digit. Angka tanpa label bisa salah dikenali.'],
-    KK:[80,'Kartu keluarga'],PASPOR:[80,'Paspor'],SIM:[70,'SIM'],NIM:[40,'NIM'],NISN:[55,'NISN'],
+    KK:[80,'Kartu keluarga'],PASPOR:[80,'Paspor'],SIM:[70,'SIM'],PLAT:[45,'Plat nomor'],NIM:[40,'NIM'],NISN:[55,'NISN'],
     NAMA:[30,'Nama'],LAHIR:[45,'Tanggal lahir'],ALAMAT:[60,'Alamat'],REKENING:[75,'Rekening'],
     VA:[65,'Virtual account'],BPJS:[75,'BPJS atau JKN'],RM:[80,'Nomor rekam medis'],DIAGNOSIS:[85,'Diagnosis'],
     PERANGKAT:[65,'Identitas perangkat','Konteks perangkat menunjukkan kemungkinan nomor IMEI.'],

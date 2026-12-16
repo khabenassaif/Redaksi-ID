@@ -198,6 +198,13 @@ test('Extension restricts destinations, does not replace existing drafts or send
  }finally{delete globalThis.document;delete globalThis.location;}
 });
 const {accessPolicy}=await import('../../platform/engine.mjs');
+test('The browser "hold all" selection is a valid profile',()=>{
+ const desk=readFileSync(new URL('../../dist/desk.js',import.meta.url),'utf8');
+ const keys=[...desk.matchAll(/\['[^']+','([A-Z ]+)'\]/g)].flatMap(m=>m[1].split(' '));
+ assert(desk.includes("' dari "+keys.length+" kategori"));
+ assert(keys.includes('PLAT'));
+ assert.equal(accessPolicy.create('redact',5,keys).hold.length,keys.length);
+});
 test('A web profile does not grant access, accepts only known scopes, durations and categories',async()=>{
  const p=accessPolicy.create('openai',5,['BPJS','NIK']);
  assert.throws(()=>grant('unknown'));
