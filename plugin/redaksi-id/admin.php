@@ -84,13 +84,26 @@ add_action('admin_post_redaksi_id_save', static function () {
     // commit, and a failure rolls all three back. Rule changes are refused above unless the tables are
     // transactional. Under the transaction the lock row is read FOR UPDATE, so a save whose expired lock
     // was taken over by another request writes nothing.
-    // update_option() returns false both for "no change" and for a failed write; only the stored value tells them apart.
-    $stored = static function (string $name) {
-        wp_cache_delete('alloptions', 'options');
-        wp_cache_delete($name, 'options');
-        return get_option($name, null);
-    };
+    // The option rows are written with $wpdb, not update_option(): update_option() puts the new value in the
+    // object cache at once, and a persistent cache would hand it to other requests before COMMIT.
+    // The cache is cleared only after COMMIT; until then every request reads the previous settings.
     global $wpdb;
+    $row = static function (string $name) use ($wpdb) {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- reads the row inside the transaction, never the cache.
+        $value = $wpdb->get_var($wpdb->prepare('SELECT option_value FROM %i WHERE option_name = %s', $wpdb->options, $name));
+        return $value === null ? null : maybe_unserialize($value);
+    };
+    $write = static function (string $name, $value, string $autoload) use ($wpdb, $row): bool {
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- see above: the cache is cleared after COMMIT.
+        $exists = $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM %i WHERE option_name = %s', $wpdb->options, $name)) > 0;
+        $ok = $exists
+            ? $wpdb->update($wpdb->options, ['option_value' => maybe_serialize($value)], ['option_name' => $name]) !== false // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- see above.
+            : $wpdb->insert($wpdb->options, ['option_name' => $name, 'option_value' => maybe_serialize($value), 'autoload' => $autoload]) !== false; // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- see above.
+        return $ok && $row($name) === $value;
+    };
+    $flush = static function (): void {
+        foreach (['alloptions', 'notoptions', 'redaksi_id_settings', 'redaksi_id_rules'] as $key) wp_cache_delete($key, 'options');
+    };
     // Without a transaction the three writes could land separately, so the save stops before writing anything.
     if ($wpdb->query('START TRANSACTION') === false) $done(add_query_arg('error', 'save', $page)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- groups the settings, rule copy and audit writes.
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- locks the lock row for this transaction.
@@ -100,20 +113,18 @@ add_action('admin_post_redaksi_id_save', static function () {
         $wpdb->query('ROLLBACK'); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- see START TRANSACTION.
         $done(add_query_arg('error', 'save', $page));
     }
-    $changed = update_option('redaksi_id_settings', $intended);
-    $saved = $stored('redaksi_id_settings') === $intended;
-    if ($saved) {
-        update_option('redaksi_id_rules', $copy, false);
-        $saved = $stored('redaksi_id_rules') === $copy;
-    }
+    $changed = $old_raw !== $intended;
+    $saved = $write('redaksi_id_settings', $intended, 'on') && $write('redaksi_id_rules', $copy, 'off');
     if ($saved && $rules_changed) $saved = Plugin::log('', $mode, 'custom_rules');
     $saved = $saved && $wpdb->query('COMMIT') !== false; // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- see START TRANSACTION.
     if (!$saved) {
         $wpdb->query('ROLLBACK'); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- see START TRANSACTION.
+        $flush();
         // No writes are replayed by hand: that could undo a newer save. Report what is stored now.
-        $restored = $stored('redaksi_id_settings') === $old_raw && $stored('redaksi_id_rules') === $old_copy;
+        $restored = $row('redaksi_id_settings') === $old_raw && $row('redaksi_id_rules') === $old_copy;
         $done(add_query_arg('error', $restored ? 'save' : 'partial', $page));
     }
+    $flush();
     $seen = (array) get_option('redaksi_id_unlisted', []);
     if (array_intersect_key($seen, array_flip($hosts))) update_option('redaksi_id_unlisted', array_diff_key($seen, array_flip($hosts)), false);
     if ($changed && $old['restore_contact']!==$restore_contact) Plugin::log('',$mode,'contact_policy');

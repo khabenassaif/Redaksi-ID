@@ -32,6 +32,8 @@ $save = static function (array $post) {
     return false;
 };
 $previous_rules = get_option('redaksi_id_rules', null);
+// Makes the save's database write of one option row fail (the save writes option rows itself).
+$break_write = static fn(string $name) => static fn($q) => preg_match('/^\s*(?:UPDATE|INSERT)\b/i', $q) && str_contains($q, $GLOBALS['wpdb']->options) && str_contains($q, "'".$name."'") ? 'SELECT broken FROM nowhere' : $q;
 try {
     update_option('redaksi_id_settings', ['mode' => 'redaksi', 'hosts' => [], 'notice' => 'Uji']);
     delete_option('redaksi_id_rules');
@@ -106,10 +108,10 @@ try {
     // $save() returns true only when the handler reached its redirect; a refusal dies before it.
     ok('save.stale_refused', !$save(['settings_rev' => $stale, 'custom_labels' => '', 'custom_fields' => '']) && Plugin::settings()['custom_labels'] === $saved_rules);
     $location = '';
-    $block_write = static fn($new, $old) => $old;
-    add_filter('pre_update_option_redaksi_id_settings', $block_write, 10, 2);
+    $block_write = $break_write('redaksi_id_settings');
+    add_filter('query', $block_write); $suppress = $wpdb->suppress_errors(true);
     $save(['custom_labels' => 'Nomor baru', 'custom_fields' => '']);
-    remove_filter('pre_update_option_redaksi_id_settings', $block_write, 10);
+    remove_filter('query', $block_write); $wpdb->suppress_errors($suppress);
     ok('save.failure_reported', str_contains($location, 'error=save') && !str_contains($location, 'saved=1') && Plugin::settings()['custom_labels'] === $saved_rules);
     $_GET = ['error' => 'save'];
     ob_start(); RedaksiID\dashboard(); $html = ob_get_clean();
@@ -128,12 +130,12 @@ try {
     remove_filter('query', $break);
     $wpdb->suppress_errors($suppress);
     ok('audit.failure_rolls_back', str_contains($location, 'error=save') && $audits() === $n && Plugin::settings()['custom_labels'] === $rules_before && get_option('redaksi_id_rules') === $kept_before);
-    $block_copy = static fn($new, $old) => $old;
-    add_filter('pre_update_option_redaksi_id_rules', $block_copy, 10, 2);
+    $block_copy = $break_write('redaksi_id_rules');
+    add_filter('query', $block_copy); $suppress = $wpdb->suppress_errors(true);
     $location = '';
     $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id']);
-    remove_filter('pre_update_option_redaksi_id_rules', $block_copy, 10);
-    ok('copy.failure_rolls_back', str_contains($location, 'error=save') && Plugin::settings()['custom_labels'] === $rules_before);
+    remove_filter('query', $block_copy); $wpdb->suppress_errors($suppress);
+    ok('copy.failure_rolls_back', str_contains($location, 'error=save') && Plugin::settings()['custom_labels'] === $rules_before && get_option('redaksi_id_rules') === $kept_before);
     ok('audit.one_row_per_change', $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id']) && $save(['custom_labels' => 'Nomor anggota', 'custom_fields' => 'member_id']) && $audits() === $n + 2);
     ok('audit.no_row_without_change', $save(['custom_labels' => 'Nomor anggota', 'custom_fields' => 'member_id']) && $audits() === $n + 2);
     $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id']);
@@ -175,19 +177,29 @@ try {
     $location = '';
     ok('save.stale_lock_taken', $save(['custom_labels' => "Nomor anggota\nNo polis\nNo kartu", 'custom_fields' => 'member_id']) && str_contains($location, 'saved=1') && in_array('No kartu', Plugin::settings()['custom_labels'], true) && $lock() === null);
     $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id']);
-    // Other requests see only a committed save: during the save a second connection still reads the old rules.
+    // Other requests see only a committed save. Just before the rule copy is written (settings already written
+    // in the transaction), a second connection still reads the old rules, and the object cache, which a
+    // persistent cache shares between requests, holds no uncommitted settings.
     $seen_during = null;
-    $peek = static function ($new) use (&$seen_during, $wpdb) {
-        $other = new wpdb(DB_USER, DB_PASSWORD, DB_NAME, DB_HOST);
-        $seen_during = maybe_unserialize($other->get_var($other->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", 'redaksi_id_settings')));
-        $other->close();
-        return $new;
+    $cache_during = [];
+    $peek = static function ($q) use (&$seen_during, &$cache_during, $wpdb) {
+        if ($seen_during === null && preg_match('/^\s*(?:UPDATE|INSERT)\b/i', $q) && str_contains($q, "'redaksi_id_rules'")) {
+            $other = new wpdb(DB_USER, DB_PASSWORD, DB_NAME, DB_HOST);
+            $seen_during = maybe_unserialize($other->get_var($other->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", 'redaksi_id_settings')));
+            $other->close();
+            $all = wp_cache_get('alloptions', 'options');
+            $cache_during = [wp_cache_get('redaksi_id_settings', 'options'), is_array($all) ? ($all['redaksi_id_settings'] ?? false) : false];
+        }
+        return $q;
     };
-    add_filter('pre_update_option_redaksi_id_rules', $peek);
+    add_filter('query', $peek);
     $location = '';
     $save(['custom_labels' => 'Nomor anggota', 'custom_fields' => 'member_id']);
-    remove_filter('pre_update_option_redaksi_id_rules', $peek);
+    remove_filter('query', $peek);
+    $uncached = true;
+    foreach ($cache_during as $cached) if ($cached !== false && (maybe_unserialize($cached)['custom_labels'] ?? null) === ['Nomor anggota']) $uncached = false;
     ok('save.uncommitted_hidden', is_array($seen_during) && $seen_during['custom_labels'] === ['Nomor anggota', 'No polis'] && Plugin::settings()['custom_labels'] === ['Nomor anggota']);
+    ok('save.uncommitted_not_cached', $seen_during !== null && $uncached);
     $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id']);
     // A save whose lock expires while it runs: a newer save takes the lock over and commits settings, rule copy
     // and audit row; the older save then writes nothing and does not undo the newer one.
