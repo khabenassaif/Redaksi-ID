@@ -114,7 +114,9 @@ add_action('admin_post_redaksi_id_save', static function () {
         $done(add_query_arg('error', 'save', $page));
     }
     $changed = $old_raw !== $intended;
-    $saved = $write('redaksi_id_settings', $intended, 'on') && $write('redaksi_id_rules', $copy, 'off');
+    // When the rules stay the same, only the settings row is written: one row write is atomic on any storage
+    // engine, so even a non-transactional options table never shows half a save.
+    $saved = $write('redaksi_id_settings', $intended, 'on') && ($old_copy === $copy || $write('redaksi_id_rules', $copy, 'off'));
     if ($saved && $rules_changed) $saved = Plugin::log('', $mode, 'custom_rules');
     $saved = $saved && $wpdb->query('COMMIT') !== false; // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- see START TRANSACTION.
     if (!$saved) {

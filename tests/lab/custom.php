@@ -112,7 +112,7 @@ try {
     add_filter('query', $block_write); $suppress = $wpdb->suppress_errors(true);
     $save(['custom_labels' => 'Nomor baru', 'custom_fields' => '']);
     remove_filter('query', $block_write); $wpdb->suppress_errors($suppress);
-    ok('save.failure_reported', str_contains($location, 'error=save') && !str_contains($location, 'saved=1') && Plugin::settings()['custom_labels'] === $saved_rules);
+    ok('save.failure_reported', str_contains($location, 'error=save') && !str_contains($location, 'saved=1') && Plugin::settings()['custom_labels'] === $saved_rules && get_option('redaksi_id_rules')['labels'] === $saved_rules);
     $_GET = ['error' => 'save'];
     ob_start(); RedaksiID\dashboard(); $html = ob_get_clean();
     $_GET = [];
@@ -249,6 +249,25 @@ try {
     $wpdb->query("ALTER TABLE $table ENGINE=InnoDB");
     ok('engine.myisam_refuses_rule_change', $refused_rules && Plugin::transactional() === true);
     ok('engine.myisam_other_settings_save', $other_saved);
+    // With a MyISAM options table, a save that leaves the rules alone writes one option row, which is atomic
+    // on any engine; a rule change is still refused.
+    $wpdb->query("ALTER TABLE {$wpdb->options} ENGINE=MyISAM");
+    $writes = [];
+    $count_writes = static function ($q) use (&$writes, $wpdb) {
+        if (preg_match('/^\s*(?:UPDATE|INSERT)\b/i', $q) && str_contains($q, $wpdb->options) && preg_match("/'(redaksi_id_settings|redaksi_id_rules)'/", $q, $m)) $writes[] = $m[1];
+        return $q;
+    };
+    add_filter('query', $count_writes);
+    $location = '';
+    $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id', 'names' => '1']);
+    remove_filter('query', $count_writes);
+    $one_write = str_contains($location, 'saved=1') && $writes === ['redaksi_id_settings'] && Plugin::settings()['names'] === true;
+    $location = '';
+    $save(['custom_labels' => 'Nomor Z', 'custom_fields' => 'member_id']);
+    $rules_refused = str_contains($location, 'error=engine') && Plugin::settings()['custom_labels'] === ['Nomor anggota', 'No polis'];
+    $wpdb->query("ALTER TABLE {$wpdb->options} ENGINE=InnoDB");
+    ok('engine.myisam_options_one_write', $one_write);
+    ok('engine.myisam_options_rules_refused', $rules_refused && Plugin::transactional() === true);
     $_GET = ['error' => 'engine'];
     ob_start(); RedaksiID\dashboard(); $html = ob_get_clean();
     $_GET = [];
