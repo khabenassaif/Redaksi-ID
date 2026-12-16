@@ -62,17 +62,19 @@ plate_end = r"(?![a-z0-9]|[a-z0-9_.!#$%&'*+/=?^`{|}~-]{0,64}@|[a-z0-9_.%+-]{0,64
 value_end = r'(?:$|[;,)\r\n])'
 series = (r"(?:[a-z]{1,3}|[ .-](?!(?:ada|apa|dan|di|dgn|for|ini|is|itu|jam|ke|mau|pas|sdh|tak|the|utk|ya|yg)(?![a-z]|[ \t]*(?:\.|"+value_end+r"))"
   r"|(?:no|hp|wa|kk|sim|nik|ktp|nim|rm|mrn|va|kis|jkn|rek|dob|tgl|bca|bri|bni|bsi|btn|bjb|jln?|gg|dsn|pak|bu|mas|kak|dr|ir|drs|dra|drg|hj?|kh|ust|sdr|sdri|yth|a[./]n)(?![a-z]|[ \t]*\.?[ \t]*"+value_end+r"))[a-z]{1,3})"+plate_end)
-# Six to fifteen more digits mean these are the first digits of a card, phone or ID number.
-# A phone number or sixteen digits after the plate are a value of their own.
-long_number = r'(?![ .-]?(?!(?:08|62[ -]?8))[0-9](?:[ .-]?[0-9]){5,14}(?![ .-]?[0-9]))'
+# The first group of a card, NIK or phone number is not a plate. These are the grouped formats Filter.php knows.
+# Three groups that start with 08 are a phone number of their own.
+long_number = (r'(?![ .-](?!08[0-9]{2}[ .-][0-9]{4}[ .-][0-9]{4}(?![ .-]?[0-9]))[0-9]{4}[ .-][0-9]{4}[ .-][0-9]{4}(?:[ -][0-9]{3})?(?![ .-]?[0-9])'
+  r'|[ -][0-9]{6}[ -][0-9]{5}(?![0-9]))')
+phone_start = r'(?!62[ -]?8(?:[ .-]?[0-9]){7,12}(?![0-9]))'
 # Without a series the number needs three digits, so steel grades such as "plat A36" stay readable.
-plate = r'[a-z]{1,2}[ .-]?(?:[1-9][0-9]{0,3}'+series+r'|[1-9][0-9]{2,3}'+plate_end+long_number+r')'
+plate = r'[a-z]{1,2}[ .-]?(?:[1-9][0-9]{0,3}'+series+r'|'+phone_start+r'[1-9][0-9]{2,3}'+plate_end+long_number+r')'
 # "dr 2019" is usually "dari 2019", so DR with a year needs a label.
 # After a vehicle word only a real region code, four digits and a series count: "Motor CB 150 R" is a model.
 plate_region = r'(?!dr[ .-]?(?:19|20)[0-9]{2}(?![0-9]))(?:a[abdeg]?|b[abdeghklmnp]?|c[cd]|d[abcdeghklmnprstw]?|e[abd]?|[fghlmnrstwz]|k[bhtu]?|p[abgsty]?)'
 vehicle = r'(?:mobil|motor|kendaraan|truk|bus|angkot|taksi)(?:nya|ku)?'
 rules['PLAT'] = (r'(?:'+number+r'(?:plat(?:nya|ku)?(?:[ _-]+(?:nomor|no\.?))?|nopol|tnkb)|(?:no(?:mor)?\.?)[ _-]*(?:pol(?:isi)?\.?|kendaraan)|license[ _-]+plate(?:[ _-]+number)?)(?:[ _-]+'+vehicle+r')?',plate)
-rules['PLAT_KENDARAAN'] = (vehicle+r'(?:[ \t]+[a-z]{2,15}){0,3}',plate_region+r'[ .-]?[1-9][0-9]{3}'+series)
+rules['PLAT_KENDARAAN'] = (vehicle+r'(?:[ \t]+(?!(?:nim|mahasiswa|id|paspor|passport|number|rm|mrn|medi[ks]|record)(?![a-z]))[a-z]{2,15}){0,3}',plate_region+r'[ .-]?[1-9][0-9]{3}'+series)
 # Deliberately avoid ambiguous generic fields like "name", "id", "number", and "type".
 aliases={key.lower():t for t,keys in fields.items() for key in keys.split()}
 critical=['otp','kodeotp','kodeverifikasi','verificationcode','oneTimePassword','pin','pinatm','pintransaksi','cvv','cvc','cvv2','cvc2','securitycode','password','passphrase','passcode','katasandi','apikey','kunciapi','xapikey','secretkey','clientsecret','accesstoken','refreshtoken','sessionid','sessiontoken','tokensesi','authorization','privatekey','bearertoken']

@@ -102,5 +102,10 @@
  ["Nopol B 1234 0812-3456-7890", "Nopol [PLAT_1] [HP_1]"],
  ["Nopol B 1234 +62 812 3456 7890", "Nopol [PLAT_1] [HP_1]"],
  ["Nopol B 1234 20 menit lalu", "Nopol [PLAT_1] 20 menit lalu"],
- ["Nopol B 1234 2 unit", "Nopol [PLAT_1] 2 unit"]
+ ["Nopol B 1234 2 unit", "Nopol [PLAT_1] 2 unit"],
+ ["Nopol B 1234 1234567890", "Nopol [PLAT_1] 1234567890"],
+ ["Nopol A 4111 0812 3456 7890 122", "Nopol A [KARTU_1]"],
+ ["Nopol B 1234 0812 3456 7890", "Nopol [PLAT_1] [HP_1]"],
+ ["Mobil saya NIM: AB-1234-CD", "Mobil saya NIM: [NIM_1]"],
+ ["Motor NIM AB-1234-CD", "Motor NIM [NIM_1]"]
 ]
