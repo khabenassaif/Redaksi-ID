@@ -107,5 +107,13 @@
  ["Nopol A 4111 0812 3456 7890 122", "Nopol A [KARTU_1]"],
  ["Nopol B 1234 0812 3456 7890", "Nopol [PLAT_1] [HP_1]"],
  ["Mobil saya NIM: AB-1234-CD", "Mobil saya NIM: [NIM_1]"],
- ["Motor NIM AB-1234-CD", "Motor NIM [NIM_1]"]
+ ["Motor NIM AB-1234-CD", "Motor NIM [NIM_1]"],
+ ["Nopol A 4111 1111 1111 1111 2", "Nopol A [KARTU_1] 2"],
+ ["Nopol A 4111 1111 1111 1111 2026", "Nopol A [KARTU_1] 2026"],
+ ["Nopol B 4321 0812 3456 7890", "Nopol [PLAT_1] [HP_1]"],
+ ["Mobil diagnosis: B 1234 AB kanker", "Mobil diagnosis: [DIAGNOSIS_1]"],
+ ["Mobil alamat saya B 1234 AB Jalan Mawar", "Mobil alamat saya [ALAMAT_1]"],
+ ["Mobil mahasiswa B 1234 XYZ", "Mobil mahasiswa [PLAT_1]"],
+ ["Mobil nomor induk mahasiswa AB-1234-CD", "Mobil nomor induk mahasiswa [NIM_1]"],
+ ["Mobil: B 1234 XYZ", "Mobil: [PLAT_1]"]
 ]
