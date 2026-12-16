@@ -31,7 +31,9 @@ $save = static function (array $post) {
 try {
     update_option('redaksi_id_settings', ['mode' => 'redaksi', 'hosts' => [], 'notice' => 'Uji']);
     wp_set_current_user(1);
-    add_filter('wp_redirect', static function () { throw new DomainException('redirect'); });
+    $location = '';
+    add_filter('wp_redirect', static function ($to) use (&$location) { $location = $to; throw new DomainException('redirect'); });
+    add_filter('wp_die_handler', static fn() => static function () { throw new DomainException('die'); });
     add_filter('override_load_textdomain', static fn($skip, $domain) => $domain === 'redaksi-id' ? true : $skip, 10, 2);
     unload_textdomain('redaksi-id');
 
@@ -70,7 +72,59 @@ try {
     ok('scanner', str_contains(Plugin::inspect('Nomor anggota: A-12345', true)['output'], '[KUSTOM_1]'));
     ok('api', redaksi_id_redact('ID pelanggan: 9X')['text'] === 'ID pelanggan: [KUSTOM_1]');
 
-    // 4. The settings page shows the saved rules.
+    // 4. Values the rules mark are masked whole, whatever their length or shape.
+    wp_remote_post($url, ['body' => $chat('Nomor anggota: '.str_repeat('x', 300).'; HP 0812-3456-7890')]);
+    ok('label.long_value', $content() === 'Nomor anggota: [KUSTOM_1]; HP [HP_1]');
+    wp_remote_post($url, ['body' => $chat('Nomor anggota: 0812-3456-7890 cabang A-123; halo')]);
+    ok('label.token_prefixed', $content() === 'Nomor anggota: [KUSTOM_1]; halo');
+    wp_remote_post($url, ['body' => $chat('HP: 0812-3456-7890; Nomor anggota: A-1')]);
+    ok('label.after_builtin', $content() === 'HP: [HP_1]; Nomor anggota: [KUSTOM_1]');
+    wp_remote_post($url, ['body' => wp_json_encode(['member_id' => true, 'customer_code' => ['tier' => 'gold', 'vip' => false], 'messages' => [['role' => 'user', 'content' => 'halo']]])]);
+    $body = json_decode((string) $sent, true);
+    ok('field.bool', $body['member_id'] === '[KUSTOM_1]');
+    ok('field.object', $body['customer_code'] === '[KUSTOM_2]' && !str_contains((string) $sent, 'gold'));
+    // Hosts without mbstring can still save rules.
+    $probe = 'require "'.addslashes($argv[1]).'/wp-load.php"; echo json_encode([RedaksiID\\Plugin::rules(["Nomor Anggota","nomor anggota"], false), RedaksiID\\Plugin::rules(["Member_ID"], true)]);';
+    $nomb = shell_exec(escapeshellarg(PHP_BINARY).' -d disable_functions=mb_strtolower -r '.escapeshellarg('$_SERVER["HTTP_HOST"]="localhost"; '.$probe).' 2>&1');
+    ok('rules.no_mbstring', str_ends_with(trim((string) $nomb), '[["Nomor Anggota"],["memberid"]]'));
+
+    // 5. Saving settings: stale forms are refused, absent rule fields are kept, failures are reported.
+    ob_start(); RedaksiID\dashboard(); $form = ob_get_clean();
+    ok('save.rev_rendered', preg_match('/name="settings_rev" value="([a-f0-9]{32})"/', $form, $rev) === 1);
+    $before = Plugin::settings();
+    ok('save.without_rules_kept', $save(['names' => '1']) && Plugin::settings()['custom_labels'] === $before['custom_labels'] && Plugin::settings()['custom_fields'] === $before['custom_fields']);
+    ob_start(); RedaksiID\dashboard(); preg_match('/name="settings_rev" value="([a-f0-9]{32})"/', ob_get_clean(), $rev);
+    $stale = $rev[1];
+    ok('save.current_rev', $save(['settings_rev' => $stale, 'custom_labels' => "Nomor anggota\nID pelanggan\nKode.member\nNo polis", 'custom_fields' => "member_id\nCustomer-Code"]));
+    $saved_rules = Plugin::settings()['custom_labels'];
+    // $save() returns true only when the handler reached its redirect; a refusal dies before it.
+    ok('save.stale_refused', !$save(['settings_rev' => $stale, 'custom_labels' => '', 'custom_fields' => '']) && Plugin::settings()['custom_labels'] === $saved_rules);
+    $location = '';
+    $block_write = static fn($new, $old) => $old;
+    add_filter('pre_update_option_redaksi_id_settings', $block_write, 10, 2);
+    $save(['custom_labels' => 'Nomor baru', 'custom_fields' => '']);
+    remove_filter('pre_update_option_redaksi_id_settings', $block_write, 10);
+    ok('save.failure_reported', str_contains($location, 'error=save') && !str_contains($location, 'saved=1') && Plugin::settings()['custom_labels'] === $saved_rules);
+    $_GET = ['error' => 'save'];
+    ob_start(); RedaksiID\dashboard(); $html = ob_get_clean();
+    $_GET = [];
+    ok('save.failure_shown', str_contains($html, 'notice-error') && str_contains($html, 'were not saved'));
+    // A rule change whose audit row could not be written is recorded on the next visit to the page.
+    $audits = static fn() => (int) $wpdb->get_var("SELECT COUNT(*) FROM $table WHERE event='custom_rules'");
+    $n = $audits();
+    $break = static fn($q) => str_contains($q, 'redaksi_id_log') && str_starts_with(ltrim($q), 'INSERT') ? 'SELECT broken FROM nowhere' : $q;
+    add_filter('query', $break);
+    $suppress = $wpdb->suppress_errors(true);
+    $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id']);
+    remove_filter('query', $break);
+    $wpdb->suppress_errors($suppress);
+    ok('audit.write_failed', $audits() === $n);
+    ob_start(); RedaksiID\dashboard(); ob_end_clean();
+    ok('audit.reconciled', $audits() === $n + 1);
+    ob_start(); RedaksiID\dashboard(); ob_end_clean();
+    ok('audit.once', $audits() === $n + 1);
+
+    // 6. The settings page shows the saved rules.
     ob_start(); RedaksiID\dashboard(); $html = ob_get_clean();
     ok('admin.rendered', str_contains($html, 'name="custom_labels"') && str_contains($html, 'Nomor anggota') && str_contains($html, 'name="custom_fields"'));
     echo json_encode(['scope' => 'local-mock', 'wordpress' => get_bloginfo('version'), 'checks' => count($checks), 'passed' => $checks], JSON_PRETTY_PRINT), "\n";

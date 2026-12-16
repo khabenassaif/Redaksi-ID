@@ -64,6 +64,18 @@ async function page(config,html){
   panel=await type(w.document.getElementById('c'),'email budi@contoh.test');
   assert.ok(panel.textContent.includes('email [EMAIL_1]'));
 
+  // 4b. Same order and numbering as the server: built-in, then labels, then names.
+  ({w,type}=await page({names:true,labels:['Nomor anggota']},'<textarea data-redaksi-preview id="g"></textarea>'));
+  const g=w.document.getElementById('g');
+  panel=await type(g,'Nomor anggota: Budi Santoso hadir');
+  assert.ok(panel.textContent.includes('Nomor anggota: [KUSTOM_1]'),panel.textContent);
+  panel=await type(g,'[KUSTOM_2]; Nomor anggota: A-12345');
+  assert.ok(!panel.hidden && panel.textContent.includes('[KUSTOM_2]; Nomor anggota: [KUSTOM_1]'),panel.textContent);
+  panel=await type(g,'Nomor anggota: '+'x'.repeat(300)+'; HP 0812-3456-7890');
+  assert.ok(panel.textContent.includes('Nomor anggota: [KUSTOM_1]; HP [HP_1]'),'long value');
+  panel=await type(g,'Nomor anggota: 0812-3456-7890 cabang A-123; halo');
+  assert.ok(panel.textContent.includes('Nomor anggota: [KUSTOM_1]; halo'),panel.textContent);
+
   // 5. A field inside a flex row (AI Engine puts the send button beside it) gets the panel
   // below the whole row, not squeezed into it. A column layout is left alone.
   ({w,type}=await page({},'<div class="mwai-input" id="row" style="display:flex;flex-direction:row"><div class="mwai-input-text" style="display:flex"><textarea id="e"></textarea></div><button>Send</button></div>'

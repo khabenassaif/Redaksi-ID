@@ -79,13 +79,13 @@ Settings > Redaksi-ID has a self-test box. Paste a fictional message and Redaksi
 
 = Live preview for visitors =
 
-Optional and off by default. When it is on and the plugin is in Redaction mode, visitors see a short note under the chat field while they type: how many personal data items will be masked and how the message will look. It works with the chat fields of AI Engine and AI Puffer, and with any field that has the `data-redaksi-preview` attribute. You can also enter your own CSS selector.
+Optional and off by default. When it is on and the plugin is in Redaction mode, visitors see a short note under the chat field while they type: how many personal data items were found and how the message looks with them masked. The note says plainly that the preview cannot confirm how that chat sends the message, because the browser cannot see which AI service the chat uses or the current mode. It works with the chat fields of AI Engine and AI Puffer, and with any field that has the `data-redaksi-preview` attribute. You can also enter your own CSS selector.
 
 The preview runs only in the visitor's browser. It never changes the field and sends nothing; the server still masks the real request. It is not loaded in Monitor mode, because that mode forwards the original data.
 
 = Custom rules =
 
-Add data that only your site uses, such as a member number. Each line in Labels is a label: the value after "label:" is replaced with a [KUSTOM_n] token. Each line in JSON field names is a field: the whole value of that field is masked. Labels are matched literally, not as patterns. Up to 20 of each are kept, and changes are recorded in the log.
+Add data that only your site uses, such as a member number. Each line in Labels is a label: the value after "label:" is replaced with a [KUSTOM_n] token. Each line in JSON field names is a field: the whole value of that field is masked, including true/false values, lists and objects. A label value is masked whole up to the next semicolon or line break, at any length, even if part of it was already recognized as other data. Labels are matched literally, not as patterns. Up to 20 of each are kept, and changes are recorded in the log. If a log row cannot be written, it is written the next time the settings page opens. A settings form opened before someone else saved is refused, so it cannot undo their rules.
 
 = For developers =
 
@@ -162,8 +162,9 @@ Adds detection of unlabelled accounts, addresses and names, refusal reasons, war
 == Changelog ==
 
 = 0.5.0 =
-* Live preview for visitors (off by default): a note under the chat field shows what will be masked while they type. Runs in the browser only, only in Redaction mode.
-* Custom rules: your own labels and JSON field names become [KUSTOM_n] tokens. Literal matching, up to 20 each, changes logged.
+* Live preview for visitors (off by default): a note under the chat field shows which personal data was found while they type. Runs in the browser only, only in Redaction mode, and does not claim to confirm how the chat sends the message.
+* Custom rules: your own labels and JSON field names become [KUSTOM_n] tokens, whole values of any length or shape. Literal matching, up to 20 each, changes logged.
+* Settings: a stale form is refused, a failed save is reported instead of "Settings saved", and a form without the rule fields keeps the stored rules.
 * `redaksi_id_redact()`, the `redaksi_id_redact` filter and the `redaksi-id/v1/redact` REST route let other plugins mask text. They fail closed when a message would be held.
 
 = 0.4.0 =

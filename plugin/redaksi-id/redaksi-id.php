@@ -130,11 +130,27 @@ final class Plugin {
             } elseif (!preg_match('~^[\p{L}\p{N}][\p{L}\p{N} ._/-]{1,39}$~uD', $line)) {
                 continue;
             }
-            $key = mb_strtolower($line, 'UTF-8');
+            // mbstring is optional on WordPress hosts.
+            $key = function_exists('mb_strtolower') ? mb_strtolower($line, 'UTF-8') : strtolower($line);
             if (!isset($out[$key])) $out[$key] = $line;
             if (count($out) === 20) break;
         }
         return array_values($out);
+    }
+    /** Fingerprint of the custom rules, to tell whether their last change has an audit row. */
+    public static function rules_hash(array $settings): string {
+        return md5((string) wp_json_encode([$settings['custom_labels'], $settings['custom_fields']]));
+    }
+    /** Record a custom-rule change whose audit row is missing (for example after a failed insert). */
+    public static function audit_rules(): void {
+        $s = self::settings();
+        $hash = self::rules_hash($s);
+        $done = get_option('redaksi_id_rules_audit', self::rules_hash(['custom_labels' => [], 'custom_fields' => []]));
+        if ($done !== $hash && self::log('', $s['mode'], 'custom_rules')) update_option('redaksi_id_rules_audit', $hash, false);
+    }
+    /** Fingerprint of the stored settings, sent with the form so a stale form cannot overwrite newer settings. */
+    public static function settings_rev(): string {
+        return md5((string) wp_json_encode(get_option('redaksi_id_settings', [])));
     }
     public static function custom(array $settings): array {
         return ['labels' => $settings['custom_labels'], 'fields' => $settings['custom_fields']];
@@ -182,10 +198,11 @@ final class Plugin {
             'selector' => $s['preview_selector'],
             'names' => $s['names'],
             'labels' => $s['custom_labels'],
-            'one' => __('1 personal data item will be masked before sending.', 'redaksi-id'),
+            'one' => __('1 personal data item found in your message.', 'redaksi-id'),
             /* translators: %d: number of items, more than one */
-            'other' => __('%d personal data items will be masked before sending.', 'redaksi-id'),
-            'note' => __('Preview in your browser. Nothing is sent until you press send.', 'redaksi-id'),
+            'other' => __('%d personal data items found in your message.', 'redaksi-id'),
+            // The browser cannot see where this chat sends the message or the current mode, so it promises nothing.
+            'note' => __('Checked in your browser only. The site masks recognized data before it reaches the AI services it covers, but this preview cannot confirm that for this chat. Leave out what you do not need to share.', 'redaksi-id'),
         ]) . ';', 'before');
     }
     public static function rest_routes(): void {
@@ -239,13 +256,14 @@ final class Plugin {
     public static function notice(): string {
         return __('Your question is processed by an AI service that may be outside Indonesia. Avoid entering personal data such as a national ID, phone number or card number.', 'redaksi-id');
     }
-    public static function log(string $host, string $mode, string $event, array $counts = [], string $reason = ''): void {
+    /** Write one audit row; returns whether it was stored. */
+    public static function log(string $host, string $mode, string $event, array $counts = [], string $reason = ''): bool {
         global $wpdb;
         // Constrain all fields at the database boundary, including external calls.
         if (!in_array($event, ['mode','request','filter_error','response_error','transport','input_guard','output_guard','contact_policy','name_policy','custom_rules'], true)
-            || !in_array($mode, ['monitor','redaksi'], true)) return;
+            || !in_array($mode, ['monitor','redaksi'], true)) return false;
         if ($host !== '' && (!filter_var($host,FILTER_VALIDATE_DOMAIN,FILTER_FLAG_HOSTNAME)
-            || !in_array($host, array_merge(self::HOSTS,self::settings()['hosts']), true))) return;
+            || !in_array($host, array_merge(self::HOSTS,self::settings()['hosts']), true))) return false;
         $counts = array_filter(array_intersect_key($counts,array_flip(Policy::TYPES)),
             static fn($v) => is_int($v) && $v > 0);
         $row = ['waktu'=>current_time('mysql',true),'host'=>$host,'mode'=>$mode,
@@ -260,6 +278,7 @@ final class Plugin {
         }
         if (!$saved) update_option('redaksi_id_log_failed',1,false);
         elseif (get_option('redaksi_id_log_failed')) delete_option('redaksi_id_log_failed');
+        return (bool) $saved;
     }
     public static function request(array $args, string $url): array {
         $host = strtolower(rtrim((string)wp_parse_url($url, PHP_URL_HOST),'.'));

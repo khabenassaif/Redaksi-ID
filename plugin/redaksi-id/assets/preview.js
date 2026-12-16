@@ -19,20 +19,33 @@
 	var labels = (config.labels || []).map(function (label) {
 		return String(label).trim().split(/[ _-]+/).filter(Boolean).map(escapeRegExp).join('[ _-]+');
 	}).filter(Boolean);
-	var labelRule = labels.length ? new RegExp('(^|[^\\p{L}\\p{N}_])((?:' + labels.join('|') + ')[ \\t]*[:=][ \\t]*)(?!\\[[A-Z]+_\\d+)([^\\r\\n;]{1,200}?)(?=[ \\t]*(?:[;\\r\\n]|$))', 'giu') : null;
+	// The whole value up to the next semicolon or line break, at any length, unless an earlier pass
+	// already turned the entire value into one token (same rule as Filter.php).
+	var labelRule = labels.length ? new RegExp('(^|[^\\p{L}\\p{N}_])((?:' + labels.join('|') + ')[ \\t]*[:=][ \\t]*)(?!\\[[A-Z]+_\\d+\\][ \\t]*(?:[;\\r\\n]|$))([^\\r\\n;]*[^\\s;])', 'giu') : null;
 
+	// Same order as the server: built-in data, then the site's labels, then names.
 	function mask(text) {
-		var out = config.names ? engine.hybridRedact(text).masked : engine.redact(text).masked;
+		var out = engine.redact(text).masked;
 		if (labelRule) {
-			var used = out.match(/\[KUSTOM_(\d+)\]/g) || [];
-			var next = used.length;
+			// Token numbers already in the text are skipped, as Filter::reserve() does.
+			var taken = {};
+			(text + ' ' + out).replace(/\[KUSTOM_(\d+)\]/gi, function (all, n) {
+				taken[n] = true;
+				return all;
+			});
+			var next = 0;
+			var values = {};
 			out = out.replace(labelRule, function (all, before, label, value) {
-				var clean = value.replace(/\s+$/, '');
-				next += 1;
-				return before + label + '[KUSTOM_' + next + ']' + value.slice(clean.length);
+				if (!values[value]) {
+					do {
+						next += 1;
+					} while (taken[next]);
+					values[value] = '[KUSTOM_' + next + ']';
+				}
+				return before + label + values[value];
 			});
 		}
-		return out;
+		return config.names ? engine.hybridRedact(out).masked : out;
 	}
 
 	function count(original, masked) {

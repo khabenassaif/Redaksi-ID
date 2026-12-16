@@ -13,8 +13,12 @@ add_action('admin_menu',static function () {
 add_action('admin_post_redaksi_id_save', static function () {
     if (!current_user_can('manage_options')) wp_die(esc_html__('Access denied.', 'redaksi-id'));
     check_admin_referer('redaksi_id_save');
-    foreach (['mode','notice','hosts'] as $key) {
+    foreach (['mode','notice','hosts','custom_labels','custom_fields','settings_rev'] as $key) {
         if (isset($_POST[$key]) && !is_string($_POST[$key])) wp_die(esc_html__('Access denied.', 'redaksi-id'));
+    }
+    // A form opened before someone else saved would silently undo their change, custom rules included.
+    if (isset($_POST['settings_rev']) && !hash_equals(Plugin::settings_rev(), sanitize_key(wp_unslash($_POST['settings_rev'])))) {
+        wp_die(esc_html__('These settings were changed in another session after you opened this page. Reload the page and make your change again.', 'redaksi-id'));
     }
     $old = Plugin::settings();
     $mode = isset($_POST['mode']) ? sanitize_key(wp_unslash($_POST['mode'])) : '';
@@ -34,16 +38,23 @@ add_action('admin_post_redaksi_id_save', static function () {
     $confirm_monitor=$mode==='monitor';
     $restore_contact=$mode==='redaksi' && isset($_POST['restore_contact']) && sanitize_key(wp_unslash($_POST['restore_contact']))==='1';
     $names=isset($_POST['names']) && sanitize_key(wp_unslash($_POST['names']))==='1';
-    $custom_labels=Plugin::rules(explode("\n",sanitize_textarea_field(wp_unslash($_POST['custom_labels'] ?? ''))),false);
+    // A form without the rule fields (for example from an older version) keeps the stored rules.
+    $custom_labels=isset($_POST['custom_labels']) ? Plugin::rules(explode("\n",sanitize_textarea_field(wp_unslash($_POST['custom_labels']))),false) : $old['custom_labels'];
     $preview=isset($_POST['preview']) && sanitize_key(wp_unslash($_POST['preview']))==='1';
     $preview_selector=sanitize_text_field(wp_unslash($_POST['preview_selector'] ?? ''));
-    $custom_fields=Plugin::rules(explode("\n",sanitize_textarea_field(wp_unslash($_POST['custom_fields'] ?? ''))),true);
-    $changed = update_option('redaksi_id_settings',compact('mode','hosts','notice','restore_contact','confirm_monitor','names','custom_labels','custom_fields','preview','preview_selector'));
+    $custom_fields=isset($_POST['custom_fields']) ? Plugin::rules(explode("\n",sanitize_textarea_field(wp_unslash($_POST['custom_fields']))),true) : $old['custom_fields'];
+    $intended = compact('mode','hosts','notice','restore_contact','confirm_monitor','names','custom_labels','custom_fields','preview','preview_selector');
+    $changed = update_option('redaksi_id_settings',$intended);
+    // update_option() returns false both for "no change" and for a failed write; only the stored value tells them apart.
+    if (get_option('redaksi_id_settings') !== $intended) {
+        wp_safe_redirect(add_query_arg('error','save',admin_url('options-general.php?page=redaksi-id')));
+        exit;
+    }
     $seen = (array) get_option('redaksi_id_unlisted', []);
     if (array_intersect_key($seen, array_flip($hosts))) update_option('redaksi_id_unlisted', array_diff_key($seen, array_flip($hosts)), false);
     if ($changed && $old['restore_contact']!==$restore_contact) Plugin::log('',$mode,'contact_policy');
     if ($changed && $old['names']!==$names) Plugin::log('',$mode,'name_policy');
-    if ($changed && ($old['custom_labels']!==$custom_labels || $old['custom_fields']!==$custom_fields)) Plugin::log('',$mode,'custom_rules');
+    Plugin::audit_rules();
     if ($changed && $old['mode'] !== $mode) Plugin::log('',$mode,'mode');
     wp_safe_redirect(add_query_arg('saved',1,admin_url('options-general.php?page=redaksi-id')));
     exit;
@@ -52,6 +63,8 @@ add_action('admin_post_redaksi_id_save', static function () {
 function dashboard(): void {
     global $wpdb;
     if (!current_user_can('manage_options')) return;
+    // A rule change whose audit row could not be written is recorded now.
+    Plugin::audit_rules();
     $settings = Plugin::settings();
     $scan = null;
     $scan_default = 'Halo, saya Budi Santoso. NIK 3273014508060001, HP 0812-3456-7890, email budi@contoh.test. Transfer ke BCA 1234567890 a.n. Budi Santoso, alamat Jl. Merdeka No. 10.';
@@ -87,10 +100,13 @@ function dashboard(): void {
     <?php endforeach; ?>
     <?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display flag set by our own redirect after a nonce-checked save.
     if (isset($_GET['saved'])): ?><div class="notice notice-success"><p><?php esc_html_e('Settings saved.','redaksi-id'); ?></p></div><?php endif; ?>
+    <?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display flag set by our own redirect after a nonce-checked save.
+    if (isset($_GET['error']) && sanitize_key(wp_unslash($_GET['error'])) === 'save'): ?><div class="notice notice-error"><p><?php esc_html_e('The settings were not saved. The previous settings, including custom rules, are still in effect. Try again.','redaksi-id'); ?></p></div><?php endif; ?>
     <?php if (get_option('redaksi_id_log_failed')): ?><div class="notice notice-error"><p><?php esc_html_e('Some events could not be saved. Check the log table.','redaksi-id'); ?></p></div><?php endif; ?>
     <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
         <input type="hidden" name="action" value="redaksi_id_save">
         <?php wp_nonce_field('redaksi_id_save'); ?>
+        <input type="hidden" name="settings_rev" value="<?php echo esc_attr(Plugin::settings_rev()); ?>">
         <fieldset>
             <legend><h2><?php esc_html_e('Protection mode','redaksi-id'); ?></h2></legend>
             <p><label><input type="radio" name="mode" value="redaksi" <?php checked($settings['mode'],'redaksi'); ?>> <?php esc_html_e('Redaction replaces data with tokens. Requests stop if filtering fails.','redaksi-id'); ?></label></p>
@@ -107,7 +123,7 @@ function dashboard(): void {
         <p><label><input type="checkbox" name="restore_contact" value="1" <?php checked($settings['restore_contact']); ?>> <?php esc_html_e('Allow recovery of a single email address or phone number from the last visitor message.', 'redaksi-id'); ?></label></p>
         <p class="description"><?php esc_html_e('Leave this off for maximum privacy. When enabled, only one email or phone token can be recovered as the entire final response. All other types stay masked.', 'redaksi-id'); ?></p>
         <h2><?php esc_html_e('Live preview for visitors','redaksi-id'); ?></h2>
-        <p><label><input type="checkbox" name="preview" value="1" <?php checked($settings['preview']); ?>> <?php esc_html_e('Show visitors which personal data will be masked while they type in the chat field.', 'redaksi-id'); ?></label></p>
+        <p><label><input type="checkbox" name="preview" value="1" <?php checked($settings['preview']); ?>> <?php esc_html_e('Show visitors which personal data Redaksi-ID recognizes while they type in the chat field.', 'redaksi-id'); ?></label></p>
         <p class="description"><?php esc_html_e('Runs only in the visitor\'s browser and only in Redaction mode. The field is not changed; masking still happens on the server.', 'redaksi-id'); ?></p>
         <p><label for="rid-selector"><?php esc_html_e('Chat fields (CSS selector). Leave empty for AI Engine, AI Puffer and fields with the data-redaksi-preview attribute.', 'redaksi-id'); ?></label>
         <input id="rid-selector" class="large-text code" type="text" name="preview_selector" maxlength="300" value="<?php echo esc_attr($settings['preview_selector']===Plugin::PREVIEW_SELECTOR ? '' : $settings['preview_selector']); ?>" placeholder="<?php echo esc_attr(Plugin::PREVIEW_SELECTOR); ?>"></p>

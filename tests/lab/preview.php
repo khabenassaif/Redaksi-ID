@@ -40,6 +40,8 @@ try {
     ok('on.footer', (int) $r['footer'] === 1);
     ok('on.config', is_array($r['config']) && $r['config']['selector'] === Plugin::PREVIEW_SELECTOR
         && $r['config']['names'] === false && $r['config']['labels'] === ['Nomor anggota'] && str_contains($r['config']['other'], '%d'));
+    // The panel reports local detection; it must not promise how this chat sends the message.
+    ok('on.honest_wording', str_contains($r['config']['note'], 'cannot confirm') && !str_contains($r['config']['other'], 'will be masked'));
 
     // 3. Monitor mode forwards original data, so a "will be masked" preview would be wrong.
     $r = $front(['mode' => 'monitor', 'confirm_monitor' => true, 'preview' => true]);

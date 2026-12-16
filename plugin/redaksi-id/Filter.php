@@ -31,7 +31,9 @@ REGEX;
             $words = preg_split('/[ _-]+/u', trim((string) $label), -1, PREG_SPLIT_NO_EMPTY);
             if ($words) $labels[] = implode('[ _-]+', array_map(static fn($w) => preg_quote($w, '~'), $words));
         }
-        if ($labels) $this->labels = '~(?<![\p{L}\p{N}_])((?:'.implode('|', $labels).')[ \t]*[:=][ \t]*)(?!\[[A-Z]+_\d+)([^\r\n;]{1,200}?)(?=[ \t]*(?:[;\r\n]|$))~iu';
+        // The whole value up to the next semicolon or line break, at any length. It is skipped only
+        // when an earlier pass already turned the entire value into one token.
+        if ($labels) $this->labels = '~(?<![\p{L}\p{N}_])((?:'.implode('|', $labels).')[ \t]*[:=][ \t]*)(?!\[[A-Z]+_\d+(?:_[a-p]{32})?\][ \t]*(?:[;\r\n]|$))([^\r\n;]*[^\s;])~iu';
         foreach ((array) ($custom['fields'] ?? []) as $field) $this->fields[self::key((string) $field)] = 'KUSTOM';
         if ($scoped) $this->suffix = '_' . strtr(bin2hex(random_bytes(16)),'0123456789','ghijklmnop');
     }
@@ -130,7 +132,7 @@ REGEX;
         },$text,-1,$unused,PREG_OFFSET_CAPTURE);
         if($out===null)throw new \RuntimeException('regex');
         if($this->labels){
-            $out=preg_replace_callback($this->labels,fn($m)=>$m[1].$this->token('KUSTOM',rtrim($m[2])).substr($m[2],strlen(rtrim($m[2]))),$out);
+            $out=preg_replace_callback($this->labels,fn($m)=>$m[1].$this->token('KUSTOM',$m[2]),$out);
             if($out===null)throw new \RuntimeException('regex');
         }
         return $this->people?$this->names($out):$out;
@@ -158,6 +160,15 @@ REGEX;
     private function walk($node, string $operation, int $depth = 0, string $field = '') {
         if ($depth > 64 || ++$this->nodes > 20000) throw new \RuntimeException('depth');
         if (is_string($node) && ($this->bytes += strlen($node)) > 1048576) throw new \RuntimeException('size');
+        // A field the site owner marked is masked whole, whatever its shape: true/false, a list or an object.
+        if ($operation === 'redact' && isset($this->fields[$field]) && !isset(Policy::FIELDS[$field])) {
+            if (is_bool($node)) return $this->token('KUSTOM', $node ? 'true' : 'false');
+            if ((is_array($node) || $node instanceof \stdClass) && (array) $node !== []) {
+                $json = json_encode($node, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+                if ($json === false) throw new \RuntimeException('unsupported');
+                return $this->token('KUSTOM', $json);
+            }
+        }
         if (is_array($node) || $node instanceof \stdClass) {
             if (is_object($node)) $node = clone $node;
             foreach ($node as $k => $v) {
