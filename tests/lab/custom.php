@@ -143,7 +143,7 @@ try {
     // Protocol fields cannot be custom fields, and discarded lines are reported.
     $location = '';
     $save(['custom_labels' => "Nomor anggota\nNo polis\na*b", 'custom_fields' => "member_id\nstream\ntool_choice\nnamä"]);
-    ok('fields.protocol_refused', Plugin::settings()['custom_fields'] === ['memberid'] && Plugin::rules(['stream', 'Model', 'messages', 'member_id'], true) === ['memberid']);
+    ok('fields.protocol_refused', Plugin::settings()['custom_fields'] === ['memberid'] && Plugin::rules(['stream', 'Model', 'messages', 'member_id', 'presence_penalty', 'top_k', 'seed', 'reasoning_effort', 'system_instruction'], true) === ['memberid']);
     ok('save.discarded_reported', str_contains($location, 'discarded=4'));
     $_GET = ['saved' => '1', 'discarded' => '4'];
     ob_start(); RedaksiID\dashboard(); $html = ob_get_clean();
@@ -172,7 +172,34 @@ try {
     ok('lock.foreign_kept', Plugin::lock() === null && (Plugin::unlock('mine:1') || true) && str_starts_with((string) $lock(), 'other:'));
     $wpdb->update($wpdb->options, ['option_value' => 'other:'.(time() - 120)], ['option_name' => 'redaksi_id_save_lock']);
     wp_cache_delete('redaksi_id_save_lock', 'options');
-    ok('save.stale_lock_taken', $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id']) && $lock() === null);
+    $location = '';
+    ok('save.stale_lock_taken', $save(['custom_labels' => "Nomor anggota\nNo polis\nNo kartu", 'custom_fields' => 'member_id']) && str_contains($location, 'saved=1') && in_array('No kartu', Plugin::settings()['custom_labels'], true) && $lock() === null);
+    $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id']);
+    // Other requests see only a committed save: during the save a second connection still reads the old rules.
+    $seen_during = null;
+    $peek = static function ($new) use (&$seen_during, $wpdb) {
+        $other = new wpdb(DB_USER, DB_PASSWORD, DB_NAME, DB_HOST);
+        $seen_during = maybe_unserialize($other->get_var($other->prepare("SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", 'redaksi_id_settings')));
+        $other->close();
+        return $new;
+    };
+    add_filter('pre_update_option_redaksi_id_rules', $peek);
+    $location = '';
+    $save(['custom_labels' => 'Nomor anggota', 'custom_fields' => 'member_id']);
+    remove_filter('pre_update_option_redaksi_id_rules', $peek);
+    ok('save.uncommitted_hidden', is_array($seen_during) && $seen_during['custom_labels'] === ['Nomor anggota', 'No polis'] && Plugin::settings()['custom_labels'] === ['Nomor anggota']);
+    $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id']);
+    // A save whose expired lock was taken over by another request writes nothing.
+    $steal = static function ($pre) use ($wpdb) {
+        $wpdb->update($wpdb->options, ['option_value' => 'other:'.time()], ['option_name' => 'redaksi_id_save_lock']);
+        return $pre;
+    };
+    add_filter('pre_option_redaksi_id_rules', $steal);
+    $location = '';
+    $save(['custom_labels' => 'Nomor X', 'custom_fields' => '']);
+    remove_filter('pre_option_redaksi_id_rules', $steal);
+    ok('save.lost_lock_writes_nothing', str_contains($location, 'error=save') && Plugin::settings()['custom_labels'] === ['Nomor anggota', 'No polis'] && str_starts_with((string) $lock(), 'other:'));
+    $wpdb->delete($wpdb->options, ['option_name' => 'redaksi_id_save_lock']); wp_cache_delete('redaksi_id_save_lock', 'options');
     $mine = Plugin::lock();
     ok('lock.exclusive', is_string($mine) && Plugin::lock() === null);
     Plugin::unlock($mine);
@@ -181,7 +208,8 @@ try {
     $current = get_option('redaksi_id_settings');
     delete_option('redaksi_id_settings');
     Plugin::install();
-    ok('install.fresh_drops_old_rules', get_option('redaksi_id_rules', null) === null && Plugin::settings()['custom_labels'] === []);
+    ok('install.fresh_drops_old_rules', get_option('redaksi_id_rules', null) === null && Plugin::settings()['custom_labels'] === []
+        && array_key_exists('custom_labels', (array) get_option('redaksi_id_settings')) && array_key_exists('custom_fields', (array) get_option('redaksi_id_settings')));
     update_option('redaksi_id_settings', $current);
     update_option('redaksi_id_rules', ['labels' => ['Nomor anggota', 'No polis'], 'fields' => ['memberid']], false);
     // A save by an older version drops the rule keys; the kept copy restores them.

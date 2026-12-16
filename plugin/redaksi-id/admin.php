@@ -77,20 +77,39 @@ add_action('admin_post_redaksi_id_save', static function () {
     $old_raw = get_option('redaksi_id_settings', null);
     $old_copy = get_option('redaksi_id_rules', null);
 
-    // The settings, the copy of the rules kept for older versions, and the audit row of a rule change
-    // are saved together: if one fails, the earlier ones are put back and the page says so.
+    // The settings, the copy of the rules kept for older versions and the audit row of a rule change are
+    // committed in one database transaction: other requests keep reading the previous settings until the
+    // commit, and a failure rolls all three back. Under the transaction the lock row is read FOR UPDATE,
+    // so a save whose expired lock was taken over by another request writes nothing.
     // update_option() returns false both for "no change" and for a failed write; only the stored value tells them apart.
-    $changed = update_option('redaksi_id_settings', $intended);
-    $saved = get_option('redaksi_id_settings') === $intended;
+    $stored = static function (string $name) {
+        wp_cache_delete('alloptions', 'options');
+        wp_cache_delete($name, 'options');
+        return get_option($name, null);
+    };
+    global $wpdb;
+    $wpdb->query('START TRANSACTION'); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- groups the settings, rule copy and audit writes.
+    // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- locks the lock row for this transaction.
+    $saved = $wpdb->get_var($wpdb->prepare("SELECT option_value FROM %i WHERE option_name = 'redaksi_id_save_lock' FOR UPDATE", $wpdb->options)) === $lock;
+    $changed = false;
+    if ($saved) {
+        $changed = update_option('redaksi_id_settings', $intended);
+        $saved = $stored('redaksi_id_settings') === $intended;
+    }
     if ($saved) {
         update_option('redaksi_id_rules', $copy, false);
-        $saved = get_option('redaksi_id_rules') === $copy;
+        $saved = $stored('redaksi_id_rules') === $copy;
     }
     if ($saved && $rules_changed) $saved = Plugin::log('', $mode, 'custom_rules');
+    $saved = $saved && $wpdb->query('COMMIT') !== false; // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- see START TRANSACTION.
     if (!$saved) {
-        if ($old_raw === null) delete_option('redaksi_id_settings'); else update_option('redaksi_id_settings', $old_raw);
-        if ($old_copy === null) delete_option('redaksi_id_rules'); else update_option('redaksi_id_rules', $old_copy, false);
-        $done(add_query_arg('error', 'save', $page));
+        $wpdb->query('ROLLBACK'); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- see START TRANSACTION.
+        // Tables without transactions (MyISAM) need the old values written back.
+        if ($stored('redaksi_id_settings') !== $old_raw) { if ($old_raw === null) delete_option('redaksi_id_settings'); else update_option('redaksi_id_settings', $old_raw); }
+        if ($stored('redaksi_id_rules') !== $old_copy) { if ($old_copy === null) delete_option('redaksi_id_rules'); else update_option('redaksi_id_rules', $old_copy, false); }
+        // Say that the previous settings are in effect only if that is what is stored now.
+        $restored = $stored('redaksi_id_settings') === $old_raw && $stored('redaksi_id_rules') === $old_copy;
+        $done(add_query_arg('error', $restored ? 'save' : 'partial', $page));
     }
     $seen = (array) get_option('redaksi_id_unlisted', []);
     if (array_intersect_key($seen, array_flip($hosts))) update_option('redaksi_id_unlisted', array_diff_key($seen, array_flip($hosts)), false);
@@ -144,6 +163,8 @@ function dashboard(): void {
         _n('%d line was not a valid rule and was discarded.', '%d lines were not valid rules and were discarded.', $discarded, 'redaksi-id'), $discarded)); ?></p></div><?php endif; ?>
     <?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display flag set by our own redirect after a nonce-checked save.
     if (isset($_GET['error']) && sanitize_key(wp_unslash($_GET['error'])) === 'save'): ?><div class="notice notice-error"><p><?php esc_html_e('The settings were not saved. The previous settings, including custom rules, are still in effect. Try again.','redaksi-id'); ?></p></div><?php endif; ?>
+    <?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display flag set by our own redirect after a nonce-checked save.
+    if (isset($_GET['error']) && sanitize_key(wp_unslash($_GET['error'])) === 'partial'): ?><div class="notice notice-error"><p><?php esc_html_e('The settings were not saved, and the stored settings may now differ from both the old and the new values. Reload this page and check every setting, including custom rules.','redaksi-id'); ?></p></div><?php endif; ?>
     <?php if (get_option('redaksi_id_log_failed')): ?><div class="notice notice-error"><p><?php esc_html_e('Some events could not be saved. Check the log table.','redaksi-id'); ?></p></div><?php endif; ?>
     <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
         <input type="hidden" name="action" value="redaksi_id_save">

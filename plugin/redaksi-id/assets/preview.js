@@ -122,11 +122,11 @@
 	// Chat plugins often clear or replace the field after sending, without an input event.
 	// While a panel is visible, check its field twice a second so the copy goes with the draft.
 	var watched = new WeakMap();
+	var shown = new WeakMap();
 	function watch(field) {
 		if (watched.get(field)) {
 			return;
 		}
-		var shown = field.value;
 		var timer = window.setInterval(function () {
 			var panel = panels.get(field);
 			if (!field.isConnected) {
@@ -134,10 +134,9 @@
 					panel.remove();
 				}
 				panels.delete(field);
-			} else if (panel && !panel.hidden && field.value === shown) {
+			} else if (panel && !panel.hidden && field.value === shown.get(field)) {
 				return;
 			} else if (panel && !panel.hidden) {
-				shown = field.value;
 				update(field);
 				return;
 			}
@@ -149,6 +148,8 @@
 
 	function update(field) {
 		var original = String(field.value || '');
+		// The text the panel was last computed from, so the watcher can tell when the field changes.
+		shown.set(field, field.value);
 		var panel = panelFor(field);
 		if (original.trim() === '' || original.length > 20000) {
 			hide(panel);

@@ -25,7 +25,7 @@ final class Plugin {
     public const LOG_DAYS = 90;
     public const VERSION = '0.5.0';
     /** Request controls and message structure: masking them would change what the request does, not hide data. */
-    public const PROTOCOL_FIELDS = ['stream','streamoptions','tools','toolchoice','functions','functioncall','paralleltoolcalls','model','messages','role','type','content','contents','parts','input','system','n','temperature','topp','maxtokens','maxoutputtokens','stop','responseformat','generationconfig'];
+    public const PROTOCOL_FIELDS = ['stream','streamoptions','tools','toolchoice','functions','functioncall','paralleltoolcalls','model','messages','role','type','content','contents','parts','input','system','n','temperature','topp','topk','maxtokens','maxoutputtokens','maxcompletiontokens','stop','stopsequences','responseformat','generationconfig','presencepenalty','frequencypenalty','seed','logprobs','toplogprobs','logitbias','user','metadata','store','reasoning','reasoningeffort','thinking','modalities','audio','prediction','servicetier','candidatecount','safetysettings','systeminstruction','instructions','previousresponseid','truncation','include','toolconfig','cachedcontent'];
     /** Chat fields of AI Engine and AI Puffer, plus any field the site owner marks with data-redaksi-preview. */
     public const PREVIEW_SELECTOR = '.mwai-input textarea, .mwai-input-text textarea, textarea.aipkit_chat_input_field, [data-redaksi-preview]';
     /** Request paths that look like a chat or generation API, used only to warn about unlisted hosts. */
@@ -47,10 +47,11 @@ final class Plugin {
             PRIMARY KEY  (id),
             KEY waktu (waktu)
         ) " . $wpdb->get_charset_collate() . ';');
-        // A fresh installation (no settings yet) does not adopt the rule copy of a deleted one.
+        // A fresh installation (no settings yet) does not adopt the rule copy of a deleted one: its settings
+        // carry empty rule keys, so settings() never falls back to the copy, even if deleting it fails.
         if (get_option('redaksi_id_settings', null) === null) delete_option('redaksi_id_rules');
         // No notice is stored: settings() supplies the default in the language of each request.
-        add_option('redaksi_id_settings', ['mode'=>'redaksi','hosts'=>[]]);
+        add_option('redaksi_id_settings', ['mode'=>'redaksi','hosts'=>[],'custom_labels'=>[],'custom_fields'=>[]]);
         // dbDelta() does not report a failed ALTER; a later load retries while the version stays old.
         if (self::has_reason()) update_option('redaksi_id_db', self::DB_VERSION, false);
         self::schedule();

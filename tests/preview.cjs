@@ -86,6 +86,12 @@ async function page(config,html){
   g.value='';
   await sleep(900);
   assert.ok(panel.hidden && panel.textContent.indexOf('0812')===-1,'cleared field hides and empties the panel');
+  // After the visitor changes the text, a later scripted clear is still noticed.
+  panel=await type(g,'HP 0812-3456-7890');
+  panel=await type(g,'email budi@contoh.test');
+  g.value='';
+  await sleep(900);
+  assert.ok(panel.hidden,'clear after a later edit');
   panel=await type(g,'HP 0812-3456-7890');
   g.remove();
   await sleep(900);

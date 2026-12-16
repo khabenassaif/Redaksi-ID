@@ -9,7 +9,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-16T12:30:55+00:00\n"
+"POT-Creation-Date: 2026-12-16T12:49:03+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: redaksi-id\n"
@@ -45,84 +45,84 @@ msgstr ""
 msgid "Another save of these settings is in progress. Wait a moment, reload the page and try again."
 msgstr ""
 
-#: admin.php:119
+#: admin.php:138
 msgid "Streaming"
 msgstr ""
 
-#: admin.php:119
+#: admin.php:138
 msgid "Function calls"
 msgstr ""
 
-#: admin.php:119
+#: admin.php:138
 msgid "Access secret"
 msgstr ""
 
-#: admin.php:119
+#: admin.php:138
 msgid "Risky instruction"
 msgstr ""
 
-#: admin.php:119
+#: admin.php:138
 msgid "Active content"
 msgstr ""
 
-#: admin.php:119
+#: admin.php:138
 msgid "Unsupported format"
 msgstr ""
 
-#: admin.php:119
+#: admin.php:138
 msgid "Too large"
 msgstr ""
 
-#: admin.php:119
+#: admin.php:138
 msgid "Filter error"
 msgstr ""
 
-#: admin.php:122
+#: admin.php:141
 msgid "Message blocked"
 msgstr ""
 
-#: admin.php:122
+#: admin.php:141
 msgid "Response blocked"
 msgstr ""
 
-#: admin.php:122
+#: admin.php:141
 msgid "Contact recovery changed"
 msgstr ""
 
-#: admin.php:122
+#: admin.php:141
 msgid "Name detection changed"
 msgstr ""
 
-#: admin.php:122
+#: admin.php:141
 msgid "Custom rules changed"
 msgstr ""
 
-#: admin.php:122
+#: admin.php:141
 msgid "Transport rejected"
 msgstr ""
 
-#: admin.php:122
+#: admin.php:141
 msgid "Request"
 msgstr ""
 
-#: admin.php:122
+#: admin.php:141
 msgid "Mode change"
 msgstr ""
 
-#: admin.php:122
+#: admin.php:141
 msgid "Filter failed"
 msgstr ""
 
-#: admin.php:122
+#: admin.php:141
 msgid "Restoration failed"
 msgstr ""
 
-#: admin.php:127
+#: admin.php:146
 msgid "Monitor is active. Original messages are forwarded and AI responses are unrestricted. Use Redaction for public chats."
 msgstr ""
 
 #. translators: %d: number of refused requests
-#: admin.php:132
+#: admin.php:151
 #, php-format
 msgid "%d request in the last 24 hours was refused because of streaming or function calls. Visitors see a message that the chatbot is not set up. Turn off streaming and external functions in the chatbot plugin settings."
 msgid_plural "%d requests in the last 24 hours were refused because of streaming or function calls. Visitors see a message that the chatbot is not set up. Turn off streaming and external functions in the chatbot plugin settings."
@@ -130,259 +130,263 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: 1: host name, 2: date and time
-#: admin.php:137
+#: admin.php:156
 #, php-format
 msgid "A request that looks like an AI API call went to %1$s, which is not registered, so it was not filtered (last seen %2$s). If the site uses this AI service, add it to Additional hosts."
 msgstr ""
 
-#: admin.php:140
+#: admin.php:159
 msgid "Settings saved."
 msgstr ""
 
 #. translators: %d: number of lines
-#: admin.php:144
+#: admin.php:163
 #, php-format
 msgid "%d line was not a valid rule and was discarded."
 msgid_plural "%d lines were not valid rules and were discarded."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin.php:146
+#: admin.php:165
 msgid "The settings were not saved. The previous settings, including custom rules, are still in effect. Try again."
 msgstr ""
 
-#: admin.php:147
-msgid "Some events could not be saved. Check the log table."
-msgstr ""
-
-#: admin.php:153
-msgid "Protection mode"
-msgstr ""
-
-#: admin.php:154
-msgid "Redaction replaces data with tokens. Requests stop if filtering fails."
-msgstr ""
-
-#: admin.php:155
-msgid "Monitor records only types and counts. The original data still goes to the AI service."
-msgstr ""
-
-#: admin.php:157
-msgid "Redaction keeps tokens masked, rejects recognized high-risk instructions and restricts function calls and streaming. Monitor disables message and response protection."
-msgstr ""
-
-#: admin.php:158
-msgid "Sensitive data coverage"
-msgstr ""
-
-#: admin.php:159
-msgid "Redaction recognizes 18 data types. Label names, addresses, dates of birth, family cards, passports, driver licenses, student IDs, bank and virtual accounts, health insurance, medical record numbers and diagnoses. Follow each Indonesian label with a colon and separate fields with a semicolon or line break."
-msgstr ""
-
-#: admin.php:160
-msgid "Without a label, Redaksi also recognizes account numbers after a bank name, street addresses with a house or block number, and names after a form of address or a self-introduction when name detection is on."
-msgstr ""
-
-#: admin.php:161
-msgid "Redaction holds messages and replies with recognized one-time codes, PINs, CVV codes, passwords, API keys or session tokens. Use synthetic data. Unlabelled values can be missed."
-msgstr ""
-
-#: admin.php:163
-msgid "Mask unlabelled names, for example after Bapak, Ibu, a.n. or a self-introduction."
-msgstr ""
-
-#: admin.php:164
-msgid "Turn this off if visitors often ask about public figures, because their names can be masked too. Name detection applies only to outgoing messages, not AI replies."
-msgstr ""
-
-#: admin.php:165
-msgid "Allow recovery of a single email address or phone number from the last visitor message."
-msgstr ""
-
-#: admin.php:166
-msgid "Leave this off for maximum privacy. When enabled, only one email or phone token can be recovered as the entire final response. All other types stay masked."
-msgstr ""
-
 #: admin.php:167
-msgid "Live preview for visitors"
+msgid "The settings were not saved, and the stored settings may now differ from both the old and the new values. Reload this page and check every setting, including custom rules."
 msgstr ""
 
 #: admin.php:168
-msgid "Show visitors which personal data Redaksi-ID recognizes while they type in the chat field."
-msgstr ""
-
-#: admin.php:169
-msgid "Runs only in the visitor's browser and only in Redaction mode. The field is not changed; masking still happens on the server."
-msgstr ""
-
-#: admin.php:170
-msgid "Chat fields (CSS selector). Leave empty for AI Engine, AI Puffer and fields with the data-redaksi-preview attribute."
-msgstr ""
-
-#: admin.php:172
-msgid "Custom rules"
-msgstr ""
-
-#: admin.php:173
-msgid "Add data that only your site uses, such as a member number. One per line, up to 20 each. Values are masked as KUSTOM. Words are matched literally; patterns are not supported."
+msgid "Some events could not be saved. Check the log table."
 msgstr ""
 
 #: admin.php:174
-msgid "Labels: the value after the label and a colon or equals sign is masked, up to the next semicolon or line break."
+msgid "Protection mode"
+msgstr ""
+
+#: admin.php:175
+msgid "Redaction replaces data with tokens. Requests stop if filtering fails."
 msgstr ""
 
 #: admin.php:176
-msgid "JSON field names: the whole value of these fields is masked."
+msgid "Monitor records only types and counts. The original data still goes to the AI service."
 msgstr ""
 
 #: admin.php:178
-msgid "Lines that do not fit are discarded when you save, and the page says how many. A label has 2 to 40 letters, digits, spaces, dots, slashes, underscores or hyphens and starts with a letter or digit. A JSON field name has 2 to 40 ASCII letters (a to z) or digits once spaces, dots, underscores and hyphens are removed. Request controls such as stream, model or messages cannot be custom fields."
+msgid "Redaction keeps tokens masked, rejects recognized high-risk instructions and restricts function calls and streaming. Monitor disables message and response protection."
 msgstr ""
 
 #: admin.php:179
-msgid "Destination hosts"
+msgid "Sensitive data coverage"
+msgstr ""
+
+#: admin.php:180
+msgid "Redaction recognizes 18 data types. Label names, addresses, dates of birth, family cards, passports, driver licenses, student IDs, bank and virtual accounts, health insurance, medical record numbers and diagnoses. Follow each Indonesian label with a colon and separate fields with a semicolon or line break."
 msgstr ""
 
 #: admin.php:181
-msgid "Additional hosts, one per line. Example api.example.com"
+msgid "Without a label, Redaksi also recognizes account numbers after a bank name, street addresses with a house or block number, and names after a form of address or a self-introduction when name detection is on."
 msgstr ""
 
-#: admin.php:183
-msgid "Visitor notice"
+#: admin.php:182
+msgid "Redaction holds messages and replies with recognized one-time codes, PINs, CVV codes, passwords, API keys or session tokens. Use synthetic data. Unlabelled values can be missed."
 msgstr ""
 
 #: admin.php:184
-msgid "Place this shortcode near the AI message field."
+msgid "Mask unlabelled names, for example after Bapak, Ibu, a.n. or a self-introduction."
+msgstr ""
+
+#: admin.php:185
+msgid "Turn this off if visitors often ask about public figures, because their names can be masked too. Name detection applies only to outgoing messages, not AI replies."
 msgstr ""
 
 #: admin.php:186
-msgid "Save settings"
+msgid "Allow recovery of a single email address or phone number from the last visitor message."
+msgstr ""
+
+#: admin.php:187
+msgid "Leave this off for maximum privacy. When enabled, only one email or phone token can be recovered as the entire final response. All other types stay masked."
 msgstr ""
 
 #: admin.php:188
-msgid "Self-test"
+msgid "Live preview for visitors"
 msgstr ""
 
 #: admin.php:189
-msgid "Paste a fictional message to see what Redaction would mask. It runs on this site and is never sent or logged."
+msgid "Show visitors which personal data Redaksi-ID recognizes while they type in the chat field."
+msgstr ""
+
+#: admin.php:190
+msgid "Runs only in the visitor's browser and only in Redaction mode. The field is not changed; masking still happens on the server."
+msgstr ""
+
+#: admin.php:191
+msgid "Chat fields (CSS selector). Leave empty for AI Engine, AI Puffer and fields with the data-redaksi-preview attribute."
 msgstr ""
 
 #: admin.php:193
-msgid "Message to check"
+msgid "Custom rules"
+msgstr ""
+
+#: admin.php:194
+msgid "Add data that only your site uses, such as a member number. One per line, up to 20 each. Values are masked as KUSTOM. Words are matched literally; patterns are not supported."
 msgstr ""
 
 #: admin.php:195
-msgid "Check message"
+msgid "Labels: the value after the label and a colon or equals sign is masked, up to the next semicolon or line break."
+msgstr ""
+
+#: admin.php:197
+msgid "JSON field names: the whole value of these fields is masked."
 msgstr ""
 
 #: admin.php:199
+msgid "Lines that do not fit are discarded when you save, and the page says how many. A label has 2 to 40 letters, digits, spaces, dots, slashes, underscores or hyphens and starts with a letter or digit. A JSON field name has 2 to 40 ASCII letters (a to z) or digits once spaces, dots, underscores and hyphens are removed. Request controls such as stream, model or messages cannot be custom fields."
+msgstr ""
+
+#: admin.php:200
+msgid "Destination hosts"
+msgstr ""
+
+#: admin.php:202
+msgid "Additional hosts, one per line. Example api.example.com"
+msgstr ""
+
+#: admin.php:204
+msgid "Visitor notice"
+msgstr ""
+
+#: admin.php:205
+msgid "Place this shortcode near the AI message field."
+msgstr ""
+
+#: admin.php:207
+msgid "Save settings"
+msgstr ""
+
+#: admin.php:209
+msgid "Self-test"
+msgstr ""
+
+#: admin.php:210
+msgid "Paste a fictional message to see what Redaction would mask. It runs on this site and is never sent or logged."
+msgstr ""
+
+#: admin.php:214
+msgid "Message to check"
+msgstr ""
+
+#: admin.php:216
+msgid "Check message"
+msgstr ""
+
+#: admin.php:220
 msgid "This message would be held and not sent."
 msgstr ""
 
 #. translators: %d: number of masked items
-#: admin.php:203
+#: admin.php:224
 #, php-format
 msgid "%d item masked."
 msgid_plural "%d items masked."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin.php:204
+#: admin.php:225
 msgid "No personal data was recognized in this text."
 msgstr ""
 
-#: admin.php:208
+#: admin.php:229
 msgid "Masked result"
 msgstr ""
 
-#: admin.php:212
+#: admin.php:233
 msgid "Data flow log"
 msgstr ""
 
-#: admin.php:213
+#: admin.php:234
 msgid "Only requests through the WordPress HTTP API are logged. Token restoration requires a complete response without streaming."
 msgstr ""
 
 #. translators: %d: number of days
-#: admin.php:216
+#: admin.php:237
 #, php-format
 msgid "Log rows older than %d days are deleted automatically every day."
 msgstr ""
 
-#: admin.php:219
+#: admin.php:240
 msgid "Site time"
 msgstr ""
 
-#: admin.php:219
+#: admin.php:240
 msgid "Event"
 msgstr ""
 
-#: admin.php:219
+#: admin.php:240
 msgid "Host"
 msgstr ""
 
-#: admin.php:219
+#: admin.php:240
 msgid "Type and count"
 msgstr ""
 
-#: admin.php:219
+#: admin.php:240
 msgid "Reason"
 msgstr ""
 
-#: admin.php:219
+#: admin.php:240
 msgid "Mode"
 msgstr ""
 
-#: admin.php:222
+#: admin.php:243
 msgid "No requests yet."
 msgstr ""
 
-#: admin.php:235
+#: admin.php:256
 msgid "Newer"
 msgstr ""
 
-#: admin.php:235
+#: admin.php:256
 msgid "Older"
 msgstr ""
 
-#: redaksi-id.php:222
+#: redaksi-id.php:223
 msgid "1 personal data item found in your message."
 msgstr ""
 
 #. translators: %d: number of items, more than one
-#: redaksi-id.php:224
+#: redaksi-id.php:225
 #, php-format
 msgid "%d personal data items found in your message."
 msgstr ""
 
-#: redaksi-id.php:226
+#: redaksi-id.php:227
 msgid "Checked in your browser only. The site masks recognized data before it reaches the AI services it covers, but this preview cannot confirm that for this chat. Leave out what you do not need to share."
 msgstr ""
 
-#: redaksi-id.php:247
+#: redaksi-id.php:248
 msgid "Your message contains a code or access secret such as an OTP, PIN, CVV or password. Remove it and send again."
 msgstr ""
 
-#: redaksi-id.php:248
+#: redaksi-id.php:249
 msgid "Your message contains an instruction that is not allowed. Change it and send again."
 msgstr ""
 
-#: redaksi-id.php:250
+#: redaksi-id.php:251
 msgid "This chatbot is not set up for privacy filtering, so your message was not sent. Contact the site owner."
 msgstr ""
 
-#: redaksi-id.php:251
+#: redaksi-id.php:252
 msgid "Your message is too long to check. Shorten it and send again."
 msgstr ""
 
-#: redaksi-id.php:252
+#: redaksi-id.php:253
 msgid "Filtering failed. Your request was not sent."
 msgstr ""
 
-#: redaksi-id.php:284
+#: redaksi-id.php:285
 msgid "Your question is processed by an AI service that may be outside Indonesia. Avoid entering personal data such as a national ID, phone number or card number."
 msgstr ""
 
-#: redaksi-id.php:410
+#: redaksi-id.php:411
 msgid "Response blocked by the privacy policy."
 msgstr ""
