@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Redaksi-ID 0.2.0\n"
+"Project-Id-Version: Redaksi-ID 0.3.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "X-Domain: redaksi-id\n"
 
@@ -165,4 +165,95 @@ msgstr ""
 
 #: admin.php
 msgid "Pesan dan balasan yang terdeteksi memuat OTP, PIN, CVV, kata sandi, kunci API atau token sesi ditahan di mode Redaksi. Hindari memasukkan data asli. Pola tanpa label bisa luput."
+msgstr ""
+
+#: admin.php
+msgid "Deteksi nama diubah"
+msgstr ""
+
+#: admin.php
+msgid "Tanpa label, Redaksi juga mengenali nomor rekening setelah nama bank, alamat jalan yang memuat nomor rumah atau blok, dan nama setelah sapaan atau perkenalan diri bila deteksi nama aktif."
+msgstr ""
+
+#: admin.php
+msgid "Samarkan nama tanpa label, misalnya setelah Bapak, Ibu, a.n. atau perkenalan diri."
+msgstr ""
+
+#: admin.php
+msgid "Matikan jika pengunjung sering bertanya tentang tokoh publik, karena nama mereka juga bisa disamarkan. Deteksi nama hanya berlaku pada pesan keluar, bukan balasan AI."
+msgstr ""
+
+#: redaksi-id.php
+msgid "Pesan memuat kode atau rahasia akses seperti OTP, PIN, CVV atau kata sandi. Hapus bagian itu lalu kirim ulang."
+msgstr ""
+
+#: redaksi-id.php
+msgid "Pesan memuat instruksi yang tidak diizinkan. Ubah pesan lalu kirim ulang."
+msgstr ""
+
+#: redaksi-id.php
+msgid "Chatbot ini belum diatur untuk penyaringan privasi, jadi pesan tidak dikirim. Hubungi pengelola situs."
+msgstr ""
+
+#: redaksi-id.php
+msgid "Pesan terlalu panjang untuk diperiksa. Persingkat lalu kirim ulang."
+msgstr ""
+
+#: admin.php
+msgid "Streaming"
+msgstr ""
+
+#: admin.php
+msgid "Pemanggilan fungsi"
+msgstr ""
+
+#: admin.php
+msgid "Rahasia akses"
+msgstr ""
+
+#: admin.php
+msgid "Instruksi berisiko"
+msgstr ""
+
+#: admin.php
+msgid "Konten aktif"
+msgstr ""
+
+#: admin.php
+msgid "Format tidak didukung"
+msgstr ""
+
+#: admin.php
+msgid "Terlalu besar"
+msgstr ""
+
+#: admin.php
+msgid "Galat filter"
+msgstr ""
+
+#: admin.php
+msgid "Alasan"
+msgstr ""
+
+#: admin.php
+#, php-format
+msgid "%d permintaan dalam 24 jam terakhir ditolak karena streaming atau pemanggilan fungsi. Pengunjung melihat pesan bahwa chatbot belum diatur. Matikan streaming dan fungsi eksternal di pengaturan plugin chatbot."
+msgstr ""
+
+#: admin.php
+#, php-format
+msgid "Ada permintaan mirip API AI ke %1$s yang belum terdaftar, sehingga tidak disaring (terakhir %2$s). Jika itu layanan AI yang dipakai situs, tambahkan ke Host tambahan."
+msgstr ""
+
+#: admin.php
+#, php-format
+msgid "Baris log yang lebih tua dari %d hari dihapus otomatis setiap hari."
+msgstr ""
+
+#: admin.php
+msgid "Redaksi-ID menolak permintaan karena streaming atau pemanggilan fungsi, atau menemukan host AI yang belum terdaftar."
+msgstr ""
+
+#: admin.php
+msgid "Buka pengaturan"
 msgstr ""

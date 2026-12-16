@@ -1,7 +1,7 @@
 'use strict';
 // The model sees only local context and phrase shape, never a dictionary of people.
 const personContext=(()=>{
-  const skip=/^(?:Besok|Kemarin|Nanti|Hari|Tadi|Kini|Lalu|Tolong|Hubungi|Mohon|Undang|Temui|Sapa|Bersama|Kepada|Pak|Bu|Bapak|Ibu|Kak|Saudara|Dari|Untuk|Di|Pada|Saya|Nama|Sore|Pagi|Siang|Malam|Setelah|Sebelum|Selamat|Halo|Hai|Tomorrow|Yesterday|Today|Tonight|Later|Please|Contact|Invite|Meet|Ask|Dear|Hello|Hi|Professor|Mr|Ms|Mrs|From|With|At|On|By|To|Call|Email|Thanks|Peserta|Pasien|Mahasiswa|Dosen|Student|Patient|Narasumber|Ketua|Dokter)$/u;
+  const skip=/^(?:Besok|Kemarin|Nanti|Hari|Tadi|Kini|Lalu|Tolong|Hubungi|Mohon|Undang|Temui|Sapa|Bersama|Kepada|Pak|Bu|Bapak|Ibu|Kak|Saudara|Dari|Untuk|Di|Pada|Saya|Nama|Sore|Pagi|Siang|Malam|Setelah|Sebelum|Selamat|Halo|Hai|Tomorrow|Yesterday|Today|Tonight|Later|Please|Contact|Invite|Meet|Ask|Dear|Hello|Hi|Professor|Mr|Ms|Mrs|From|With|At|On|By|To|Call|Email|Thanks|Peserta|Pasien|Mahasiswa|Dosen|Student|Patient|Narasumber|Ketua|Dokter|Presiden|Wakil|Menteri|Gubernur|Bupati|Walikota|Wali|Rektor|Dekan|Direktur|Jenderal|Panglima)$/u;
   const nonPerson=/^(?:universitas|university|institute|institut|kampus|politeknik|college|school|sekolah|rumah|hotel|kota|kabupaten|jalan|gedung|ruang|provinsi|departemen|laboratorium|kelas|pusat|museum|taman|toko|kantor|kecamatan|fakultas|bank|klinik|daerah|stasiun|tim|komunitas|seminar|rapat|workshop|konferensi|festival|pameran|diskusi|acara|hari|bulan|tahun|jadwal|data|kartu|nomor|surat|judul|dokumen|laporan|buku|tugas|proyek|program|aplikasi|sistem|portal|room|office|city|hospital|clinic|campus|team|project|conference|meeting|group|report|indonesia|senin|selasa|rabu|kamis|jumat|sabtu|minggu|monday|tuesday|wednesday|thursday|friday|saturday|sunday)$/u;
   function features(left,candidate,right){
     const a=left.toLowerCase().match(/\p{L}+/gu)||[],b=right.toLowerCase().match(/\p{L}+/gu)||[],c=candidate.toLowerCase().split(/[ \t]+/);
@@ -27,7 +27,7 @@ const personContext=(()=>{
       const tokens=phrase.split(/[ \t]+/);let k=0;
       while(k<tokens.length&&skip.test(tokens[k]))k++;
       if(tokens.length-k<2||tokens.length-k>4)return phrase;
-      const offset=phrase.indexOf(tokens[k]),value=phrase.slice(offset);
+      const offset=phrase.split(/([ \t]+)/).slice(0,2*k).join('').length,value=phrase.slice(offset);
       const prefix=text.slice(Math.max(0,start+offset-65),start+offset).split(/[.!?;\n]/).at(-1);
       const suffix=text.slice(start+phrase.length,start+phrase.length+62).split(/[.!?;\n]/)[0];
       if(!classify(prefix,value,suffix))return phrase;

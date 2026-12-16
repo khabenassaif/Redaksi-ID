@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Redaksi-ID
  * Description: Saring data pribadi pada permintaan AI melalui WordPress HTTP API.
- * Version: 0.2.0
+ * Version: 0.3.0
  * Requires at least: 6.5
  * Requires PHP: 8.0
  * License: GPL v2 or later
@@ -17,6 +17,13 @@ require_once __DIR__ . '/Guard.php';
 
 final class Plugin {
     public const HOSTS = ['api.openai.com','api.anthropic.com','generativelanguage.googleapis.com'];
+    /** Bump when the log table changes; Plugin::upgrade() runs dbDelta for older installations. */
+    public const DB_VERSION = '3';
+    /** Fixed words only, so the log never holds message content. */
+    public const REASONS = ['stream','tools','secret','policy','active','format','size','error'];
+    public const LOG_DAYS = 90;
+    /** Request paths that look like a chat or generation API, used only to warn about unlisted hosts. */
+    private const AI_PATH = '~(?:/chat/completions|/v1/completions|/v1/messages|/v1/responses|:(?:stream)?generatecontent)(?:/|$)~i';
     private static array $maps = [];
 
     public static function install(): void {
@@ -30,15 +37,90 @@ final class Plugin {
             mode varchar(10) NOT NULL,
             event varchar(18) NOT NULL,
             counts text NOT NULL,
-            PRIMARY KEY  (id)
+            reason varchar(12) NOT NULL DEFAULT '',
+            PRIMARY KEY  (id),
+            KEY waktu (waktu)
         ) " . $wpdb->get_charset_collate() . ';');
         add_option('redaksi_id_settings', ['mode'=>'redaksi','hosts'=>[],'notice'=>self::notice()]);
+        // dbDelta() does not report a failed ALTER; a later load retries while the version stays old.
+        if (self::has_reason()) update_option('redaksi_id_db', self::DB_VERSION, false);
+        self::schedule();
+    }
+    private static function has_reason(): bool {
+        global $wpdb;
+        return (bool) $wpdb->get_var($wpdb->prepare('SHOW COLUMNS FROM %i LIKE %s', $wpdb->prefix.'redaksi_id_log', 'reason'));
+    }
+    /** Activation does not run on plugin updates, so check the table version and the cleanup job on each load. */
+    public static function upgrade(): void {
+        if (get_option('redaksi_id_db') !== self::DB_VERSION) self::install();
+        else self::schedule();
+    }
+    private static function schedule(): void {
+        if (!wp_next_scheduled('redaksi_id_prune')) wp_schedule_event(time() + HOUR_IN_SECONDS, 'daily', 'redaksi_id_prune');
+    }
+    public static function deactivate(): void {
+        wp_clear_scheduled_hook('redaksi_id_prune');
+    }
+    public static function log_days(): int {
+        return max(1, (int) apply_filters('redaksi_id_log_days', self::LOG_DAYS));
+    }
+    /** Remove log rows older than the retention period, in bounded batches. */
+    public static function prune(): void {
+        global $wpdb;
+        $cutoff = gmdate('Y-m-d H:i:s', time() - self::log_days() * DAY_IN_SECONDS);
+        for ($i = 0; $i < 20; $i++) {
+            $deleted = $wpdb->query($wpdb->prepare('DELETE FROM %i WHERE waktu < %s LIMIT 5000', $wpdb->prefix.'redaksi_id_log', $cutoff));
+            if (!$deleted || $deleted < 5000) break;
+        }
+    }
+    /** Remember an unlisted host that received an AI-looking request. Host name and time only. */
+    private static function unlisted(string $host, string $url): void {
+        if (!preg_match(self::AI_PATH, (string) wp_parse_url($url, PHP_URL_PATH))) return;
+        if (!filter_var($host, FILTER_VALIDATE_DOMAIN, FILTER_FLAG_HOSTNAME)) return;
+        $seen = (array) get_option('redaksi_id_unlisted', []);
+        if (isset($seen[$host]) && time() - (int) $seen[$host] < HOUR_IN_SECONDS) return;
+        $seen[$host] = time();
+        arsort($seen);
+        update_option('redaksi_id_unlisted', array_slice($seen, 0, 10, true), false);
+    }
+    /** Requests refused in the last 24 hours because the AI plugin streams or declares functions. */
+    public static function blocked_recent(): int {
+        global $wpdb;
+        return (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE event = 'input_guard' AND reason IN ('stream','tools') AND waktu > %s",
+            $wpdb->prefix.'redaksi_id_log', gmdate('Y-m-d H:i:s', time() - DAY_IN_SECONDS)));
+    }
+    /** Unlisted hosts seen in the last 30 days that are still not registered. host => timestamp */
+    public static function unlisted_hosts(array $settings): array {
+        $seen = array_diff_key((array) get_option('redaksi_id_unlisted', []), array_flip(array_merge(self::HOSTS, $settings['hosts'])));
+        return array_filter($seen, static fn($t) => time() - (int) $t < 30 * DAY_IN_SECONDS);
+    }
+    private static function reason(\Throwable $error): string {
+        $m = $error->getMessage();
+        if ($error instanceof \DomainException) {
+            if ($m === 'action') return 'tools';
+            return in_array($m, ['stream','tools','secret','policy','active'], true) ? $m : 'error';
+        }
+        if ($error instanceof \JsonException || in_array($m, ['format','unicode','unsupported'], true)) return 'format';
+        return in_array($m, ['size','depth','limit'], true) ? 'size' : 'error';
+    }
+    /** What the visitor sees. Never includes the detected value. */
+    public static function message(string $reason): string {
+        switch ($reason) {
+            case 'secret': return __('Pesan memuat kode atau rahasia akses seperti OTP, PIN, CVV atau kata sandi. Hapus bagian itu lalu kirim ulang.', 'redaksi-id');
+            case 'policy': return __('Pesan memuat instruksi yang tidak diizinkan. Ubah pesan lalu kirim ulang.', 'redaksi-id');
+            case 'stream': case 'tools': case 'transport':
+                return __('Chatbot ini belum diatur untuk penyaringan privasi, jadi pesan tidak dikirim. Hubungi pengelola situs.', 'redaksi-id');
+            case 'size': return __('Pesan terlalu panjang untuk diperiksa. Persingkat lalu kirim ulang.', 'redaksi-id');
+            default: return __('Penyaringan gagal. Permintaan tidak dikirim.', 'redaksi-id');
+        }
     }
     public static function settings(): array {
-        $s = (array)get_option('redaksi_id_settings', []) + ['mode'=>'redaksi','hosts'=>[],'notice'=>self::notice()];
+        $s = (array)get_option('redaksi_id_settings', []) + ['mode'=>'redaksi','hosts'=>[],'notice'=>self::notice(),'names'=>true];
         if ($s['mode'] !== 'monitor') $s['mode'] = 'redaksi';
         if (!is_array($s['hosts'])) $s['hosts'] = [];
         $s['restore_contact'] = ($s['restore_contact']??false) === true;
+        // Installations from before 0.3.0 have no key and get the name pass.
+        $s['names'] = $s['names'] !== false;
         // Legacy Monitor installations need explicit reconfirmation after the safety upgrade.
         if ($s['mode']==='monitor' && ($s['confirm_monitor']??false)!==true) $s['mode']='redaksi';
         return $s;
@@ -46,25 +128,35 @@ final class Plugin {
     public static function notice(): string {
         return __('Pertanyaan Anda diproses oleh layanan AI yang mungkin berada di luar Indonesia. Hindari memasukkan data pribadi seperti NIK, nomor HP, atau nomor kartu.', 'redaksi-id');
     }
-    public static function log(string $host, string $mode, string $event, array $counts = []): void {
+    public static function log(string $host, string $mode, string $event, array $counts = [], string $reason = ''): void {
         global $wpdb;
         // Constrain all fields at the database boundary, including external calls.
-        if (!in_array($event, ['mode','request','filter_error','response_error','transport','input_guard','output_guard','contact_policy'], true)
+        if (!in_array($event, ['mode','request','filter_error','response_error','transport','input_guard','output_guard','contact_policy','name_policy'], true)
             || !in_array($mode, ['monitor','redaksi'], true)) return;
         if ($host !== '' && (!filter_var($host,FILTER_VALIDATE_DOMAIN,FILTER_FLAG_HOSTNAME)
             || !in_array($host, array_merge(self::HOSTS,self::settings()['hosts']), true))) return;
         $counts = array_filter(array_intersect_key($counts,array_flip(Policy::TYPES)),
             static fn($v) => is_int($v) && $v > 0);
-        $saved = $wpdb->insert($wpdb->prefix . 'redaksi_id_log', [
-            'waktu'=>current_time('mysql',true),'host'=>$host,'mode'=>$mode,
-            'event'=>$event,'counts'=>wp_json_encode($counts)
-        ]);
+        $row = ['waktu'=>current_time('mysql',true),'host'=>$host,'mode'=>$mode,
+            'event'=>$event,'counts'=>wp_json_encode($counts),
+            'reason'=>in_array($reason, self::REASONS, true) ? $reason : ''];
+        $table = $wpdb->prefix . 'redaksi_id_log';
+        $saved = $wpdb->insert($table, $row);
+        // Table from 0.2.0 whose upgrade has not succeeded yet: keep the event, drop only the reason.
+        if (!$saved && get_option('redaksi_id_db') !== self::DB_VERSION) {
+            unset($row['reason']);
+            $saved = $wpdb->insert($table, $row);
+        }
         if (!$saved) update_option('redaksi_id_log_failed',1,false);
+        elseif (get_option('redaksi_id_log_failed')) delete_option('redaksi_id_log_failed');
     }
     public static function request(array $args, string $url): array {
         $host = strtolower(rtrim((string)wp_parse_url($url, PHP_URL_HOST),'.'));
         $settings = self::settings();
-        if (!in_array($host, array_merge(self::HOSTS, $settings['hosts']), true)) return $args;
+        if (!in_array($host, array_merge(self::HOSTS, $settings['hosts']), true)) {
+            self::unlisted($host, $url);
+            return $args;
+        }
         $mode = $settings['mode'];
         // Apply transport policy even when Monitor passes the unmodified body.
         unset($args['_redaksi_id'], $args['_redaksi_stop'], $args['_redaksi_guard']);
@@ -93,15 +185,16 @@ final class Plugin {
         }
         if (!$safe) {
             self::log($host,$mode,'transport');
-            return ['_redaksi_stop'=>true,'body'=>'','headers'=>[]] + $args;
+            return ['_redaksi_stop'=>'transport','body'=>'','headers'=>[]] + $args;
         }
         $original = $args;
         try {
             $protect=$mode==='redaksi';
             $recover=$protect && $settings['restore_contact'];
-            $filter = new Filter($recover);
+            $filter = new Filter($recover, $settings['names']);
             $body = $args['body'] ?? null;
-            if ($encoded || (is_string($body) && strlen($body)>1048576)) throw new \RuntimeException('format');
+            if ($encoded) throw new \RuntimeException('format');
+            if (is_string($body) && strlen($body)>1048576) throw new \RuntimeException('size');
             if ($protect && $body!==null && $body!=='') {
                 if (!empty($args['stream']) || preg_match('~:streamGenerateContent(?:/|$)~i',(string)wp_parse_url($url,PHP_URL_PATH)))
                     throw new \DomainException('stream');
@@ -123,17 +216,19 @@ final class Plugin {
             self::log($host,$mode,'request',$filter->counts());
         } catch (\Throwable $error) {
             unset(self::$maps[$args['_redaksi_id'] ?? ''], $args['_redaksi_id']);
-            self::log($host,$mode,$error instanceof \DomainException?'input_guard':'filter_error');
+            $reason = self::reason($error);
+            self::log($host,$mode,$error instanceof \DomainException?'input_guard':'filter_error',[],$reason);
             if ($mode === 'monitor') return $original;
             // Fail closed. Clear the outgoing body even before the preflight filter.
             $args['body'] = '';
             $args['headers'] = [];
-            $args['_redaksi_stop'] = true;
+            $args['_redaksi_stop'] = $reason;
         }
         return $args;
     }
     public static function before($pre, array $args) {
-        if (!empty($args['_redaksi_stop'])) return new \WP_Error('redaksi_id',__('Penyaringan gagal. Permintaan tidak dikirim.', 'redaksi-id'));
+        $stop = $args['_redaksi_stop'] ?? '';
+        if (!empty($stop)) return new \WP_Error('redaksi_id', self::message(is_string($stop) ? $stop : 'error'));
         return $pre === false ? false : self::response($pre,$args);
     }
     public static function response($response, array $args) {
@@ -154,7 +249,7 @@ final class Plugin {
                     $response['http_response']->set_data($filtered);
             }
         } catch (\Throwable $error) {
-            self::log($host,'redaksi','output_guard');
+            self::log($host,'redaksi','output_guard',[],self::reason($error));
             return new \WP_Error('redaksi_output',__('Balasan dibatasi oleh kebijakan privasi.', 'redaksi-id'));
         }
         return $response;
@@ -165,6 +260,9 @@ final class Plugin {
 }
 
 register_activation_hook(__FILE__, [Plugin::class,'install']);
+register_deactivation_hook(__FILE__, [Plugin::class,'deactivate']);
+add_action('init', [Plugin::class,'upgrade']);
+add_action('redaksi_id_prune', [Plugin::class,'prune']);
 add_action('init', static function () {
     load_plugin_textdomain('redaksi-id', false, dirname(plugin_basename(__FILE__)) . '/languages');
     add_shortcode('redaksi_id_notice',static function () {

@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Redaksi-ID 0.2.0\n"
+"Project-Id-Version: Redaksi-ID 0.3.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "X-Domain: redaksi-id\n"
 "Language: en_US\n"
@@ -167,3 +167,94 @@ msgstr "Redaction recognizes 18 data types. Label names, addresses, dates of bir
 #: admin.php
 msgid "Pesan dan balasan yang terdeteksi memuat OTP, PIN, CVV, kata sandi, kunci API atau token sesi ditahan di mode Redaksi. Hindari memasukkan data asli. Pola tanpa label bisa luput."
 msgstr "Redaction holds messages and replies with recognized one-time codes, PINs, CVV codes, passwords, API keys or session tokens. Use synthetic data. Unlabelled values can be missed."
+
+#: admin.php
+msgid "Deteksi nama diubah"
+msgstr "Name detection changed"
+
+#: admin.php
+msgid "Tanpa label, Redaksi juga mengenali nomor rekening setelah nama bank, alamat jalan yang memuat nomor rumah atau blok, dan nama setelah sapaan atau perkenalan diri bila deteksi nama aktif."
+msgstr "Without a label, Redaksi also recognizes account numbers after a bank name, street addresses with a house or block number, and names after a form of address or a self-introduction when name detection is on."
+
+#: admin.php
+msgid "Samarkan nama tanpa label, misalnya setelah Bapak, Ibu, a.n. atau perkenalan diri."
+msgstr "Mask unlabelled names, for example after Bapak, Ibu, a.n. or a self-introduction."
+
+#: admin.php
+msgid "Matikan jika pengunjung sering bertanya tentang tokoh publik, karena nama mereka juga bisa disamarkan. Deteksi nama hanya berlaku pada pesan keluar, bukan balasan AI."
+msgstr "Turn this off if visitors often ask about public figures, because their names can be masked too. Name detection applies only to outgoing messages, not AI replies."
+
+#: redaksi-id.php
+msgid "Pesan memuat kode atau rahasia akses seperti OTP, PIN, CVV atau kata sandi. Hapus bagian itu lalu kirim ulang."
+msgstr "Your message contains a code or access secret such as an OTP, PIN, CVV or password. Remove it and send again."
+
+#: redaksi-id.php
+msgid "Pesan memuat instruksi yang tidak diizinkan. Ubah pesan lalu kirim ulang."
+msgstr "Your message contains an instruction that is not allowed. Change it and send again."
+
+#: redaksi-id.php
+msgid "Chatbot ini belum diatur untuk penyaringan privasi, jadi pesan tidak dikirim. Hubungi pengelola situs."
+msgstr "This chatbot is not set up for privacy filtering, so your message was not sent. Contact the site owner."
+
+#: redaksi-id.php
+msgid "Pesan terlalu panjang untuk diperiksa. Persingkat lalu kirim ulang."
+msgstr "Your message is too long to check. Shorten it and send again."
+
+#: admin.php
+msgid "Streaming"
+msgstr "Streaming"
+
+#: admin.php
+msgid "Pemanggilan fungsi"
+msgstr "Function calls"
+
+#: admin.php
+msgid "Rahasia akses"
+msgstr "Access secret"
+
+#: admin.php
+msgid "Instruksi berisiko"
+msgstr "Risky instruction"
+
+#: admin.php
+msgid "Konten aktif"
+msgstr "Active content"
+
+#: admin.php
+msgid "Format tidak didukung"
+msgstr "Unsupported format"
+
+#: admin.php
+msgid "Terlalu besar"
+msgstr "Too large"
+
+#: admin.php
+msgid "Galat filter"
+msgstr "Filter error"
+
+#: admin.php
+msgid "Alasan"
+msgstr "Reason"
+
+#: admin.php
+#, php-format
+msgid "%d permintaan dalam 24 jam terakhir ditolak karena streaming atau pemanggilan fungsi. Pengunjung melihat pesan bahwa chatbot belum diatur. Matikan streaming dan fungsi eksternal di pengaturan plugin chatbot."
+msgstr "%d requests in the last 24 hours were refused because of streaming or function calls. Visitors see a message that the chatbot is not set up. Turn off streaming and external functions in the chatbot plugin settings."
+
+#: admin.php
+#, php-format
+msgid "Ada permintaan mirip API AI ke %1$s yang belum terdaftar, sehingga tidak disaring (terakhir %2$s). Jika itu layanan AI yang dipakai situs, tambahkan ke Host tambahan."
+msgstr "A request that looks like an AI API call went to %1$s, which is not registered, so it was not filtered (last seen %2$s). If the site uses this AI service, add it to Additional hosts."
+
+#: admin.php
+#, php-format
+msgid "Baris log yang lebih tua dari %d hari dihapus otomatis setiap hari."
+msgstr "Log rows older than %d days are deleted automatically every day."
+
+#: admin.php
+msgid "Redaksi-ID menolak permintaan karena streaming atau pemanggilan fungsi, atau menemukan host AI yang belum terdaftar."
+msgstr "Redaksi-ID refused requests because of streaming or function calls, or found an AI host that is not registered."
+
+#: admin.php
+msgid "Buka pengaturan"
+msgstr "Open settings"
