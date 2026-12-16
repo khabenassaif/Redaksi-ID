@@ -91,6 +91,21 @@ try {
     ok('unlisted.now_filtered', is_string($sent) && str_contains($sent, '[HP_1]'));
     update_option('redaksi_id_settings', ['mode' => 'redaksi', 'hosts' => [], 'notice' => 'Uji']);
 
+    // Contact recovery returns only values that the base filter itself calls an email or a mobile number.
+    update_option('redaksi_id_settings', ['mode' => 'redaksi', 'hosts' => [], 'notice' => 'Uji', 'restore_contact' => true]);
+    $echo = static function ($pre, $args) {
+        preg_match('/\[(?:EMAIL|HP)_\d+_[a-p]{32}\]/', (string) $args['body'], $m);
+        return ['headers' => [], 'response' => ['code' => 200, 'message' => 'OK'], 'cookies' => [],
+            'body' => wp_json_encode(['choices' => [['finish_reason' => 'stop', 'message' => ['role' => 'assistant', 'content' => $m[0] ?? '']]]])];
+    };
+    add_filter('pre_http_request', $echo, 20, 2);
+    $r = wp_remote_post($url, ['body' => $chat('HP: 0812-3456-7890')]);
+    ok('recovery.mobile_restored', !is_wp_error($r) && str_contains($r['body'], '0812-3456-7890'));
+    $r = wp_remote_post($url, ['body' => $chat('HP: 621234567890123')]);
+    ok('recovery.non_mobile_kept_masked', !is_wp_error($r) && !str_contains($r['body'], '621234567890123'));
+    remove_filter('pre_http_request', $echo, 20);
+    update_option('redaksi_id_settings', ['mode' => 'redaksi', 'hosts' => [], 'notice' => 'Uji']);
+
     // 3. Retention: a daily job removes rows older than the retention period.
     ok('prune.scheduled', (bool) wp_next_scheduled('redaksi_id_prune'));
     $wpdb->insert($table, ['waktu' => gmdate('Y-m-d H:i:s', time() - 120 * DAY_IN_SECONDS), 'host' => 'api.openai.com', 'mode' => 'redaksi', 'event' => 'request', 'counts' => '{}', 'reason' => '']);

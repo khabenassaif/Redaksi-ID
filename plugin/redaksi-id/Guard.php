@@ -98,6 +98,8 @@ final class Guard {
         $token=reset($unique);
         $value=$filter->restore($token);
         if ($value===$token || !preg_match('/^[a-zA-Z0-9@+._() -]+$/D',$value)) return [];
+        // A visitor's "HP:" label is enough to mask a value, not to restore it.
+        if (Filter::contact($value) !== substr($token,1,strpos($token,'_')-1)) return [];
         return [$token=>$value];
     }
 

@@ -65,6 +65,12 @@ REGEX;
         return $tax && ctype_digit($value) ? 'NPWP' : null;
     }
 
+    /** 'EMAIL' or 'HP' when the value itself is a contact, whatever label the writer put before it. */
+    public static function contact(string $value): ?string {
+        $type = self::type($value, '');
+        return in_array($type, ['EMAIL','HP'], true) ? $type : null;
+    }
+
     public static function normalize(string $text): string {
         $clean=preg_replace('/[\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{206F}\x{FEFF}]/u','',$text);
         if ($clean===null) throw new \RuntimeException('unicode');
