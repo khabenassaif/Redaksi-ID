@@ -138,6 +138,8 @@ A 15- or 16-digit number without separators can be treated as an NPWP when no ot
 
 Names without a form of address or introduction, addresses without a number marker, and accounts without a bank name or label can be missed. Accounts written before the bank name, for example 1234567890 (BCA), are not recognized yet. Name detection can mask public figures, brands or places written like personal names. Pattern-based redaction can miss data or mask other numbers. It is not a guarantee of legal compliance.
 
+On MyISAM tables, custom rules cannot be changed, and other settings are saved as a single write. MyISAM has no row locks, so there the one-save-at-a-time lock relies on its 30-second expiry; a save that stalls for longer than that can be overtaken by a newer one.
+
 == Development ==
 
 Source code, tests and build scripts: https://github.com/khabenassaif/Redaksi-ID

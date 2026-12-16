@@ -52,6 +52,7 @@ final class Plugin {
         if (get_option('redaksi_id_settings', null) === null) delete_option('redaksi_id_rules');
         // No notice is stored: settings() supplies the default in the language of each request.
         add_option('redaksi_id_settings', ['mode'=>'redaksi','hosts'=>[],'custom_labels'=>[],'custom_fields'=>[]]);
+        self::ensure_copy();
         // dbDelta() does not report a failed ALTER; a later load retries while the version stays old.
         if (self::has_reason()) update_option('redaksi_id_db', self::DB_VERSION, false);
         self::schedule();
@@ -65,6 +66,17 @@ final class Plugin {
     public static function upgrade(): void {
         if (get_option('redaksi_id_db') !== self::DB_VERSION) self::install();
         else self::schedule();
+        self::ensure_copy();
+    }
+    /**
+     * Keep a copy of the custom rules outside the settings (see settings()). Created at install and on the
+     * first load after an upgrade, so a later save that leaves the rules alone writes only the settings row.
+     */
+    private static function ensure_copy(): void {
+        if (get_option('redaksi_id_rules', null) !== null) return;
+        $s = self::settings();
+        // Autoloaded: it is small and checked on every load, so it must not cost a query of its own.
+        add_option('redaksi_id_rules', ['labels' => $s['custom_labels'], 'fields' => $s['custom_fields']], '', true);
     }
     private static function schedule(): void {
         if (!wp_next_scheduled('redaksi_id_prune')) wp_schedule_event(time() + HOUR_IN_SECONDS, 'daily', 'redaksi_id_prune');

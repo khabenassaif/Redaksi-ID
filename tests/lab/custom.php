@@ -280,9 +280,14 @@ try {
     $current = get_option('redaksi_id_settings');
     delete_option('redaksi_id_settings');
     Plugin::install();
-    ok('install.fresh_drops_old_rules', get_option('redaksi_id_rules', null) === null && Plugin::settings()['custom_labels'] === []
+    ok('install.fresh_copy', get_option('redaksi_id_rules', null) === ['labels' => [], 'fields' => []]);
+    ok('install.fresh_drops_old_rules', Plugin::settings()['custom_labels'] === []
         && array_key_exists('custom_labels', (array) get_option('redaksi_id_settings')) && array_key_exists('custom_fields', (array) get_option('redaksi_id_settings')));
     update_option('redaksi_id_settings', $current);
+    // An installation upgraded from 0.4.0 gets its rule copy on the next load, so later saves write one row.
+    delete_option('redaksi_id_rules');
+    Plugin::upgrade();
+    ok('upgrade.copy_created', get_option('redaksi_id_rules', null) === ['labels' => Plugin::settings()['custom_labels'], 'fields' => Plugin::settings()['custom_fields']]);
     update_option('redaksi_id_rules', ['labels' => ['Nomor anggota', 'No polis'], 'fields' => ['memberid']], false);
     // A save by an older version drops the rule keys; the kept copy restores them.
     $current = get_option('redaksi_id_settings');
