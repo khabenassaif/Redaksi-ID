@@ -35,5 +35,6 @@
  ["Teman saya Mahasiswa baru", "Teman saya Mahasiswa baru"],
  ["Hubungi Hu Tao", "Hubungi [NAMA_1]"],
  ["Hubungi Han Tao", "Hubungi [NAMA_1]"],
- ["Nopol b1234ab [at] contoh [dot] test", "Nopol [EMAIL_1]"]
+ ["Nopol b1234ab [at] contoh [dot] test", "Nopol [EMAIL_1]"],
+ ["Nopol B1234!x [at] contoh [dot] test", "Nopol [PLAT_1]![EMAIL_1]"]
 ]

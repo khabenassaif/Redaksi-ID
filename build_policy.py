@@ -12,24 +12,10 @@ def digits(lo,hi):
 # A delimiter ends a free-text field. Avoid consuming other labelled fields or generated tokens.
 text = r"""(?!\[)[^;\r\n|<>"'\[\]{}\s](?:[^;\r\n|<>"\[\]{},]|,(?![ \t]*[a-z][a-z _.-]{0,35}[:=]))*"""
 banks = r'(?:bca|bri|bni|bsi|btn|btpn|mandiri|cimb(?:[ _-]+niaga)?|permata|danamon|ocbc(?:[ _-]+nisp)?|panin|maybank|muamalat|jago|seabank|jenius|bjb|bank[ \t]+[a-z]{3,15})'
-# Vehicle plates: region letters, up to four digits, an optional series of one to three letters.
-# The start of an email address is not a plate, so the whole address stays one EMAIL token.
-plate_end = r"(?![a-z0-9]|[a-z0-9_.!#$%&'*+/=?^`{|}~-]{0,64}(?:@|[ \t]*\[at\]))"
-# A spaced series must not be an ordinary short word: "B 1234 di jalan" ends at 1234,
-# but at the end of a value it is the series: "Nopol: B 12 DI".
-series = r"(?:[a-z]{1,3}|[ .-](?!(?:ada|apa|dan|di|dgn|for|ini|is|itu|jam|ke|mau|pas|sdh|tak|the|utk|ya|yg)(?![a-z]|[ \t]*(?:$|[;,.)\r\n])))[a-z]{1,3})"+plate_end
-# Without a series the number needs three digits, so steel grades such as "plat A36" stay readable.
-plate = r'[a-z]{1,2}[ .-]?(?:[1-9][0-9]{0,3}'+series+r'|[1-9][0-9]{2,3}'+plate_end+r')'
-# "dr 2019" is usually "dari 2019", so DR with a year needs a label.
-# After a vehicle word only a real region code, four digits and a series count: "Motor CB 150 R" is a model.
-plate_region = r'(?!dr[ .-]?(?:19|20)[0-9]{2}(?![0-9]))(?:a[abdeg]?|b[abdeghklmnp]?|c[cd]|d[abcdeghklmnprstw]?|e[abd]?|[fghlmnrstwz]|k[bhtu]?|p[abgsty]?)'
-vehicle = r'(?:mobil|motor|kendaraan|truk|bus|angkot|taksi)(?:nya|ku)?'
 rules = {
  'KK': (number+r'(?:kk|kartu[ _-]+keluarga)',digits(16,16)),
  'PASPOR': (number+r'(?:paspor|passport(?:[ _-]+number)?)',r'[a-z]{1,2}[ -]?[0-9]{6,8}(?![a-z0-9])'),
  'SIM': (number+r'sim(?:[ \t]+[abc])?',digits(12,16)),
- 'PLAT': (r'(?:'+number+r'(?:plat(?:nya|ku)?(?:[ _-]+(?:nomor|no\.?))?|nopol|tnkb)|(?:no(?:mor)?\.?)[ _-]*(?:pol(?:isi)?\.?|kendaraan)|license[ _-]+plate(?:[ _-]+number)?)(?:[ _-]+'+vehicle+r')?',plate),
- 'PLAT_KENDARAAN': (vehicle+r'(?:[ \t]+[a-z]{2,15}){0,3}',plate_region+r'[ .-]?[1-9][0-9]{3}'+series),
  'NISN': (r'(?:nisn|nomor[ _-]+induk[ _-]+siswa[ _-]+nasional)',digits(10,10)),
  'NIM': (r'(?:nim|nomor[ _-]+induk[ _-]+mahasiswa|student[ _-]+id)',r'(?=[a-z0-9./-]{5,32}(?![a-z0-9]))(?=[a-z./-]*[0-9])[a-z0-9](?:[./-]?[a-z0-9]){4,23}(?![a-z0-9])'),
  'LAHIR': (r'(?:t(?:anggal|gl\.?)[ _-]*lahir|date[ _-]*of[ _-]*birth|dob)',r'(?:[0-9]{4}[./-][0-9]{1,2}[./-][0-9]{1,2}|[0-9]{1,2}(?:[./-][0-9]{1,2}[./-]|[ \t]+[a-z]{3,12}[ \t]+)[0-9]{2,4}|[0-9]{8})(?![0-9])'),
@@ -67,6 +53,26 @@ street = (r'(?:jalan|jln?\.?|gang|gg\.?|komplek|kompleks|komp\.|perumahan|perum\
 # Abbreviated street words may end with a bare house number: "Jl. Merdeka 10".
 short = r"(?:jln?\.|gg\.)(?:[ \t]+[a-z][a-z.'-]{1,29}){1,4}?[ \t]+[0-9]{1,4}[a-z]?(?![0-9a-z./-])"
 extra = {'ALAMAT_JALAN': street, 'ALAMAT_SINGKAT': short}
+# Vehicle plates: region letters, up to four digits, an optional series of one to three letters.
+# The start of an email address is not a plate, so the whole address stays one EMAIL token.
+plate_end = r"(?![a-z0-9]|[a-z0-9_.!#$%&'*+/=?^`{|}~-]{0,64}@|[a-z0-9_.%+-]{0,64}[ \t]*\[at\])"
+# A spaced series must not be an ordinary short word: "B 1234 di jalan" ends at 1234,
+# but at the end of a value it is the series: "Nopol: B 12 DI".
+# Nor is it a label or title that starts the next value, as in "B 1234 SIM 0000-1111-2222" or "B 1234 Jl. Merdeka 10".
+value_end = r'(?:$|[;,)\r\n])'
+series = (r"(?:[a-z]{1,3}|[ .-](?!(?:ada|apa|dan|di|dgn|for|ini|is|itu|jam|ke|mau|pas|sdh|tak|the|utk|ya|yg)(?![a-z]|[ \t]*(?:\.|"+value_end+r"))"
+  r"|(?:no|hp|wa|kk|sim|nik|ktp|nim|rm|mrn|va|kis|jkn|rek|dob|tgl|bca|bri|bni|bsi|btn|bjb|jln?|gg|dsn|pak|bu|mas|kak|dr|ir|drs|dra|drg|hj?|kh|ust|sdr|sdri|yth|a[./]n)(?![a-z]|[ \t]*\.?[ \t]*"+value_end+r"))[a-z]{1,3})"+plate_end)
+# Six to fifteen more digits mean these are the first digits of a card, phone or ID number.
+# A phone number or sixteen digits after the plate are a value of their own.
+long_number = r'(?![ .-]?(?!(?:08|62[ -]?8))[0-9](?:[ .-]?[0-9]){5,14}(?![ .-]?[0-9]))'
+# Without a series the number needs three digits, so steel grades such as "plat A36" stay readable.
+plate = r'[a-z]{1,2}[ .-]?(?:[1-9][0-9]{0,3}'+series+r'|[1-9][0-9]{2,3}'+plate_end+long_number+r')'
+# "dr 2019" is usually "dari 2019", so DR with a year needs a label.
+# After a vehicle word only a real region code, four digits and a series count: "Motor CB 150 R" is a model.
+plate_region = r'(?!dr[ .-]?(?:19|20)[0-9]{2}(?![0-9]))(?:a[abdeg]?|b[abdeghklmnp]?|c[cd]|d[abcdeghklmnprstw]?|e[abd]?|[fghlmnrstwz]|k[bhtu]?|p[abgsty]?)'
+vehicle = r'(?:mobil|motor|kendaraan|truk|bus|angkot|taksi)(?:nya|ku)?'
+rules['PLAT'] = (r'(?:'+number+r'(?:plat(?:nya|ku)?(?:[ _-]+(?:nomor|no\.?))?|nopol|tnkb)|(?:no(?:mor)?\.?)[ _-]*(?:pol(?:isi)?\.?|kendaraan)|license[ _-]+plate(?:[ _-]+number)?)(?:[ _-]+'+vehicle+r')?',plate)
+rules['PLAT_KENDARAAN'] = (vehicle+r'(?:[ \t]+[a-z]{2,15}){0,3}',plate_region+r'[ .-]?[1-9][0-9]{3}'+series)
 # Deliberately avoid ambiguous generic fields like "name", "id", "number", and "type".
 aliases={key.lower():t for t,keys in fields.items() for key in keys.split()}
 critical=['otp','kodeotp','kodeverifikasi','verificationcode','oneTimePassword','pin','pinatm','pintransaksi','cvv','cvc','cvv2','cvc2','securitycode','password','passphrase','passcode','katasandi','apikey','kunciapi','xapikey','secretkey','clientsecret','accesstoken','refreshtoken','sessionid','sessiontoken','tokensesi','authorization','privatekey','bearertoken']

@@ -93,5 +93,14 @@
  ["Nopol B 12 DI", "Nopol [PLAT_1]"],
  ["Nopol B12DI", "Nopol [PLAT_1]"],
  ["Nopol: B 12 DI; warna merah", "Nopol: [PLAT_1]; warna merah"],
- ["Nopol B 1234 dan mobil lain", "Nopol [PLAT_1] dan mobil lain"]
+ ["Nopol B 1234 dan mobil lain", "Nopol [PLAT_1] dan mobil lain"],
+ ["Nopol AB 4111 1111 1111 1111", "Nopol AB [KARTU_1]"],
+ ["Plat A 4111-1111-1111-1111", "Plat A [KARTU_1]"],
+ ["Nopol A 628 1234 56789", "Nopol A [HP_1]"],
+ ["Nopol A 6281 2345 6789", "Nopol A [HP_1]"],
+ ["Nopol AB 3171 0151 0299 0001", "Nopol AB [NIK_1]"],
+ ["Nopol B 1234 0812-3456-7890", "Nopol [PLAT_1] [HP_1]"],
+ ["Nopol B 1234 +62 812 3456 7890", "Nopol [PLAT_1] [HP_1]"],
+ ["Nopol B 1234 20 menit lalu", "Nopol [PLAT_1] 20 menit lalu"],
+ ["Nopol B 1234 2 unit", "Nopol [PLAT_1] 2 unit"]
 ]
