@@ -189,19 +189,40 @@ try {
     remove_filter('pre_update_option_redaksi_id_rules', $peek);
     ok('save.uncommitted_hidden', is_array($seen_during) && $seen_during['custom_labels'] === ['Nomor anggota', 'No polis'] && Plugin::settings()['custom_labels'] === ['Nomor anggota']);
     $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id']);
-    // A save whose expired lock was taken over writes nothing and does not undo the newer save.
-    $newer = ['mode' => 'redaksi', 'hosts' => [], 'notice' => 'Uji', 'names' => true, 'custom_labels' => ['Nomor B'], 'custom_fields' => ['memberid']];
-    $steal = static function ($pre) use ($wpdb, $newer) {
-        $wpdb->update($wpdb->options, ['option_value' => 'other:'.time()], ['option_name' => 'redaksi_id_save_lock']);
-        $wpdb->update($wpdb->options, ['option_value' => serialize($newer)], ['option_name' => 'redaksi_id_settings']);
+    // A save whose lock expires while it runs: a newer save takes the lock over and commits settings, rule copy
+    // and audit row; the older save then writes nothing and does not undo the newer one.
+    $outer_post = null;
+    $newer_ok = null;
+    $takeover = static function ($pre) use ($wpdb, $save, &$outer_post, &$newer_ok) {
+        static $busy = false;
+        if ($busy) return $pre;
+        $busy = true;
+        $outer_post = $_POST;
+        $wpdb->update($wpdb->options, ['option_value' => 'old:'.(time() - 120)], ['option_name' => 'redaksi_id_save_lock']);
+        wp_cache_delete('redaksi_id_save_lock', 'options');
+        $newer_ok = $save(['custom_labels' => 'Nomor B', 'custom_fields' => 'member_id']);
+        $_POST = $_REQUEST = $outer_post;
         return $pre;
     };
-    add_filter('pre_option_redaksi_id_rules', $steal);
+    $n = $audits();
+    add_filter('pre_option_redaksi_id_rules', $takeover);
     $location = '';
-    $save(['custom_labels' => 'Nomor X', 'custom_fields' => '']);
-    remove_filter('pre_option_redaksi_id_rules', $steal);
-    wp_cache_delete('alloptions', 'options'); wp_cache_delete('redaksi_id_settings', 'options');
-    ok('save.lost_lock_writes_nothing', str_contains($location, 'error=save') && Plugin::settings()['custom_labels'] === ['Nomor B'] && str_starts_with((string) $lock(), 'other:'));
+    $_POST = ['settings_rev' => Plugin::settings_rev(), 'custom_labels' => 'Nomor X', 'custom_fields' => '', 'mode' => 'redaksi', 'notice' => 'Uji', 'hosts' => '', 'names' => '1'];
+    $_REQUEST = $_POST + ['_wpnonce' => wp_create_nonce('redaksi_id_save')];
+    try { do_action('admin_post_redaksi_id_save'); } catch (DomainException $e) { }
+    remove_filter('pre_option_redaksi_id_rules', $takeover);
+    wp_cache_delete('alloptions', 'options'); wp_cache_delete('redaksi_id_settings', 'options'); wp_cache_delete('redaksi_id_rules', 'options');
+    ok('save.lost_lock_writes_nothing', $newer_ok === true && str_contains($location, 'error=save')
+        && Plugin::settings()['custom_labels'] === ['Nomor B'] && get_option('redaksi_id_rules')['labels'] === ['Nomor B'] && $audits() === $n + 1 && $lock() === null);
+    // A transaction that does not start stops the save before any write.
+    $no_tx = static fn($q) => trim($q) === 'START TRANSACTION' ? 'START TRANSACTION BROKEN' : $q;
+    add_filter('query', $no_tx);
+    $suppress = $wpdb->suppress_errors(true);
+    $location = '';
+    $save(['custom_labels' => 'Nomor Y', 'custom_fields' => 'member_id']);
+    remove_filter('query', $no_tx);
+    $wpdb->suppress_errors($suppress);
+    ok('save.no_transaction_no_write', str_contains($location, 'error=save') && Plugin::settings()['custom_labels'] === ['Nomor B'] && $audits() === $n + 1 && $lock() === null);
     $wpdb->delete($wpdb->options, ['option_name' => 'redaksi_id_save_lock']); wp_cache_delete('redaksi_id_save_lock', 'options');
     $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id']);
     // Rule changes need transactional tables; other settings still save.

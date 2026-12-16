@@ -91,7 +91,8 @@ add_action('admin_post_redaksi_id_save', static function () {
         return get_option($name, null);
     };
     global $wpdb;
-    $wpdb->query('START TRANSACTION'); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- groups the settings, rule copy and audit writes.
+    // Without a transaction the three writes could land separately, so the save stops before writing anything.
+    if ($wpdb->query('START TRANSACTION') === false) $done(add_query_arg('error', 'save', $page)); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- groups the settings, rule copy and audit writes.
     // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- locks the lock row for this transaction.
     $owned = $wpdb->get_var($wpdb->prepare("SELECT option_value FROM %i WHERE option_name = 'redaksi_id_save_lock' FOR UPDATE", $wpdb->options)) === $lock;
     if (!$owned) {
