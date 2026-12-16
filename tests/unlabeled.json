@@ -41,5 +41,7 @@
  ["Rekening: 123.456.7890", "Rekening: [REKENING_1]"],
  ["Rekening: 123.456.789", "Rekening: [REKENING_1]"],
  ["BCA 123.456.7890", "BCA [REKENING_1]"],
- ["Saldo BCA saya 10.000.000.", "Saldo BCA saya 10.000.000."]
+ ["Saldo BCA saya 10.000.000.", "Saldo BCA saya 10.000.000."],
+ ["Kirim ke Jl. Merdeka No. 0812-3456-7890", "Kirim ke Jl. Merdeka No. [HP_1]"],
+ ["Jl. Melati No. 5-7, Bandung", "[ALAMAT_1], Bandung"]
 ]

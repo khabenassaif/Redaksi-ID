@@ -47,8 +47,8 @@ fields = {
 street = (r'(?:jalan|jln?\.?|gang|gg\.?|komplek|kompleks|komp\.|perumahan|perum\.?|dusun|dsn\.)'
   r'(?![ \t]+(?:kaki|santai|bareng|dulu|terus|lagi|ke|menuju|pulang|keluar|masuk|cepat|pelan)(?![a-z]))'
   r'(?:[ \t]+[a-z0-9.\'-]{1,30}){1,5}?'
-  r'(?:[ \t,]+(?:no\.?|nomor|nmr\.?|blok|kav\.?|kavling|km\.?|rt\.?|rw\.?)[ \t]*(?:[a-z]?[0-9]{1,4}[a-z]?|[a-z](?=[ \t]*/))'
-  r'(?:[ \t]*/[ \t]*(?:rw\.?[ \t]*)?[a-z]?[0-9]{1,4}[a-z]?)?){1,3}(?![a-z0-9])')
+  r'(?:[ \t,]+(?:no\.?|nomor|nmr\.?|blok|kav\.?|kavling|km\.?|rt\.?|rw\.?)[ \t]*(?:[a-z]?[0-9]{1,4}[a-z]?(?:-[0-9]{1,4}[a-z]?)?|[a-z](?=[ \t]*/))'
+  r'(?:[ \t]*/[ \t]*(?:rw\.?[ \t]*)?[a-z]?[0-9]{1,4}[a-z]?)?){1,3}(?![a-z0-9]|[-.][0-9])')
 # Extra alternatives may reuse a type: the group suffix after "_" is dropped when the token is made.
 # Abbreviated street words may end with a bare house number: "Jl. Merdeka 10".
 short = r"(?:jln?\.|gg\.)(?:[ \t]+[a-z][a-z.'-]{1,29}){1,4}?[ \t]+[0-9]{1,4}[a-z]?(?![0-9a-z./-])"
