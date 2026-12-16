@@ -81,5 +81,10 @@
  ["Mobil saya tahun 2019 dan motor 2020", "Mobil saya tahun 2019 dan motor 2020"],
  ["Bus 1234 orang, kendaraan umum 2 unit", "Bus 1234 orang, kendaraan umum 2 unit"],
  ["Nomor polisi 110 atau 112", "Nomor polisi 110 atau 112"],
- ["Mobil plat B ganjil genap", "Mobil plat B ganjil genap"]
+ ["Mobil plat B ganjil genap", "Mobil plat B ganjil genap"],
+ ["Nopol B1234AB@contoh.test", "Nopol [EMAIL_1]"],
+ ["Plat b 1234 ab@contoh.test", "Plat [PLAT_1] [EMAIL_1]"],
+ ["mobil b1234.xyz@contoh.test", "mobil [EMAIL_1]"],
+ ["Nopol: b-1234.xyz@contoh.test", "Nopol: [EMAIL_1]"],
+ ["Plat b 1234 ab.c+d@contoh.test", "Plat [PLAT_1] [EMAIL_1]"]
 ]

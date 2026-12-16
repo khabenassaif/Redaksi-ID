@@ -12,7 +12,7 @@ try {
     else if(/^--hold=[A-Z]+(?:,[A-Z]+)*$/.test(flag)&&hold.length===0)hold=flag.slice(7).split(',');
     else throw Error();
   }
-  if(hold.length>20||new Set(hold).size!==hold.length)throw Error();
+  if(hold.length>21||new Set(hold).size!==hold.length)throw Error();
   let size=0;
   const chunks=[];
   for await(const chunk of process.stdin){

@@ -168,7 +168,7 @@ Adds detection of unlabelled accounts, addresses and names, refusal reasons, war
 == Changelog ==
 
 = 0.6.0 =
-* Vehicle plates become [PLAT_n] tokens: after a label (plat nomor, nopol, nomor polisi, TNKB, license plate), after a vehicle word, and in JSON fields such as nomor_polisi or licensePlate. Works in requests, replies, the self-test, the live preview and the API.
+* Vehicle plates become [PLAT_n] tokens: after a label (plat nomor, nopol, nomor polisi, TNKB, license plate), and after a vehicle word. Works in requests, replies, the self-test, the live preview and the API. In the JSON body of a request or reply, fields such as nomor_polisi or licensePlate are masked too; JSON pasted as plain text is only checked as text.
 
 = 0.5.0 =
 * Live preview for visitors (off by default): a note under the chat field shows which personal data was found while they type. Runs in the browser only, only in Redaction mode, and does not claim to confirm how the chat sends the message.

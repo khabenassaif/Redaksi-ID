@@ -13,10 +13,12 @@ def digits(lo,hi):
 text = r"""(?!\[)[^;\r\n|<>"'\[\]{}\s](?:[^;\r\n|<>"\[\]{},]|,(?![ \t]*[a-z][a-z _.-]{0,35}[:=]))*"""
 banks = r'(?:bca|bri|bni|bsi|btn|btpn|mandiri|cimb(?:[ _-]+niaga)?|permata|danamon|ocbc(?:[ _-]+nisp)?|panin|maybank|muamalat|jago|seabank|jenius|bjb|bank[ \t]+[a-z]{3,15})'
 # Vehicle plates: region letters, up to four digits, an optional series of one to three letters.
+# The start of an email address is not a plate, so the whole address stays one EMAIL token.
+plate_end = r'(?![a-z0-9]|[a-z0-9_.+%-]{0,64}@)'
 # A spaced series must not be an ordinary short word: "B 1234 di jalan" ends at 1234.
-series = r"(?:[a-z]{1,3}|[ .-](?!(?:ada|apa|dan|di|dgn|for|ini|is|itu|jam|ke|mau|pas|sdh|tak|the|utk|ya|yg)(?![a-z]))[a-z]{1,3})(?![a-z0-9])"
+series = r"(?:[a-z]{1,3}|[ .-](?!(?:ada|apa|dan|di|dgn|for|ini|is|itu|jam|ke|mau|pas|sdh|tak|the|utk|ya|yg)(?![a-z]))[a-z]{1,3})"+plate_end
 # Without a series the number needs three digits, so steel grades such as "plat A36" stay readable.
-plate = r'[a-z]{1,2}[ .-]?(?:[1-9][0-9]{0,3}'+series+r'|[1-9][0-9]{2,3}(?![a-z0-9]))'
+plate = r'[a-z]{1,2}[ .-]?(?:[1-9][0-9]{0,3}'+series+r'|[1-9][0-9]{2,3}'+plate_end+r')'
 # "dr 2019" is usually "dari 2019", so DR with a year needs a label.
 # After a vehicle word only a real region code, four digits and a series count: "Motor CB 150 R" is a model.
 plate_region = r'(?!dr[ .-]?(?:19|20)[0-9]{2}(?![0-9]))(?:a[abdeg]?|b[abdeghklmnp]?|c[cd]|d[abcdeghklmnprstw]?|e[abd]?|[fghlmnrstwz]|k[bhtu]?|p[abgsty]?)'

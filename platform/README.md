@@ -42,6 +42,7 @@ Periksa kembali ringkasan saat menjalankan **issue**. Ketik **SETUJU** hanya jik
 - Izin dari profil berlaku sekali untuk permintaan pertama yang memenuhi aturan dan tujuan. Siapa pun yang memiliki token dapat memilih isi permintaan tersebut. Persetujuan di web tidak mengikat token ke teks contoh.
 - Penghitungan 5, 15 atau 30 menit dimulai saat penerbitan di terminal. Pesan yang ditahan sebelum tindakan tidak memakai izin. Gateway menghapus berkas izin sesaat sebelum memberikan hasil lokal atau memanggil penyedia. Bila penyedia gagal atau balasannya ditahan, buat izin baru.
 - Untuk sesi berulang, **node setup.mjs grant redact 5** memberi akses lokal selama lima menit. Durasi bawaan **grant** adalah 15 menit. Sesi ini memakai aturan wajib saja. Gunakan **issue** untuk menerapkan profil khusus.
+- Kategori PLAT memerlukan kit yang dibuat bersama plugin 0.6.0 atau setelahnya. Kit yang lebih lama menolak profil dan izin yang memuat PLAT. Perbarui setup dan gateway bersamaan, lalu terbitkan izin baru bila izinnya sudah kedaluwarsa.
 - Saat berpindah dari kit 0.3, terbitkan ulang izin klien dan perbarui konfigurasi klien. Berkas izin lama tidak diterima. Format vault penyedia tetap sama. Jangan menjalankan gateway lama dan baru bersamaan.
 
 ## Middleware untuk agen atau aplikasi Node
