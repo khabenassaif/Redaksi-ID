@@ -32,9 +32,8 @@ function hybridRedact(text,base=redact(text)){
   }
   const emails=base.masked.replace(/(?<![\w.+%-])[\w.%+-]{1,64}\s*\[at\]\s*[a-z0-9-]{1,63}(?:\s*\[dot\]\s*[a-z0-9-]{1,63}){1,5}(?![a-z0-9-])/gi,
     whole=>tag('EMAIL',whole));
-  // A bounded self-introduction cue; do not treat every capitalized phrase as a name.
-  const intros=emails.replace(/\b((?:[Ss]aya dipanggil|[Pp]anggil (?:saya|aku)|[Mm]ereka memanggil saya)[ \t]+)(\p{Lu}[\p{L}’'-]{1,34}(?:[ \t]+\p{Lu}[\p{L}’'-]{1,34}){0,3})(?![\p{L}\d@])/gu,
-    (_,cue,name)=>cue+tag('NAMA',name));
+  // Bounded cue words from build_policy.py (introductions, honorifics, "a.n."); not every capitalized phrase.
+  const intros=peopleRules.reduce((text,rule)=>text.replace(rule,(_,cue,name)=>cue+tag('NAMA',name)),emails);
   const extra=personContext.replace(intros,tag);
   const masked=extra.replace(/\[([A-Z]+)_\d+\]/g,(token,key,pos)=>{
     if(!base.values.has(token))return token;

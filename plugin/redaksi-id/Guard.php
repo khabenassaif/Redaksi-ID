@@ -65,7 +65,7 @@ final class Guard {
                 if (!empty($value) && in_array($k,['toolcalls','toolcall','functioncall','executablecode','codeexecutionresult','tooluse','servertooluse','mcpcall'],true))
                     throw new \DomainException('action');
                 if (!$reply && $depth===0 && !empty($value) && in_array($k,['stream','tools','functions'],true))
-                    throw new \DomainException('unsupported');
+                    throw new \DomainException($k==='stream'?'stream':'tools');
                 if ($k==='type' && is_string($value) && preg_match('/(?:^|_)(?:tool_use|tool_call|function_call|computer_call|mcp_call|code_interpreter_call|web_search_call|file_search_call|custom_tool_call)(?:_|$)/i',$value))
                     throw new \DomainException('action');
                 $item=$this->inspect($value,$reply,$depth+1,is_int($key)||($typed&&!in_array($k,Policy::BLOCK,true))?$field:$k);

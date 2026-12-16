@@ -11,6 +11,7 @@ def digits(lo,hi):
     return rf'[0-9](?:[ .-]?[0-9]){{{lo-1},{hi-1}}}(?![0-9])'
 # A delimiter ends a free-text field. Avoid consuming other labelled fields or generated tokens.
 text = r"""(?!\[)[^;\r\n|<>"'\[\]{}\s](?:[^;\r\n|<>"\[\]{},]|,(?![ \t]*[a-z][a-z _.-]{0,35}[:=]))*"""
+banks = r'(?:bca|bri|bni|bsi|btn|btpn|mandiri|cimb(?:[ _-]+niaga)?|permata|danamon|ocbc(?:[ _-]+nisp)?|panin|maybank|muamalat|jago|seabank|jenius|bjb|bank[ \t]+[a-z]{3,15})'
 rules = {
  'KK': (number+r'(?:kk|kartu[ _-]+keluarga)',digits(16,16)),
  'PASPOR': (number+r'(?:paspor|passport(?:[ _-]+number)?)',r'[a-z]{1,2}[ -]?[0-9]{6,8}(?![a-z0-9])'),
@@ -18,13 +19,16 @@ rules = {
  'NISN': (r'(?:nisn|nomor[ _-]+induk[ _-]+siswa[ _-]+nasional)',digits(10,10)),
  'NIM': (r'(?:nim|nomor[ _-]+induk[ _-]+mahasiswa|student[ _-]+id)',r'(?=[a-z0-9./-]{5,32}(?![a-z0-9]))(?=[a-z./-]*[0-9])[a-z0-9](?:[./-]?[a-z0-9]){4,23}(?![a-z0-9])'),
  'LAHIR': (r'(?:t(?:anggal|gl\.?)[ _-]*lahir|date[ _-]*of[ _-]*birth|dob)',r'(?:[0-9]{4}[./-][0-9]{1,2}[./-][0-9]{1,2}|[0-9]{1,2}(?:[./-][0-9]{1,2}[./-]|[ \t]+[a-z]{3,12}[ \t]+)[0-9]{2,4}|[0-9]{8})(?![0-9])'),
- 'REKENING': (number+r'(?:rekening(?:[ _-]+bank)?|rek\.?|bank[ _-]+account(?:[ _-]+number)?|account[ _-]+number)',digits(8,20)),
+ 'REKENING': (number+r'(?:rekening(?:[ _-]+bank)?|rek\.?|bank[ _-]+account(?:[ _-]+number)?|account[ _-]+number|'+banks+')',r'(?![0-9]{1,3}(?:\.[0-9]{3})+(?![0-9]))'+digits(8,20)),
  'VA': (number+r'(?:va|virtual[ _-]+account|akun[ _-]+virtual)',digits(8,24)),
  'BPJS': (number+r'(?:bpjs(?:[ _-]+(?:kesehatan|ketenagakerjaan))?|jkn|kis)(?:[ _-]+(?:no\.?|nomor))?',digits(10,13)),
  'RM': (number+r'(?:rm|rekam[ _-]+medi[ks]|mrn|medical[ _-]+record(?:[ _-]+number)?)',r'(?:[a-z]{1,4}[ -]?)?[0-9](?:[ ./-]?[0-9]){3,17}(?![0-9])'),
  'NAMA': (r'(?:nama(?:[ _-]+(?:lengkap|pasien|siswa|mahasiswa|responden))?|full[ _-]+name|patient[ _-]+name)',text),
- 'ALAMAT': (r'(?:alamat(?:[ _-]+(?:rumah|domisili|tinggal|lengkap|pasien))?|home[ _-]+address|street[ _-]+address)',text),
- 'DIAGNOSIS': (r'(?:diagnos(?:a|is)(?:[ _-]+(?:medis|pasien))?|riwayat[ _-]+penyakit|medical[ _-]+diagnosis)',text)
+ 'ALAMAT': (r'(?:alamat(?:[ _-]+(?:rumah|domisili|tinggal|lengkap|pasien|kos|kost|kantor|pengiriman))?|home[ _-]+address|street[ _-]+address)',text),
+ 'DIAGNOSIS': (r'(?:diagnos(?:a|is)(?:[ _-]+(?:medis|pasien))?|riwayat[ _-]+penyakit|medical[ _-]+diagnosis)',text),
+ # Labelled NIK and phone numbers tolerate untidy spacing that the unlabelled patterns reject.
+ 'NIK': (number+r'(?:nik|ktp)',r'[0-9](?:[ .-]{0,3}[0-9]){15}(?![0-9])'),
+ 'HP': (number+r'(?:hp|handphone|ponsel|telepon|telp\.?|wa|whatsapp)',r'(?:(?:\(\+62\)|\+?62|0)(?:[ .()-]{0,3}[0-9]){8,13}|\(08[0-9]{2}\)(?:[ -]?[0-9]){6,10})(?![0-9])')
 }
 fields = {
  'KK':'kk noKK nomorKK kartuKeluarga nomorKartuKeluarga','PASPOR':'paspor passport noPaspor nomorPaspor passportNumber',
@@ -38,6 +42,15 @@ fields = {
  'NIK':'nik noKtp nomorKtp','HP':'nomorHp noHp phoneNumber','EMAIL':'emailAddress alamatEmail',
  'NPWP':'npwp nomorNpwp','KARTU':'cardNumber creditCardNumber nomorKartuKredit'
 }
+street = (r'(?:jalan|jln?\.?|gang|gg\.?|komplek|kompleks|komp\.|perumahan|perum\.?|dusun|dsn\.)'
+  r'(?![ \t]+(?:kaki|santai|bareng|dulu|terus|lagi|ke|menuju|pulang|keluar|masuk|cepat|pelan)(?![a-z]))'
+  r'(?:[ \t]+[a-z0-9.\'-]{1,30}){1,5}?'
+  r'(?:[ \t,]+(?:no\.?|nomor|nmr\.?|blok|kav\.?|kavling|km\.?|rt\.?|rw\.?)[ \t]*(?:[a-z]?[0-9]{1,4}[a-z]?|[a-z](?=[ \t]*/))'
+  r'(?:[ \t]*/[ \t]*(?:rw\.?[ \t]*)?[a-z]?[0-9]{1,4}[a-z]?)?){1,3}(?![a-z0-9])')
+# Extra alternatives may reuse a type: the group suffix after "_" is dropped when the token is made.
+# Abbreviated street words may end with a bare house number: "Jl. Merdeka 10".
+short = r"(?:jln?\.|gg\.)(?:[ \t]+[a-z][a-z.'-]{1,29}){1,4}?[ \t]+[0-9]{1,4}[a-z]?(?![0-9a-z./-])"
+extra = {'ALAMAT_JALAN': street, 'ALAMAT_SINGKAT': short}
 # Deliberately avoid ambiguous generic fields like "name", "id", "number", and "type".
 aliases={key.lower():t for t,keys in fields.items() for key in keys.split()}
 critical=['otp','kodeotp','kodeverifikasi','verificationcode','oneTimePassword','pin','pinatm','pintransaksi','cvv','cvc','cvv2','cvc2','securitycode','password','passphrase','passcode','katasandi','apikey','kunciapi','xapikey','secretkey','clientsecret','accesstoken','refreshtoken','sessionid','sessiontoken','tokensesi','authorization','privatekey','bearertoken']
@@ -49,9 +62,21 @@ secrets = [
  r'\bbearer[ \t]+[a-z0-9._~+/-]{6,}|\b(?:sk-|AIza|AQ\.|ghp_|github_pat_)[a-z0-9_-]{24,}|-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----|\beyJ[a-z0-9_-]{8,}\.[a-z0-9_-]{6,}\.[a-z0-9_-]{6,}',
  r'\b(?:bearer|api[_ -]?key|access[_ -]?token|password|kata sandi)(?:\s*[:=]\s*|\s+)[a-z0-9_.-]{16,}'
 ]
-pattern='|'.join(r'\b'+label+(personal if value==text else between)+'(?<'+key+'>'+value+')' for key,(label,value) in rules.items())
+pattern='|'.join([r'\b'+label+(personal if value==text else between)+'(?<'+key+'>'+value+')' for key,(label,value) in rules.items()]
+  +[r'\b(?<'+key+'>'+value+')' for key,value in extra.items()])
 secret='|'.join(secrets)
-types=base+list(rules)
+name = r"\p{Lu}[\p{L}’'-]{1,34}(?:[ \t]+\p{Lu}[\p{L}’'-]{1,34}){0,3}(?![\p{L}\d@])"
+# Words after a cue that are a role, a place, a verb or another title, not a person.
+notname = (r'(?!(?:Kota|Negara|Pertiwi|Presiden|Wakil|Menteri|Gubernur|Bupati|Walikota|Wali|Rektor|Dekan|Direktur|Kepala|Ketua|Dosen|Guru|Dokter|Bidan|Camat|Lurah|RT|RW|Kawin|Rumah|Kos|Kost|Mahasiswa|Siswa|Pegawai|Karyawan|Pasien|Warga|Pengguna|Admin|Tim|Ingin|Mau|Sedang|Sudah|Belum|Akan|Bisa|Tidak|Juga|Hanya|Masih|Baru|Yang|Dan|Atau|Di|Ke|Dari|Untuk|Pada|Sebagai|Seorang|Orang|Anda|Kamu|Saya|Aku|Bapak|Ibu|Pak|Bu|Sdr|Sdri|Saudara|Saudari|Mas|Mbak|Kak|Tante|Dr|Prof|Hj|H|Yth|Ir|Drs|Dra|Drg|KH|Ust|Ustadz|Ustadzah|Satpam|Sopir|Supir|Kurir|Petugas|Polisi|Perawat|Hakim)(?![\p{L}]))')
+people = [
+ r'((?<![\p{L}\p{N}_])(?:[Ss]aya dipanggil|[Pp]anggil (?:saya|aku)|[Mm]ereka memanggil saya|[Bb]ernama|(?:[Tt]eman|[Ss]ahabat|[Aa]dik|[Kk]akak|[Aa]yah|[Ii]bu|[Bb]apak|[Ss]uami|[Ii]stri|[Aa]nak|[Pp]acar|[Ss]epupu|[Tt]etangga|[Rr]ekan|[Aa]tasan)(?:[ \t]+(?:saya|aku|kami)|ku)|[Pp]erkenalkan,?[ \t]+(?:saya|aku|nama saya)|[Aa]tas nama|a\.[ \t]?n\.|a/n|Yth\.?|[Bb]apak|[Ii]bu|[Pp]ak|[Bb]u|[Ss]dr[ai]?\.|[Ss]audar[ai]|[Mm]as|[Mm]bak|[Kk]ak|[Tt]ante|dr\.|Dr\.|Drs\.|Dra\.|drg\.|Ir\.|Prof\.|Hj?\.|KH\.|Ust(?:adz|adzah)?\.?)[ \t]+)'+notname+'('+name+')',
+ r'((?<![\p{L}\p{N}_])(?:[Ss]aya|[Aa]ku)[ \t]+)'+notname+'('+name+r')(?=[ \t]*(?:,|\(|dari(?![\p{L}])|asal(?![\p{L}])|selaku(?![\p{L}])|mahasiswa|siswa|dengan(?![\p{L}])|[.!?]?[ \t]*$))'
+]
+def name_model():
+    import re
+    text=(root/'dist/name-model.js').read_text(encoding='utf-8')
+    return json.loads(re.search(r'const nameModel=(\{.*\});',text).group(1))
+types=base+[key for key in rules if key not in base]
 def generate():
     php = """<?php
 namespace RedaksiID;
@@ -63,15 +88,18 @@ final class Policy {
         php+='    public const '+name+' = '+json.dumps(data).replace('{','[').replace('}',']').replace(': ',' => ')+';\n'
     for name,data in [('CONTEXT',pattern),('SECRETS',secret)]:
         php+="    public const "+name+" = <<<'RX'\n"+data.replace('~',r'\~')+"\nRX;\n"
+    php+='    public const PEOPLE = '+json.dumps(people,ensure_ascii=False)+';\n'
+    php+='    public const NAME_MODEL = '+json.dumps(name_model()).replace('{','[').replace('}',']').replace(': ',' => ')+';\n'
     php+="}\n"
-    (root/'plugin/redaksi-id/Policy.php').write_text(php)
+    (root/'plugin/redaksi-id/Policy.php').write_text(php,encoding='utf-8')
     js = """'use strict';
 // Generated by build_policy.py. Plain text demo only.
 const contextRule = %s;
 const credentialRule = new RegExp(%s,'i');
+const peopleRules = %s.map(source=>new RegExp(source,'gu'));
 function normalizeSensitive(text){
   return text.replace(/[\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u206F\\uFEFF]/g,'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248));
 }
-"""%(json.dumps(pattern),json.dumps(secret))
-    (root/'dist/policy.js').write_text(js)
+"""%(json.dumps(pattern),json.dumps(secret),json.dumps(people))
+    (root/'dist/policy.js').write_text(js,encoding='utf-8')
 if __name__=='__main__':generate()

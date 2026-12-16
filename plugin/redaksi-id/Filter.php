@@ -2,6 +2,7 @@
 namespace RedaksiID;
 defined('ABSPATH') || exit;
 require_once __DIR__.'/Policy.php';
+require_once __DIR__.'/People.php';
 
 /** The map never enters the WordPress options, request arguments or audit log. */
 final class Filter {
@@ -10,12 +11,16 @@ final class Filter {
  |(?<!\d)(?:\d{2,3}\.\d{3}\.\d{3}\.\d-\d{3}\.\d{3})(?!\d)
  |(?<![\d+])(?:\d{15,16})(?!\d)
  |(?<![\d+])(?:\d{6}-\d{6}-\d{4}|\d{2}[ ]\d{3}[ ]\d{3}[ ]\d[ ]\d{3}[ ]\d{3}|\d{4}[ .-]\d{4}[ .-]\d{4}[ .-]\d{4}(?:[ -]\d{3})?|\d{4}[ -]\d{6}[ -]\d{5}|\d{17,19}|\d{13,14})(?!\d)
- |(?<![\d+])(?:(?:\+?62[ -]?8|08)(?:[ .-]?\d){8,12}|\(08\d{2}\)(?:[ -]?\d){6,10})(?!\d)
+ |(?<![\d+])(?:(?:\+?62[ -]?8|08)(?:[ .-]?\d){8,12}|\(08\d{2}\)(?:[ -]?\d){6,10}|(?:\+62|62|\(\+62\))[ -]?(?:\(8\d{1,3}\)|8)(?:[ .-]?\d){7,11})(?!\d)
 REGEX;
     private static array $regions;
     private string $suffix = '';
 
-    public function __construct(bool $scoped = false) {
+    private bool $people;
+
+    /** $people adds the unlabelled name pass (cue words and the context model) to free text. */
+    public function __construct(bool $scoped = false, bool $people = false) {
+        $this->people = $people;
         if ($scoped) $this->suffix = '_' . strtr(bin2hex(random_bytes(16)),'0123456789','ghijklmnop');
     }
     private array $next = [];
@@ -54,7 +59,7 @@ REGEX;
         $length = strlen($digits);
         $tax = in_array($length, [15,16], true);
         if ($tax && (preg_match('/^\d{2,3}\.\d{3}\./D',$value) || preg_match('/\bNPWP\s*[:#=-]?\s*$/i', $before))) return 'NPWP';
-        if (preg_match('/^(?:(?:\+?62[ -]?8|08)(?:[ .-]?\d){8,12}|\(08\d{2}\)(?:[ -]?\d){6,10})$/D', $value)) return 'HP';
+        if (preg_match('/^(?:(?:\+?62[ -]?8|08)(?:[ .-]?\d){8,12}|\(08\d{2}\)(?:[ -]?\d){6,10}|(?:\+62|62|\(\+62\))[ -]?(?:\(8\d{1,3}\)|8)(?:[ .-]?\d){7,11})$/D', $value)) return 'HP';
         if (self::nik($digits)) return 'NIK';
         if (self::luhn($digits)) return 'KARTU';
         return $tax && ctype_digit($value) ? 'NPWP' : null;
@@ -99,13 +104,25 @@ REGEX;
                 if(!is_string($key)||$offset<0)continue;
                 $clean=rtrim($value);
                 if($clean==='')return $whole;
-                return substr($whole,0,$offset-$pos).$this->token($key,$clean).substr($value,strlen($clean));
+                return substr($whole,0,$offset-$pos).$this->token(explode('_',$key)[0],$clean).substr($value,strlen($clean));
             }
             $type=self::type($whole,substr($text,max(0,$pos-24),min(24,$pos)));
             return $type?$this->token($type,$whole):$whole;
         },$text,-1,$unused,PREG_OFFSET_CAPTURE);
         if($out===null)throw new \RuntimeException('regex');
-        return $out;
+        return $this->people?$this->names($out):$out;
+    }
+
+    /** Same order as hybridRedact in dist/context.js: written-out emails, name cues, then the model. */
+    private function names(string $text): string {
+        $text=preg_replace_callback('/(?<![\w.+%-])[\w.%+-]{1,64}\s*\[at\]\s*[a-z0-9-]{1,63}(?:\s*\[dot\]\s*[a-z0-9-]{1,63}){1,5}(?![a-z0-9-])/i',
+            fn($m)=>$this->token('EMAIL',$m[0]),$text);
+        foreach(Policy::PEOPLE as $rule){
+            if($text===null)break;
+            $text=preg_replace_callback('~'.$rule.'~u',fn($m)=>$m[1].$this->token('NAMA',$m[2]),$text);
+        }
+        if($text===null)throw new \RuntimeException('regex');
+        return People::replace($text,fn($type,$value)=>$this->token($type,$value));
     }
     public function restore(string $text): string { return strtr($text, $this->values); }
     public function counts(): array { return $this->counts; }

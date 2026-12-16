@@ -7,9 +7,10 @@
   },
   "scripts": {
     "build": "node build_web.mjs && node build_portable.mjs && npm test",
-    "test": "node tests/privacy.cjs && node tests/flow.mjs && node research/train_names.cjs --check && node --test tests/portable.mjs tests/session.mjs && node --experimental-vm-modules tests/workbench.cjs",
+    "test": "node tests/privacy.cjs && node tests/docs.cjs && node tests/cases.cjs unlabeled && node tests/cases.cjs people && node tests/flow.mjs && node research/train_names.cjs --check && node --test tests/portable.mjs tests/session.mjs && node --experimental-vm-modules tests/workbench.cjs",
     "train": "node research/train_context.cjs && node research/train_names.cjs",
-    "test:kit": "node --test tests/platform/integration.mjs"
+    "test:kit": "node --test tests/platform/integration.mjs",
+    "test:php": "php tests/corpus.php && php tests/cases.php unlabeled && php tests/cases.php people && node tests/parity.cjs"
   },
   "dependencies": {
     "fflate": "0.8.4",
