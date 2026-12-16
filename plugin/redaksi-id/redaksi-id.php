@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Redaksi-ID
  * Description: Masks personal data in AI requests sent through the WordPress HTTP API, before they leave the site.
- * Version: 0.4.0
+ * Version: 0.5.0
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * License: GPL v2 or later
@@ -14,6 +14,7 @@ namespace RedaksiID;
 defined('ABSPATH') || exit;
 require_once __DIR__ . '/Filter.php';
 require_once __DIR__ . '/Guard.php';
+require_once __DIR__ . '/api.php';
 
 final class Plugin {
     public const HOSTS = ['api.openai.com','api.anthropic.com','generativelanguage.googleapis.com'];
@@ -22,6 +23,11 @@ final class Plugin {
     /** Fixed words only, so the log never holds message content. */
     public const REASONS = ['stream','tools','secret','policy','active','format','size','error'];
     public const LOG_DAYS = 90;
+    public const VERSION = '0.5.0';
+    /** Request controls and message structure: masking them would change what the request does, not hide data. */
+    public const PROTOCOL_FIELDS = ['stream','streamoptions','tools','toolchoice','functions','functioncall','paralleltoolcalls','model','messages','role','type','content','contents','parts','input','system','n','temperature','topp','topk','maxtokens','maxoutputtokens','maxcompletiontokens','stop','stopsequences','responseformat','generationconfig','presencepenalty','frequencypenalty','seed','logprobs','toplogprobs','logitbias','user','metadata','store','reasoning','reasoningeffort','thinking','modalities','audio','prediction','servicetier','candidatecount','safetysettings','systeminstruction','instructions','previousresponseid','truncation','include','toolconfig','cachedcontent'];
+    /** Chat fields of AI Engine and AI Puffer, plus any field the site owner marks with data-redaksi-preview. */
+    public const PREVIEW_SELECTOR = '.mwai-input textarea, .mwai-input-text textarea, textarea.aipkit_chat_input_field, [data-redaksi-preview]';
     /** Request paths that look like a chat or generation API, used only to warn about unlisted hosts. */
     private const AI_PATH = '~(?:/chat/completions|/v1/completions|/v1/messages|/v1/responses|:(?:stream)?generatecontent)(?:/|$)~i';
     private static array $maps = [];
@@ -41,8 +47,12 @@ final class Plugin {
             PRIMARY KEY  (id),
             KEY waktu (waktu)
         ) " . $wpdb->get_charset_collate() . ';');
+        // A fresh installation (no settings yet) does not adopt the rule copy of a deleted one: its settings
+        // carry empty rule keys, so settings() never falls back to the copy, even if deleting it fails.
+        if (get_option('redaksi_id_settings', null) === null) delete_option('redaksi_id_rules');
         // No notice is stored: settings() supplies the default in the language of each request.
-        add_option('redaksi_id_settings', ['mode'=>'redaksi','hosts'=>[]]);
+        add_option('redaksi_id_settings', ['mode'=>'redaksi','hosts'=>[],'custom_labels'=>[],'custom_fields'=>[]]);
+        self::ensure_copy();
         // dbDelta() does not report a failed ALTER; a later load retries while the version stays old.
         if (self::has_reason()) update_option('redaksi_id_db', self::DB_VERSION, false);
         self::schedule();
@@ -56,6 +66,17 @@ final class Plugin {
     public static function upgrade(): void {
         if (get_option('redaksi_id_db') !== self::DB_VERSION) self::install();
         else self::schedule();
+        self::ensure_copy();
+    }
+    /**
+     * Keep a copy of the custom rules outside the settings (see settings()). Created at install and on the
+     * first load after an upgrade, so a later save that leaves the rules alone writes only the settings row.
+     */
+    private static function ensure_copy(): void {
+        if (get_option('redaksi_id_rules', null) !== null) return;
+        $s = self::settings();
+        // Autoloaded: it is small and checked on every load, so it must not cost a query of its own.
+        add_option('redaksi_id_rules', ['labels' => $s['custom_labels'], 'fields' => $s['custom_fields']], '', true);
     }
     private static function schedule(): void {
         if (!wp_next_scheduled('redaksi_id_prune')) wp_schedule_event(time() + HOUR_IN_SECONDS, 'daily', 'redaksi_id_prune');
@@ -112,6 +133,69 @@ final class Plugin {
      * Mirrors the Redaction path (Guard hold, then token replacement) without sending or logging anything.
      * Returns ['output' => masked text, 'counts' => type => count, 'held' => reason word or ''].
      */
+    /**
+     * Clean the site owner's extra labels (literal words) or JSON field names. At most 20 of each.
+     * Labels: 2 to 40 letters, digits, spaces, dots, slashes, underscores or hyphens, starting with a letter or digit.
+     */
+    public static function rules(array $lines, bool $fields): array {
+        $out = [];
+        foreach ($lines as $line) {
+            $line = trim(preg_replace('/\s+/u', ' ', (string) $line));
+            if ($fields) {
+                $line = Filter::key($line);
+                if (!preg_match('/^[a-z0-9]{2,40}$/D', $line) || in_array($line, self::PROTOCOL_FIELDS, true)) continue;
+            } elseif (!preg_match('~^[\p{L}\p{N}][\p{L}\p{N} ._/-]{1,39}$~uD', $line)) {
+                continue;
+            }
+            // mbstring is optional on WordPress hosts.
+            $key = function_exists('mb_strtolower') ? mb_strtolower($line, 'UTF-8') : strtolower($line);
+            if (!isset($out[$key])) $out[$key] = $line;
+            if (count($out) === 20) break;
+        }
+        return array_values($out);
+    }
+    /**
+     * Take the settings-save lock: an INSERT IGNORE, so only one request can create the row.
+     * A lock older than 30 seconds (left by a request that ended early) is taken over with a
+     * conditional UPDATE on its old value. Returns this request's token, or null if another save holds it.
+     */
+    public static function lock(): ?string {
+        global $wpdb;
+        $token = bin2hex(random_bytes(8)) . ':' . time();
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- add_option() overwrites on a duplicate key, so it cannot act as a lock.
+        $inserted = $wpdb->query($wpdb->prepare("INSERT IGNORE INTO %i (option_name, option_value, autoload) VALUES ('redaksi_id_save_lock', %s, 'off')", $wpdb->options, $token));
+        wp_cache_delete('redaksi_id_save_lock', 'options');
+        wp_cache_delete('notoptions', 'options');
+        if ($inserted === 1) return $token;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- reads the lock row itself, never a cached copy.
+        $current = $wpdb->get_var($wpdb->prepare("SELECT option_value FROM %i WHERE option_name = 'redaksi_id_save_lock'", $wpdb->options));
+        if (!is_string($current) || (int) substr((string) strrchr($current, ':'), 1) > time() - 30) return null;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- compare-and-set on the expired value.
+        $taken = $wpdb->update($wpdb->options, ['option_value' => $token], ['option_name' => 'redaksi_id_save_lock', 'option_value' => $current]);
+        wp_cache_delete('redaksi_id_save_lock', 'options');
+        return $taken === 1 ? $token : null;
+    }
+    /** Whether the options table and the log table both use InnoDB, so a save can commit them together. */
+    public static function transactional(): bool {
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- table engines change only by hand; read them when a rule change is saved.
+        $engines = $wpdb->get_col($wpdb->prepare('SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN (%s, %s)', $wpdb->options, $wpdb->prefix . 'redaksi_id_log'));
+        return count($engines) === 2 && count(array_filter($engines, static fn($e) => strtolower((string) $e) === 'innodb')) === 2;
+    }
+    /** Release the lock only if this token still holds it; safe to call more than once. */
+    public static function unlock(string $token): void {
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- deletes the row only while it holds this token.
+        $wpdb->delete($wpdb->options, ['option_name' => 'redaksi_id_save_lock', 'option_value' => $token]);
+        wp_cache_delete('redaksi_id_save_lock', 'options');
+    }
+    /** Fingerprint of the stored settings, sent with the form so a stale form cannot overwrite newer settings. */
+    public static function settings_rev(): string {
+        return md5((string) wp_json_encode(get_option('redaksi_id_settings', [])));
+    }
+    public static function custom(array $settings): array {
+        return ['labels' => $settings['custom_labels'], 'fields' => $settings['custom_fields']];
+    }
     public static function inspect(string $message, bool $names): array {
         $held = '';
         try {
@@ -126,13 +210,56 @@ final class Plugin {
         $output = $message;
         $counts = [];
         try {
-            $filter = new Filter(false, $names);
+            $filter = new Filter(false, $names, self::custom(self::settings()));
             $output = $filter->redact($message);
             $counts = $filter->counts();
         } catch (\Throwable $error) {
             if ($held === '') $held = self::reason($error);
         }
         return ['output' => $output, 'counts' => $counts, 'held' => $held];
+    }
+    /**
+     * Developer API behind redaksi_id_redact(), the redaksi_id_redact filter and the REST route.
+     * Fails closed: when the message would be held (for example an OTP), 'text' is null.
+     */
+    public static function api(string $text, array $args = []): array {
+        $names = array_key_exists('names', $args) ? (bool) $args['names'] : self::settings()['names'];
+        $result = self::inspect($text, $names);
+        return ['text' => $result['held'] === '' ? $result['output'] : null, 'counts' => $result['counts'], 'held' => $result['held']];
+    }
+    /** Live preview for visitors: only in Redaction mode, where the preview matches what is sent. */
+    public static function enqueue(): void {
+        $s = self::settings();
+        if (!$s['preview'] || $s['mode'] !== 'redaksi') return;
+        $url = plugin_dir_url(__FILE__) . 'assets/';
+        wp_enqueue_script('redaksi-id-engine', $url . 'engine.js', [], self::VERSION, ['in_footer' => true]);
+        wp_enqueue_script('redaksi-id-preview', $url . 'preview.js', ['redaksi-id-engine'], self::VERSION, ['in_footer' => true]);
+        wp_enqueue_style('redaksi-id-preview', $url . 'preview.css', [], self::VERSION);
+        wp_add_inline_script('redaksi-id-preview', 'window.redaksiIdPreview = ' . wp_json_encode([
+            'selector' => $s['preview_selector'],
+            'names' => $s['names'],
+            'labels' => $s['custom_labels'],
+            'one' => __('1 personal data item found in your message.', 'redaksi-id'),
+            /* translators: %d: number of items, more than one */
+            'other' => __('%d personal data items found in your message.', 'redaksi-id'),
+            // The browser cannot see where this chat sends the message or the current mode, so it promises nothing.
+            'note' => __('Checked in your browser only. The site masks recognized data before it reaches the AI services it covers, but this preview cannot confirm that for this chat. Leave out what you do not need to share.', 'redaksi-id'),
+        ]) . ';', 'before');
+    }
+    public static function rest_routes(): void {
+        register_rest_route('redaksi-id/v1', '/redact', [
+            'methods' => 'POST',
+            // Signed-in users only, so the site cannot be used as a public redaction service.
+            'permission_callback' => static fn() => current_user_can((string) apply_filters('redaksi_id_rest_capability', 'edit_posts')),
+            'args' => [
+                'text' => ['type' => 'string', 'required' => true, 'maxLength' => 65536],
+                'names' => ['type' => 'boolean', 'required' => false],
+            ],
+            'callback' => static function (\WP_REST_Request $request) {
+                $args = $request->has_param('names') ? ['names' => (bool) $request->get_param('names')] : [];
+                return rest_ensure_response(self::api((string) $request->get_param('text'), $args));
+            },
+        ]);
     }
     /** What the visitor sees. Never includes the detected value. */
     public static function message(string $reason): string {
@@ -146,13 +273,29 @@ final class Plugin {
         }
     }
     public static function settings(): array {
-        $s = (array)get_option('redaksi_id_settings', []) + ['mode'=>'redaksi','hosts'=>[],'notice'=>self::notice(),'names'=>true];
+        $raw = (array) get_option('redaksi_id_settings', []);
+        // A save by an older version drops the rule keys; the copy kept on each save restores them.
+        if (!array_key_exists('custom_labels', $raw) && !array_key_exists('custom_fields', $raw)) {
+            $kept = get_option('redaksi_id_rules');
+            if (is_array($kept)) $raw += ['custom_labels' => (array) ($kept['labels'] ?? []), 'custom_fields' => (array) ($kept['fields'] ?? [])];
+        }
+        return self::settings_from($raw);
+    }
+    /** Normalize stored settings; every value is re-checked, whatever the option holds. */
+    public static function settings_from(array $raw): array {
+        $s = $raw + ['mode'=>'redaksi','hosts'=>[],'notice'=>self::notice(),'names'=>true,'custom_labels'=>[],'custom_fields'=>[],'preview'=>false,'preview_selector'=>''];
         if ($s['mode'] !== 'monitor') $s['mode'] = 'redaksi';
         if (!is_string($s['notice']) || trim($s['notice']) === '') $s['notice'] = self::notice();
         if (!is_array($s['hosts'])) $s['hosts'] = [];
         $s['restore_contact'] = ($s['restore_contact']??false) === true;
         // Installations from before 0.3.0 have no key and get the name pass.
         $s['names'] = $s['names'] !== false;
+        // Stored values are re-checked, so an edited option cannot inject a pattern.
+        $s['custom_labels'] = self::rules((array) $s['custom_labels'], false);
+        $s['custom_fields'] = self::rules((array) $s['custom_fields'], true);
+        $s['preview'] = $s['preview'] === true;
+        $selector = substr(trim(sanitize_text_field((string) $s['preview_selector'])), 0, 300);
+        $s['preview_selector'] = $selector === '' ? self::PREVIEW_SELECTOR : $selector;
         // Legacy Monitor installations need explicit reconfirmation after the safety upgrade.
         if ($s['mode']==='monitor' && ($s['confirm_monitor']??false)!==true) $s['mode']='redaksi';
         return $s;
@@ -160,13 +303,14 @@ final class Plugin {
     public static function notice(): string {
         return __('Your question is processed by an AI service that may be outside Indonesia. Avoid entering personal data such as a national ID, phone number or card number.', 'redaksi-id');
     }
-    public static function log(string $host, string $mode, string $event, array $counts = [], string $reason = ''): void {
+    /** Write one audit row; returns whether it was stored. */
+    public static function log(string $host, string $mode, string $event, array $counts = [], string $reason = ''): bool {
         global $wpdb;
         // Constrain all fields at the database boundary, including external calls.
-        if (!in_array($event, ['mode','request','filter_error','response_error','transport','input_guard','output_guard','contact_policy','name_policy'], true)
-            || !in_array($mode, ['monitor','redaksi'], true)) return;
+        if (!in_array($event, ['mode','request','filter_error','response_error','transport','input_guard','output_guard','contact_policy','name_policy','custom_rules'], true)
+            || !in_array($mode, ['monitor','redaksi'], true)) return false;
         if ($host !== '' && (!filter_var($host,FILTER_VALIDATE_DOMAIN,FILTER_FLAG_HOSTNAME)
-            || !in_array($host, array_merge(self::HOSTS,self::settings()['hosts']), true))) return;
+            || !in_array($host, array_merge(self::HOSTS,self::settings()['hosts']), true))) return false;
         $counts = array_filter(array_intersect_key($counts,array_flip(Policy::TYPES)),
             static fn($v) => is_int($v) && $v > 0);
         $row = ['waktu'=>current_time('mysql',true),'host'=>$host,'mode'=>$mode,
@@ -181,6 +325,7 @@ final class Plugin {
         }
         if (!$saved) update_option('redaksi_id_log_failed',1,false);
         elseif (get_option('redaksi_id_log_failed')) delete_option('redaksi_id_log_failed');
+        return (bool) $saved;
     }
     public static function request(array $args, string $url): array {
         $host = strtolower(rtrim((string)wp_parse_url($url, PHP_URL_HOST),'.'));
@@ -223,7 +368,7 @@ final class Plugin {
         try {
             $protect=$mode==='redaksi';
             $recover=$protect && $settings['restore_contact'];
-            $filter = new Filter($recover, $settings['names']);
+            $filter = new Filter($recover, $settings['names'], self::custom($settings));
             $body = $args['body'] ?? null;
             if ($encoded) throw new \RuntimeException('format');
             if (is_string($body) && strlen($body)>1048576) throw new \RuntimeException('size');
@@ -295,6 +440,9 @@ register_activation_hook(__FILE__, [Plugin::class,'install']);
 register_deactivation_hook(__FILE__, [Plugin::class,'deactivate']);
 add_action('init', [Plugin::class,'upgrade']);
 add_action('redaksi_id_prune', [Plugin::class,'prune']);
+add_action('rest_api_init', [Plugin::class,'rest_routes']);
+add_action('wp_enqueue_scripts', [Plugin::class,'enqueue']);
+add_filter('redaksi_id_redact', static fn($text) => is_string($text) ? (Plugin::api($text)['text'] ?? '') : $text);
 add_action('init', static function () {
     add_shortcode('redaksi_id_notice',static function () {
         return '<aside class="redaksi-id-notice">' . nl2br(esc_html(Plugin::settings()['notice'])) . '</aside>';

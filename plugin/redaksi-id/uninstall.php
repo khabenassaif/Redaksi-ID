@@ -7,4 +7,6 @@ delete_option('redaksi_id_settings');
 delete_option('redaksi_id_log_failed');
 delete_option('redaksi_id_unlisted');
 delete_option('redaksi_id_db');
+delete_option('redaksi_id_rules');
+delete_option('redaksi_id_save_lock');
 wp_clear_scheduled_hook('redaksi_id_prune');

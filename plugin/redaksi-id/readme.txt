@@ -3,7 +3,7 @@ Tags: privacy, redaction, indonesia, ai, personal data
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.4.0
+Stable tag: 0.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -77,6 +77,26 @@ The optional recovery setting is limited to one email address or mobile number f
 
 Settings > Redaksi-ID has a self-test box. Paste a fictional message and Redaksi-ID shows whether it would be held (for example because of an OTP). A held message shows only the reason, because nothing of it would be sent. Otherwise you see what Redaction would mask and the type and count of each item. The check runs on your own site and is never sent to an AI service or written to the log. Use it with fictional data to see the coverage and the limits before you rely on it.
 
+= Live preview for visitors =
+
+Optional and off by default. When it is on and the plugin is in Redaction mode, visitors see a short note under the chat field while they type: how many personal data items were found and how the message looks with them masked. The note says plainly that the preview cannot confirm how that chat sends the message, because the browser cannot see which AI service the chat uses or the current mode. It works with the chat fields of AI Engine and AI Puffer, and with any field that has the `data-redaksi-preview` attribute. You can also enter your own CSS selector.
+
+The preview runs only in the visitor's browser. It never changes the field and sends nothing; the server still masks the real request. It is not loaded in Monitor mode, because that mode forwards the original data.
+
+= Custom rules =
+
+Add data that only your site uses, such as a member number. Each line in Labels is a label: the value after "label:" is replaced with a [KUSTOM_n] token. Each line in JSON field names is a field: the whole value of that field is masked, including true/false values, lists and objects. A label value is masked whole up to the next semicolon or line break, at any length, even if part of it was already recognized as other data. Labels are matched literally, not as patterns. Lines that do not fit are discarded when you save, and the page says how many. A label has 2 to 40 letters, digits, spaces, dots, slashes, underscores or hyphens and starts with a letter or digit. A JSON field name has 2 to 40 ASCII letters (a to z) or digits once spaces, dots, underscores and hyphens are removed. Request controls such as stream, model or messages cannot be custom fields. A built-in field name such as nama can be added too; its whole value is then masked whatever its shape. Up to 20 of each are kept, and changes are recorded in the log. A rule change is saved together with its log row in one database transaction; if either fails, nothing changes and the page says so. Changing custom rules therefore needs InnoDB tables (the WordPress default); on other storage engines the page refuses the change and explains why, and other settings still save. A settings form opened before someone else saved is refused, so it cannot undo their rules, and two saves never run at the same time. A form from an older version keeps the stored rules.
+
+= For developers =
+
+Other plugins can mask text with the same rules before they send it anywhere:
+
+`$result = redaksi_id_redact( $text );`
+
+The result has `text` (masked text, or `null` if the message would be held), `counts` (items per type) and `held` (the reason, or an empty string). Pass `array( 'names' => false )` to skip name detection. The filter `apply_filters( 'redaksi_id_redact', $text )` returns only the masked text, or an empty string when the message would be held.
+
+The REST route `POST /wp-json/redaksi-id/v1/redact` with a `text` field returns the same result. It requires the `edit_posts` capability by default; change it with the `redaksi_id_rest_capability` filter. None of these write a log row.
+
 == Installation ==
 
 1. Upload redaksi-id.zip in Plugins > Add New > Upload Plugin, then install and activate it on a single site.
@@ -118,6 +138,8 @@ A 15- or 16-digit number without separators can be treated as an NPWP when no ot
 
 Names without a form of address or introduction, addresses without a number marker, and accounts without a bank name or label can be missed. Accounts written before the bank name, for example 1234567890 (BCA), are not recognized yet. Name detection can mask public figures, brands or places written like personal names. Pattern-based redaction can miss data or mask other numbers. It is not a guarantee of legal compliance.
 
+On MyISAM tables, custom rules cannot be changed, and other settings are saved as a single write. MyISAM has no row locks, so there the one-save-at-a-time lock relies on its 30-second expiry; a save that stalls for longer than that can be overtaken by a newer one.
+
 == Development ==
 
 Source code, tests and build scripts: https://github.com/khabenassaif/Redaksi-ID
@@ -130,6 +152,9 @@ District codes are derived from cahyadsn/wilayah (MIT licence). See wilayah-LICE
 
 == Upgrade Notice ==
 
+= 0.5.0 =
+Adds an optional live preview for visitors, custom labels and JSON fields, and a PHP function, filter and REST route for other plugins.
+
 = 0.4.0 =
 Requires WordPress 6.8 or later. The admin screen is now in English with an Indonesian translation included. Adds a self-test box on the settings page that shows whether a message would be held and, if not, what it would mask, with no request and no log row.
 
@@ -137,6 +162,12 @@ Requires WordPress 6.8 or later. The admin screen is now in English with an Indo
 Adds detection of unlabelled accounts, addresses and names, refusal reasons, warnings for unregistered AI hosts and 90-day log retention.
 
 == Changelog ==
+
+= 0.5.0 =
+* Live preview for visitors (off by default): a note under the chat field shows which personal data was found while they type. Runs in the browser only, only in Redaction mode, and does not claim to confirm how the chat sends the message.
+* Custom rules: your own labels and JSON field names become [KUSTOM_n] tokens, whole values of any length or shape. Literal matching, up to 20 each, changes logged.
+* Settings: one save at a time, a stale form is refused, a failed save (settings, rule copy or audit row) is rolled back and reported instead of "Settings saved", discarded rule lines are counted, and a form without the rule fields keeps the stored rules.
+* `redaksi_id_redact()`, the `redaksi_id_redact` filter and the `redaksi-id/v1/redact` REST route let other plugins mask text. They fail closed when a message would be held.
 
 = 0.4.0 =
 * Self-test box in Settings > Redaksi-ID: paste a fictional message to see whether it would be held and, if not, what Redaction would mask and the type and count of each item. Runs locally, sends nothing and writes no log row.
