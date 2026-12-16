@@ -101,8 +101,12 @@ try {
     add_filter('pre_http_request', $echo, 20, 2);
     $r = wp_remote_post($url, ['body' => $chat('HP: 0812-3456-7890')]);
     ok('recovery.mobile_restored', !is_wp_error($r) && str_contains($r['body'], '0812-3456-7890'));
+    $sent = null;
     $r = wp_remote_post($url, ['body' => $chat('HP: 621234567890123')]);
-    ok('recovery.non_mobile_kept_masked', !is_wp_error($r) && !str_contains($r['body'], '621234567890123'));
+    preg_match('/\[HP_\d+_[a-p]{32}\]/', (string) $sent, $token);
+    ok('recovery.non_mobile_sent_masked', $token && !str_contains((string) $sent, '621234567890123'));
+    $answer = is_wp_error($r) ? null : json_decode($r['body'], true)['choices'][0]['message']['content'] ?? null;
+    ok('recovery.non_mobile_kept_masked', $answer === $token[0]);
     remove_filter('pre_http_request', $echo, 20);
     update_option('redaksi_id_settings', ['mode' => 'redaksi', 'hosts' => [], 'notice' => 'Uji']);
 
