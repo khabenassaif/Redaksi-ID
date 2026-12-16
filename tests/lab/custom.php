@@ -262,11 +262,22 @@ try {
     $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id', 'names' => '1']);
     remove_filter('query', $count_writes);
     $one_write = str_contains($location, 'saved=1') && $writes === ['redaksi_id_settings'] && Plugin::settings()['names'] === true;
+    // Even with the rule copy missing (its creation failed), a non-rule save on MyISAM writes one row.
+    $copy_kept = get_option('redaksi_id_rules');
+    delete_option('redaksi_id_rules');
+    $writes = [];
+    add_filter('query', $count_writes);
+    $location = '';
+    $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id', 'names' => '']);
+    remove_filter('query', $count_writes);
+    $one_write_no_copy = str_contains($location, 'saved=1') && $writes === ['redaksi_id_settings'] && Plugin::settings()['names'] === false;
+    update_option('redaksi_id_rules', $copy_kept, true);
     $location = '';
     $save(['custom_labels' => 'Nomor Z', 'custom_fields' => 'member_id']);
     $rules_refused = str_contains($location, 'error=engine') && Plugin::settings()['custom_labels'] === ['Nomor anggota', 'No polis'];
     $wpdb->query("ALTER TABLE {$wpdb->options} ENGINE=InnoDB");
     ok('engine.myisam_options_one_write', $one_write);
+    ok('engine.myisam_options_one_write_without_copy', $one_write_no_copy);
     ok('engine.myisam_options_rules_refused', $rules_refused && Plugin::transactional() === true);
     $_GET = ['error' => 'engine'];
     ob_start(); RedaksiID\dashboard(); $html = ob_get_clean();
