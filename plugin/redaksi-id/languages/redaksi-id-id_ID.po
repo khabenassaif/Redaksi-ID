@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Redaksi-ID 0.5.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/redaksi-id\n"
-"POT-Creation-Date: 2026-12-16T12:10:00+00:00\n"
+"POT-Creation-Date: 2026-12-16T12:30:55+00:00\n"
 "Language: id_ID\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -28,23 +28,7 @@ msgstr ""
 msgid "Access denied."
 msgstr "Akses ditolak."
 
-#: admin.php:26
-msgid "Use one hostname per line without a protocol, port or path."
-msgstr "Gunakan satu nama host per baris tanpa protokol, port, atau jalur."
-
-#: admin.php:31
-msgid "Select a mode and enter a notice."
-msgstr "Pilih mode dan isi pemberitahuan."
-
-#: admin.php:46
-msgid ""
-"Another save of these settings is in progress. Wait a moment, reload the "
-"page and try again."
-msgstr ""
-"Setelan ini sedang disimpan di sesi lain. Tunggu sebentar, muat ulang "
-"halaman, lalu coba lagi."
-
-#: admin.php:55
+#: admin.php:20
 msgid ""
 "These settings were changed in another session after you opened this page. "
 "Reload the page and make your change again."
@@ -52,79 +36,95 @@ msgstr ""
 "Setelan ini diubah di sesi lain setelah Anda membuka halaman ini. Muat ulang "
 "halaman, lalu ulangi perubahan Anda."
 
-#: admin.php:98
+#: admin.php:27
+msgid "Use one hostname per line without a protocol, port or path."
+msgstr "Gunakan satu nama host per baris tanpa protokol, port, atau jalur."
+
+#: admin.php:32
+msgid "Select a mode and enter a notice."
+msgstr "Pilih mode dan isi pemberitahuan."
+
+#: admin.php:56
+msgid ""
+"Another save of these settings is in progress. Wait a moment, reload the "
+"page and try again."
+msgstr ""
+"Setelan ini sedang disimpan di sesi lain. Tunggu sebentar, muat ulang "
+"halaman, lalu coba lagi."
+
+#: admin.php:119
 msgid "Streaming"
 msgstr "Streaming"
 
-#: admin.php:98
+#: admin.php:119
 msgid "Function calls"
 msgstr "Pemanggilan fungsi"
 
-#: admin.php:98
+#: admin.php:119
 msgid "Access secret"
 msgstr "Rahasia akses"
 
-#: admin.php:98
+#: admin.php:119
 msgid "Risky instruction"
 msgstr "Instruksi berisiko"
 
-#: admin.php:98
+#: admin.php:119
 msgid "Active content"
 msgstr "Konten aktif"
 
-#: admin.php:98
+#: admin.php:119
 msgid "Unsupported format"
 msgstr "Format tidak didukung"
 
-#: admin.php:98
+#: admin.php:119
 msgid "Too large"
 msgstr "Terlalu besar"
 
-#: admin.php:98
+#: admin.php:119
 msgid "Filter error"
 msgstr "Galat filter"
 
-#: admin.php:101
+#: admin.php:122
 msgid "Message blocked"
 msgstr "Pesan ditahan"
 
-#: admin.php:101
+#: admin.php:122
 msgid "Response blocked"
 msgstr "Balasan ditahan"
 
-#: admin.php:101
+#: admin.php:122
 msgid "Contact recovery changed"
 msgstr "Pemulihan kontak diubah"
 
-#: admin.php:101
+#: admin.php:122
 msgid "Name detection changed"
 msgstr "Deteksi nama diubah"
 
-#: admin.php:101
+#: admin.php:122
 msgid "Custom rules changed"
 msgstr "Aturan buatan sendiri diubah"
 
-#: admin.php:101
+#: admin.php:122
 msgid "Transport rejected"
 msgstr "Transport ditolak"
 
-#: admin.php:101
+#: admin.php:122
 msgid "Request"
 msgstr "Permintaan"
 
-#: admin.php:101
+#: admin.php:122
 msgid "Mode change"
 msgstr "Perubahan mode"
 
-#: admin.php:101
+#: admin.php:122
 msgid "Filter failed"
 msgstr "Filter gagal"
 
-#: admin.php:101
+#: admin.php:122
 msgid "Restoration failed"
 msgstr "Pemulihan gagal"
 
-#: admin.php:106
+#: admin.php:127
 msgid ""
 "Monitor is active. Original messages are forwarded and AI responses are "
 "unrestricted. Use Redaction for public chats."
@@ -133,7 +133,7 @@ msgstr ""
 "Redaksi untuk percakapan publik."
 
 #. translators: %d: number of refused requests
-#: admin.php:111
+#: admin.php:132
 #, php-format
 msgid ""
 "%d request in the last 24 hours was refused because of streaming or function "
@@ -149,7 +149,7 @@ msgstr[0] ""
 "Matikan streaming dan fungsi eksternal di pengaturan plugin chatbot."
 
 #. translators: 1: host name, 2: date and time
-#: admin.php:116
+#: admin.php:137
 #, php-format
 msgid ""
 "A request that looks like an AI API call went to %1$s, which is not "
@@ -160,11 +160,18 @@ msgstr ""
 "disaring (terakhir %2$s). Jika itu layanan AI yang dipakai situs, tambahkan "
 "ke Host tambahan."
 
-#: admin.php:119
+#: admin.php:140
 msgid "Settings saved."
 msgstr "Pengaturan tersimpan."
 
-#: admin.php:121
+#. translators: %d: number of lines
+#: admin.php:144
+#, php-format
+msgid "%d line was not a valid rule and was discarded."
+msgid_plural "%d lines were not valid rules and were discarded."
+msgstr[0] "%d baris bukan aturan yang valid dan dibuang."
+
+#: admin.php:146
 msgid ""
 "The settings were not saved. The previous settings, including custom rules, "
 "are still in effect. Try again."
@@ -172,21 +179,21 @@ msgstr ""
 "Setelan tidak tersimpan. Setelan sebelumnya, termasuk aturan buatan sendiri, "
 "masih berlaku. Coba lagi."
 
-#: admin.php:122
+#: admin.php:147
 msgid "Some events could not be saved. Check the log table."
 msgstr "Sebagian log gagal disimpan. Periksa tabel log."
 
-#: admin.php:128
+#: admin.php:153
 msgid "Protection mode"
 msgstr "Mode perlindungan"
 
-#: admin.php:129
+#: admin.php:154
 msgid "Redaction replaces data with tokens. Requests stop if filtering fails."
 msgstr ""
 "Redaksi mengganti data dengan token. Jika penyaringan gagal, pengiriman "
 "dihentikan."
 
-#: admin.php:130
+#: admin.php:155
 msgid ""
 "Monitor records only types and counts. The original data still goes to the "
 "AI service."
@@ -194,7 +201,7 @@ msgstr ""
 "Monitor hanya mencatat jenis dan jumlah. Data asli tetap dikirim ke layanan "
 "AI."
 
-#: admin.php:132
+#: admin.php:157
 msgid ""
 "Redaction keeps tokens masked, rejects recognized high-risk instructions and "
 "restricts function calls and streaming. Monitor disables message and "
@@ -204,11 +211,11 @@ msgstr ""
 "dikenali, dan membatasi panggilan fungsi serta streaming. Monitor "
 "menonaktifkan perlindungan pesan dan balasan."
 
-#: admin.php:133
+#: admin.php:158
 msgid "Sensitive data coverage"
 msgstr "Cakupan data sensitif"
 
-#: admin.php:134
+#: admin.php:159
 msgid ""
 "Redaction recognizes 18 data types. Label names, addresses, dates of birth, "
 "family cards, passports, driver licenses, student IDs, bank and virtual "
@@ -221,7 +228,7 @@ msgstr ""
 "Diagnosis diikuti tanda titik dua. Pisahkan setiap kolom dengan titik koma "
 "atau baris baru."
 
-#: admin.php:135
+#: admin.php:160
 msgid ""
 "Without a label, Redaksi also recognizes account numbers after a bank name, "
 "street addresses with a house or block number, and names after a form of "
@@ -231,7 +238,7 @@ msgstr ""
 "jalan yang memuat nomor rumah atau blok, dan nama setelah sapaan atau "
 "perkenalan diri bila deteksi nama aktif."
 
-#: admin.php:136
+#: admin.php:161
 msgid ""
 "Redaction holds messages and replies with recognized one-time codes, PINs, "
 "CVV codes, passwords, API keys or session tokens. Use synthetic data. "
@@ -241,7 +248,7 @@ msgstr ""
 "API atau token sesi ditahan di mode Redaksi. Hindari memasukkan data asli. "
 "Pola tanpa label bisa luput."
 
-#: admin.php:138
+#: admin.php:163
 msgid ""
 "Mask unlabelled names, for example after Bapak, Ibu, a.n. or a self-"
 "introduction."
@@ -249,7 +256,7 @@ msgstr ""
 "Samarkan nama tanpa label, misalnya setelah Bapak, Ibu, a.n. atau perkenalan "
 "diri."
 
-#: admin.php:139
+#: admin.php:164
 msgid ""
 "Turn this off if visitors often ask about public figures, because their "
 "names can be masked too. Name detection applies only to outgoing messages, "
@@ -259,14 +266,14 @@ msgstr ""
 "mereka juga bisa disamarkan. Deteksi nama hanya berlaku pada pesan keluar, "
 "bukan balasan AI."
 
-#: admin.php:140
+#: admin.php:165
 msgid ""
 "Allow recovery of a single email address or phone number from the last "
 "visitor message."
 msgstr ""
 "Izinkan pemulihan satu email atau nomor HP dari pesan terakhir pengunjung."
 
-#: admin.php:141
+#: admin.php:166
 msgid ""
 "Leave this off for maximum privacy. When enabled, only one email or phone "
 "token can be recovered as the entire final response. All other types stay "
@@ -276,11 +283,11 @@ msgstr ""
 "token email atau nomor HP yang dapat dipulihkan sebagai seluruh jawaban "
 "akhir. Semua jenis lain tetap disamarkan."
 
-#: admin.php:142
+#: admin.php:167
 msgid "Live preview for visitors"
 msgstr "Pratinjau langsung untuk pengunjung"
 
-#: admin.php:143
+#: admin.php:168
 msgid ""
 "Show visitors which personal data Redaksi-ID recognizes while they type in "
 "the chat field."
@@ -288,7 +295,7 @@ msgstr ""
 "Tampilkan kepada pengunjung data pribadi yang dikenali Redaksi-ID selagi "
 "mereka mengetik di kolom chat."
 
-#: admin.php:144
+#: admin.php:169
 msgid ""
 "Runs only in the visitor's browser and only in Redaction mode. The field is "
 "not changed; masking still happens on the server."
@@ -296,7 +303,7 @@ msgstr ""
 "Berjalan hanya di browser pengunjung dan hanya dalam mode Redaksi. Isi kolom "
 "tidak diubah; penyamaran tetap dilakukan di server."
 
-#: admin.php:145
+#: admin.php:170
 msgid ""
 "Chat fields (CSS selector). Leave empty for AI Engine, AI Puffer and fields "
 "with the data-redaksi-preview attribute."
@@ -304,11 +311,11 @@ msgstr ""
 "Kolom chat (selektor CSS). Kosongkan untuk AI Engine, AI Puffer, dan kolom "
 "yang punya atribut data-redaksi-preview."
 
-#: admin.php:147
+#: admin.php:172
 msgid "Custom rules"
 msgstr "Aturan buatan sendiri"
 
-#: admin.php:148
+#: admin.php:173
 msgid ""
 "Add data that only your site uses, such as a member number. One per line, up "
 "to 20 each. Values are masked as KUSTOM. Words are matched literally; "
@@ -318,7 +325,7 @@ msgstr ""
 "per baris, maksimal 20 masing-masing. Nilainya disamarkan sebagai KUSTOM. "
 "Kata dicocokkan apa adanya; pola tidak didukung."
 
-#: admin.php:149
+#: admin.php:174
 msgid ""
 "Labels: the value after the label and a colon or equals sign is masked, up "
 "to the next semicolon or line break."
@@ -326,47 +333,51 @@ msgstr ""
 "Label: nilai setelah label dan tanda titik dua atau sama dengan disamarkan, "
 "sampai titik koma atau baris baru berikutnya."
 
-#: admin.php:151
+#: admin.php:176
 msgid "JSON field names: the whole value of these fields is masked."
 msgstr "Nama kolom JSON: seluruh nilai kolom ini disamarkan."
 
-#: admin.php:153
+#: admin.php:178
 msgid ""
-"Lines that do not fit are discarded when you save. A label has 2 to 40 "
-"letters, digits, spaces, dots, slashes, underscores or hyphens and starts "
-"with a letter or digit. A JSON field name has 2 to 40 letters or digits once "
-"spaces, dots, underscores and hyphens are removed."
+"Lines that do not fit are discarded when you save, and the page says how "
+"many. A label has 2 to 40 letters, digits, spaces, dots, slashes, "
+"underscores or hyphens and starts with a letter or digit. A JSON field name "
+"has 2 to 40 ASCII letters (a to z) or digits once spaces, dots, underscores "
+"and hyphens are removed. Request controls such as stream, model or messages "
+"cannot be custom fields."
 msgstr ""
-"Baris yang tidak sesuai dibuang saat disimpan. Label terdiri dari 2 sampai "
-"40 huruf, angka, spasi, titik, garis miring, garis bawah, atau tanda hubung, "
-"dan diawali huruf atau angka. Nama kolom JSON terdiri dari 2 sampai 40 huruf "
-"atau angka setelah spasi, titik, garis bawah, dan tanda hubung dihapus."
+"Baris yang tidak sesuai dibuang saat disimpan, dan halaman ini menyebutkan "
+"jumlahnya. Label terdiri dari 2 sampai 40 huruf, angka, spasi, titik, garis "
+"miring, garis bawah, atau tanda hubung, dan diawali huruf atau angka. Nama "
+"kolom JSON terdiri dari 2 sampai 40 huruf ASCII (a sampai z) atau angka "
+"setelah spasi, titik, garis bawah, dan tanda hubung dihapus. Kontrol request "
+"seperti stream, model, atau messages tidak bisa dijadikan kolom kustom."
 
-#: admin.php:154
+#: admin.php:179
 msgid "Destination hosts"
 msgstr "Host tujuan"
 
-#: admin.php:156
+#: admin.php:181
 msgid "Additional hosts, one per line. Example api.example.com"
 msgstr "Host tambahan, satu per baris. Contoh api.example.com"
 
-#: admin.php:158
+#: admin.php:183
 msgid "Visitor notice"
 msgstr "Pemberitahuan pengunjung"
 
-#: admin.php:159
+#: admin.php:184
 msgid "Place this shortcode near the AI message field."
 msgstr "Letakkan kode singkat ini di dekat kolom pesan AI."
 
-#: admin.php:161
+#: admin.php:186
 msgid "Save settings"
 msgstr "Simpan pengaturan"
 
-#: admin.php:163
+#: admin.php:188
 msgid "Self-test"
 msgstr "Uji mandiri"
 
-#: admin.php:164
+#: admin.php:189
 msgid ""
 "Paste a fictional message to see what Redaction would mask. It runs on this "
 "site and is never sent or logged."
@@ -374,38 +385,38 @@ msgstr ""
 "Tempel pesan fiktif untuk melihat apa yang akan disamarkan Redaksi. Diproses "
 "di situs ini, tidak dikirim atau dicatat."
 
-#: admin.php:168
+#: admin.php:193
 msgid "Message to check"
 msgstr "Pesan yang diperiksa"
 
-#: admin.php:170
+#: admin.php:195
 msgid "Check message"
 msgstr "Periksa pesan"
 
-#: admin.php:174
+#: admin.php:199
 msgid "This message would be held and not sent."
 msgstr "Pesan ini akan ditahan dan tidak dikirim."
 
 #. translators: %d: number of masked items
-#: admin.php:178
+#: admin.php:203
 #, php-format
 msgid "%d item masked."
 msgid_plural "%d items masked."
 msgstr[0] "%d data tersamar."
 
-#: admin.php:179
+#: admin.php:204
 msgid "No personal data was recognized in this text."
 msgstr "Tidak ada data pribadi yang dikenali di teks ini."
 
-#: admin.php:183
+#: admin.php:208
 msgid "Masked result"
 msgstr "Hasil tersamar"
 
-#: admin.php:187
+#: admin.php:212
 msgid "Data flow log"
 msgstr "Log aliran data"
 
-#: admin.php:188
+#: admin.php:213
 msgid ""
 "Only requests through the WordPress HTTP API are logged. Token restoration "
 "requires a complete response without streaming."
@@ -414,58 +425,58 @@ msgstr ""
 "memerlukan jawaban utuh tanpa streaming."
 
 #. translators: %d: number of days
-#: admin.php:191
+#: admin.php:216
 #, php-format
 msgid "Log rows older than %d days are deleted automatically every day."
 msgstr "Baris log yang lebih tua dari %d hari dihapus otomatis setiap hari."
 
-#: admin.php:194
+#: admin.php:219
 msgid "Site time"
 msgstr "Waktu situs"
 
-#: admin.php:194
+#: admin.php:219
 msgid "Event"
 msgstr "Peristiwa"
 
-#: admin.php:194
+#: admin.php:219
 msgid "Host"
 msgstr "Host"
 
-#: admin.php:194
+#: admin.php:219
 msgid "Type and count"
 msgstr "Jenis dan jumlah"
 
-#: admin.php:194
+#: admin.php:219
 msgid "Reason"
 msgstr "Alasan"
 
-#: admin.php:194
+#: admin.php:219
 msgid "Mode"
 msgstr "Mode"
 
-#: admin.php:197
+#: admin.php:222
 msgid "No requests yet."
 msgstr "Belum ada permintaan."
 
-#: admin.php:210
+#: admin.php:235
 msgid "Newer"
 msgstr "Lebih baru"
 
-#: admin.php:210
+#: admin.php:235
 msgid "Older"
 msgstr "Lebih lama"
 
-#: redaksi-id.php:202
+#: redaksi-id.php:222
 msgid "1 personal data item found in your message."
 msgstr "1 data pribadi ditemukan di pesan Anda."
 
 #. translators: %d: number of items, more than one
-#: redaksi-id.php:204
+#: redaksi-id.php:224
 #, php-format
 msgid "%d personal data items found in your message."
 msgstr "%d data pribadi ditemukan di pesan Anda."
 
-#: redaksi-id.php:206
+#: redaksi-id.php:226
 msgid ""
 "Checked in your browser only. The site masks recognized data before it "
 "reaches the AI services it covers, but this preview cannot confirm that for "
@@ -476,7 +487,7 @@ msgstr ""
 "bisa memastikannya untuk chat ini. Jangan tulis data yang tidak perlu Anda "
 "bagikan."
 
-#: redaksi-id.php:227
+#: redaksi-id.php:247
 msgid ""
 "Your message contains a code or access secret such as an OTP, PIN, CVV or "
 "password. Remove it and send again."
@@ -484,14 +495,14 @@ msgstr ""
 "Pesan memuat kode atau rahasia akses seperti OTP, PIN, CVV atau kata sandi. "
 "Hapus bagian itu lalu kirim ulang."
 
-#: redaksi-id.php:228
+#: redaksi-id.php:248
 msgid ""
 "Your message contains an instruction that is not allowed. Change it and send "
 "again."
 msgstr ""
 "Pesan memuat instruksi yang tidak diizinkan. Ubah pesan lalu kirim ulang."
 
-#: redaksi-id.php:230
+#: redaksi-id.php:250
 msgid ""
 "This chatbot is not set up for privacy filtering, so your message was not "
 "sent. Contact the site owner."
@@ -499,15 +510,15 @@ msgstr ""
 "Chatbot ini belum diatur untuk penyaringan privasi, jadi pesan tidak "
 "dikirim. Hubungi pengelola situs."
 
-#: redaksi-id.php:231
+#: redaksi-id.php:251
 msgid "Your message is too long to check. Shorten it and send again."
 msgstr "Pesan terlalu panjang untuk diperiksa. Persingkat lalu kirim ulang."
 
-#: redaksi-id.php:232
+#: redaksi-id.php:252
 msgid "Filtering failed. Your request was not sent."
 msgstr "Penyaringan gagal. Permintaan tidak dikirim."
 
-#: redaksi-id.php:264
+#: redaksi-id.php:284
 msgid ""
 "Your question is processed by an AI service that may be outside Indonesia. "
 "Avoid entering personal data such as a national ID, phone number or card "
@@ -517,6 +528,6 @@ msgstr ""
 "Indonesia. Hindari memasukkan data pribadi seperti NIK, nomor HP, atau nomor "
 "kartu."
 
-#: redaksi-id.php:390
+#: redaksi-id.php:410
 msgid "Response blocked by the privacy policy."
 msgstr "Balasan dibatasi oleh kebijakan privasi."

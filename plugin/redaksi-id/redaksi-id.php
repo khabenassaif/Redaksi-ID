@@ -24,6 +24,8 @@ final class Plugin {
     public const REASONS = ['stream','tools','secret','policy','active','format','size','error'];
     public const LOG_DAYS = 90;
     public const VERSION = '0.5.0';
+    /** Request controls and message structure: masking them would change what the request does, not hide data. */
+    public const PROTOCOL_FIELDS = ['stream','streamoptions','tools','toolchoice','functions','functioncall','paralleltoolcalls','model','messages','role','type','content','contents','parts','input','system','n','temperature','topp','maxtokens','maxoutputtokens','stop','responseformat','generationconfig'];
     /** Chat fields of AI Engine and AI Puffer, plus any field the site owner marks with data-redaksi-preview. */
     public const PREVIEW_SELECTOR = '.mwai-input textarea, .mwai-input-text textarea, textarea.aipkit_chat_input_field, [data-redaksi-preview]';
     /** Request paths that look like a chat or generation API, used only to warn about unlisted hosts. */
@@ -45,6 +47,8 @@ final class Plugin {
             PRIMARY KEY  (id),
             KEY waktu (waktu)
         ) " . $wpdb->get_charset_collate() . ';');
+        // A fresh installation (no settings yet) does not adopt the rule copy of a deleted one.
+        if (get_option('redaksi_id_settings', null) === null) delete_option('redaksi_id_rules');
         // No notice is stored: settings() supplies the default in the language of each request.
         add_option('redaksi_id_settings', ['mode'=>'redaksi','hosts'=>[]]);
         // dbDelta() does not report a failed ALTER; a later load retries while the version stays old.
@@ -126,7 +130,7 @@ final class Plugin {
             $line = trim(preg_replace('/\s+/u', ' ', (string) $line));
             if ($fields) {
                 $line = Filter::key($line);
-                if (!preg_match('/^[a-z0-9]{2,40}$/D', $line)) continue;
+                if (!preg_match('/^[a-z0-9]{2,40}$/D', $line) || in_array($line, self::PROTOCOL_FIELDS, true)) continue;
             } elseif (!preg_match('~^[\p{L}\p{N}][\p{L}\p{N} ._/-]{1,39}$~uD', $line)) {
                 continue;
             }
@@ -138,16 +142,32 @@ final class Plugin {
         return array_values($out);
     }
     /**
-     * Write the audit rows for custom-rule changes that do not have one yet. Each saved change adds
-     * one pending row; a row stays pending until its insert succeeds (for example after a database error).
+     * Take the settings-save lock: an INSERT IGNORE, so only one request can create the row.
+     * A lock older than 30 seconds (left by a request that ended early) is taken over with a
+     * conditional UPDATE on its old value. Returns this request's token, or null if another save holds it.
      */
-    public static function audit_rules(): void {
-        $pending = (int) get_option('redaksi_id_rules_pending', 0);
-        if ($pending < 1) return;
-        $mode = self::settings()['mode'];
-        while ($pending > 0 && self::log('', $mode, 'custom_rules')) $pending--;
-        if ($pending > 0) update_option('redaksi_id_rules_pending', $pending, false);
-        else delete_option('redaksi_id_rules_pending');
+    public static function lock(): ?string {
+        global $wpdb;
+        $token = bin2hex(random_bytes(8)) . ':' . time();
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- add_option() overwrites on a duplicate key, so it cannot act as a lock.
+        $inserted = $wpdb->query($wpdb->prepare("INSERT IGNORE INTO %i (option_name, option_value, autoload) VALUES ('redaksi_id_save_lock', %s, 'off')", $wpdb->options, $token));
+        wp_cache_delete('redaksi_id_save_lock', 'options');
+        wp_cache_delete('notoptions', 'options');
+        if ($inserted === 1) return $token;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- reads the lock row itself, never a cached copy.
+        $current = $wpdb->get_var($wpdb->prepare("SELECT option_value FROM %i WHERE option_name = 'redaksi_id_save_lock'", $wpdb->options));
+        if (!is_string($current) || (int) substr((string) strrchr($current, ':'), 1) > time() - 30) return null;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- compare-and-set on the expired value.
+        $taken = $wpdb->update($wpdb->options, ['option_value' => $token], ['option_name' => 'redaksi_id_save_lock', 'option_value' => $current]);
+        wp_cache_delete('redaksi_id_save_lock', 'options');
+        return $taken === 1 ? $token : null;
+    }
+    /** Release the lock only if this token still holds it; safe to call more than once. */
+    public static function unlock(string $token): void {
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- deletes the row only while it holds this token.
+        $wpdb->delete($wpdb->options, ['option_name' => 'redaksi_id_save_lock', 'option_value' => $token]);
+        wp_cache_delete('redaksi_id_save_lock', 'options');
     }
     /** Fingerprint of the stored settings, sent with the form so a stale form cannot overwrite newer settings. */
     public static function settings_rev(): string {

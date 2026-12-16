@@ -113,28 +113,63 @@
 		return panel;
 	}
 
+	// The panel holds a copy of the draft. Hide and empty it whenever it has nothing to show.
+	function hide(panel) {
+		panel.hidden = true;
+		panel.childNodes[1].textContent = '';
+	}
+
+	// Chat plugins often clear or replace the field after sending, without an input event.
+	// While a panel is visible, check its field twice a second so the copy goes with the draft.
+	var watched = new WeakMap();
+	function watch(field) {
+		if (watched.get(field)) {
+			return;
+		}
+		var shown = field.value;
+		var timer = window.setInterval(function () {
+			var panel = panels.get(field);
+			if (!field.isConnected) {
+				if (panel) {
+					panel.remove();
+				}
+				panels.delete(field);
+			} else if (panel && !panel.hidden && field.value === shown) {
+				return;
+			} else if (panel && !panel.hidden) {
+				shown = field.value;
+				update(field);
+				return;
+			}
+			window.clearInterval(timer);
+			watched.delete(field);
+		}, 500);
+		watched.set(field, timer);
+	}
+
 	function update(field) {
 		var original = String(field.value || '');
 		var panel = panelFor(field);
 		if (original.trim() === '' || original.length > 20000) {
-			panel.hidden = true;
+			hide(panel);
 			return;
 		}
 		var masked;
 		try {
 			masked = mask(original);
 		} catch (error) {
-			panel.hidden = true;
+			hide(panel);
 			return;
 		}
 		var n = count(original, masked);
 		if (!n) {
-			panel.hidden = true;
+			hide(panel);
 			return;
 		}
 		panel.firstChild.textContent = (n === 1 ? config.one : config.other).replace('%d', String(n));
 		panel.childNodes[1].textContent = masked;
 		panel.hidden = false;
+		watch(field);
 	}
 
 	var timers = new WeakMap();

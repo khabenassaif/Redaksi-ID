@@ -80,6 +80,17 @@ async function page(config,html){
   panel=await type(g,'Nomor anggota: 0812-3456-7890 cabang A-123; halo');
   assert.ok(panel.textContent.includes('Nomor anggota: [KUSTOM_1]; halo'),panel.textContent);
 
+  // 4c. A chat plugin that clears or removes the field without an input event also clears the copy.
+  panel=await type(g,'HP 0812-3456-7890');
+  assert.ok(!panel.hidden);
+  g.value='';
+  await sleep(900);
+  assert.ok(panel.hidden && panel.textContent.indexOf('0812')===-1,'cleared field hides and empties the panel');
+  panel=await type(g,'HP 0812-3456-7890');
+  g.remove();
+  await sleep(900);
+  assert.ok(!panel.isConnected,'removed field removes the panel');
+
   // 5. A field inside a flex row (AI Engine puts the send button beside it) gets the panel
   // below the whole row, not squeezed into it. A column layout is left alone.
   ({w,type}=await page({},'<div class="mwai-input" id="row" style="display:flex;flex-direction:row"><div class="mwai-input-text" style="display:flex"><textarea id="e"></textarea></div><button>Send</button></div>'
@@ -100,4 +111,5 @@ async function page(config,html){
   await type(d,'HP 0812-3456-7890');
   assert.ok(!d.nextElementSibling);
   console.log('Live preview checks passed');
+  process.exit(0); // open jsdom windows keep their panel timers alive
 })().catch(e=>{console.error(e);process.exit(1);});

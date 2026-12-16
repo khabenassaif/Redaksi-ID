@@ -22,14 +22,20 @@ add_filter('pre_http_request', static function ($pre, $args) use (&$sent) {
 $url = 'https://api.openai.com/v1/chat/completions';
 $chat = static fn($text, $extra = []) => wp_json_encode(['messages' => [['role' => 'user', 'content' => $text]]] + $extra);
 $content = static function () use (&$sent) { return json_decode((string) $sent, true)['messages'][0]['content'] ?? null; };
+// Posts the settings form as the page renders it (with settings_rev); pass 'settings_rev' => null for a form without it.
 $save = static function (array $post) {
+    $post += ['settings_rev' => Plugin::settings_rev()];
+    if ($post['settings_rev'] === null) unset($post['settings_rev']);
     $_POST = $post + ['mode' => 'redaksi', 'notice' => 'Uji', 'hosts' => '', 'names' => '1'];
     $_REQUEST = $_POST + ['_wpnonce' => wp_create_nonce('redaksi_id_save')];
     try { do_action('admin_post_redaksi_id_save'); } catch (DomainException $e) { return $e->getMessage() === 'redirect'; }
     return false;
 };
+$previous_rules = get_option('redaksi_id_rules', null);
 try {
     update_option('redaksi_id_settings', ['mode' => 'redaksi', 'hosts' => [], 'notice' => 'Uji']);
+    delete_option('redaksi_id_rules');
+    delete_option('redaksi_id_save_lock');
     wp_set_current_user(1);
     $location = '';
     add_filter('wp_redirect', static function ($to) use (&$location) { $location = $to; throw new DomainException('redirect'); });
@@ -109,20 +115,40 @@ try {
     ob_start(); RedaksiID\dashboard(); $html = ob_get_clean();
     $_GET = [];
     ok('save.failure_shown', str_contains($html, 'notice-error') && str_contains($html, 'were not saved'));
-    // A rule change whose audit row could not be written is recorded on the next visit to the page.
+    // A rule change is saved together with its audit row and its kept copy, or not at all.
     $audits = static fn() => (int) $wpdb->get_var("SELECT COUNT(*) FROM $table WHERE event='custom_rules'");
     $n = $audits();
+    $rules_before = Plugin::settings()['custom_labels'];
+    $kept_before = get_option('redaksi_id_rules');
     $break = static fn($q) => str_contains($q, 'redaksi_id_log') && str_starts_with(ltrim($q), 'INSERT') ? 'SELECT broken FROM nowhere' : $q;
     add_filter('query', $break);
     $suppress = $wpdb->suppress_errors(true);
+    $location = '';
     $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id']);
     remove_filter('query', $break);
     $wpdb->suppress_errors($suppress);
-    ok('audit.write_failed', $audits() === $n);
-    ob_start(); RedaksiID\dashboard(); ob_end_clean();
-    ok('audit.reconciled', $audits() === $n + 1);
-    ob_start(); RedaksiID\dashboard(); ob_end_clean();
-    ok('audit.once', $audits() === $n + 1);
+    ok('audit.failure_rolls_back', str_contains($location, 'error=save') && $audits() === $n && Plugin::settings()['custom_labels'] === $rules_before && get_option('redaksi_id_rules') === $kept_before);
+    $block_copy = static fn($new, $old) => $old;
+    add_filter('pre_update_option_redaksi_id_rules', $block_copy, 10, 2);
+    $location = '';
+    $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id']);
+    remove_filter('pre_update_option_redaksi_id_rules', $block_copy, 10);
+    ok('copy.failure_rolls_back', str_contains($location, 'error=save') && Plugin::settings()['custom_labels'] === $rules_before);
+    ok('audit.one_row_per_change', $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id']) && $save(['custom_labels' => 'Nomor anggota', 'custom_fields' => 'member_id']) && $audits() === $n + 2);
+    ok('audit.no_row_without_change', $save(['custom_labels' => 'Nomor anggota', 'custom_fields' => 'member_id']) && $audits() === $n + 2);
+    $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id']);
+    // A form that sends rules must carry settings_rev; a form without rule fields keeps the stored rules.
+    ok('save.rules_need_rev', !$save(['settings_rev' => null, 'custom_labels' => '', 'custom_fields' => '']) && Plugin::settings()['custom_labels'] === ['Nomor anggota', 'No polis']);
+    ok('save.legacy_form_keeps_rules', $save(['settings_rev' => null]) && Plugin::settings()['custom_labels'] === ['Nomor anggota', 'No polis']);
+    // Protocol fields cannot be custom fields, and discarded lines are reported.
+    $location = '';
+    $save(['custom_labels' => "Nomor anggota\nNo polis\na*b", 'custom_fields' => "member_id\nstream\ntool_choice\nnamä"]);
+    ok('fields.protocol_refused', Plugin::settings()['custom_fields'] === ['memberid'] && Plugin::rules(['stream', 'Model', 'messages', 'member_id'], true) === ['memberid']);
+    ok('save.discarded_reported', str_contains($location, 'discarded=4'));
+    $_GET = ['saved' => '1', 'discarded' => '4'];
+    ob_start(); RedaksiID\dashboard(); $html = ob_get_clean();
+    $_GET = [];
+    ok('save.discarded_shown', str_contains($html, '4 lines were not valid rules and were discarded'));
 
     // 7. Edge cases from review.
     $f = new RedaksiID\Filter(true, false, ['labels' => ['Nomor anggota']]);
@@ -138,18 +164,26 @@ try {
     $held = false;
     try { RedaksiID\Guard::input('[KUSTOM_1] {"a":'); } catch (Throwable $e) { $held = true; }
     ok('kustom.not_text_prefix', $held && !RedaksiID\Filter::startsWithToken('[KUSTOM_1] x') && RedaksiID\Filter::startsWithToken('[HP_1] x'));
-    // Every unaudited change keeps its pending audit, even when the rules return to an earlier value.
-    $n = $audits();
-    add_filter('query', $break); $suppress = $wpdb->suppress_errors(true);
-    $save(['custom_labels' => 'Nomor B', 'custom_fields' => 'member_id']);
-    remove_filter('query', $break); $wpdb->suppress_errors($suppress);
-    $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id']);
-    ok('audit.pending_counted', $audits() === $n + 2);
-    // A save in progress elsewhere holds a short lock; a stale lock is taken over.
-    add_option('redaksi_id_save_lock', time(), '', false);
-    ok('save.locked_refused', !$save(['custom_labels' => 'Nomor C', 'custom_fields' => '']) && Plugin::settings()['custom_labels'] === ['Nomor anggota', 'No polis']);
-    update_option('redaksi_id_save_lock', time() - 120, false);
-    ok('save.stale_lock_taken', $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id']) && !get_option('redaksi_id_save_lock'));
+    // A save in progress elsewhere holds a short lock; a stale lock is taken over; only the owner releases it.
+    $lock = static fn() => $wpdb->get_var("SELECT option_value FROM {$wpdb->options} WHERE option_name = 'redaksi_id_save_lock'");
+    $wpdb->query($wpdb->prepare("INSERT INTO {$wpdb->options} (option_name, option_value, autoload) VALUES ('redaksi_id_save_lock', %s, 'off')", 'other:'.time()));
+    wp_cache_delete('redaksi_id_save_lock', 'options'); wp_cache_delete('notoptions', 'options');
+    ok('save.locked_refused', !$save(['custom_labels' => 'Nomor C', 'custom_fields' => '']) && Plugin::settings()['custom_labels'] === ['Nomor anggota', 'No polis'] && $lock() === 'other:'.(int) explode(':', (string) $lock())[1]);
+    ok('lock.foreign_kept', Plugin::lock() === null && (Plugin::unlock('mine:1') || true) && str_starts_with((string) $lock(), 'other:'));
+    $wpdb->update($wpdb->options, ['option_value' => 'other:'.(time() - 120)], ['option_name' => 'redaksi_id_save_lock']);
+    wp_cache_delete('redaksi_id_save_lock', 'options');
+    ok('save.stale_lock_taken', $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id']) && $lock() === null);
+    $mine = Plugin::lock();
+    ok('lock.exclusive', is_string($mine) && Plugin::lock() === null);
+    Plugin::unlock($mine);
+    ok('lock.released', $lock() === null);
+    // A fresh installation does not adopt rules left by a deleted one.
+    $current = get_option('redaksi_id_settings');
+    delete_option('redaksi_id_settings');
+    Plugin::install();
+    ok('install.fresh_drops_old_rules', get_option('redaksi_id_rules', null) === null && Plugin::settings()['custom_labels'] === []);
+    update_option('redaksi_id_settings', $current);
+    update_option('redaksi_id_rules', ['labels' => ['Nomor anggota', 'No polis'], 'fields' => ['memberid']], false);
     // A save by an older version drops the rule keys; the kept copy restores them.
     $current = get_option('redaksi_id_settings');
     update_option('redaksi_id_settings', ['mode' => 'redaksi', 'hosts' => [], 'notice' => 'Uji', 'names' => true]);
@@ -162,4 +196,6 @@ try {
     echo json_encode(['scope' => 'local-mock', 'wordpress' => get_bloginfo('version'), 'checks' => count($checks), 'passed' => $checks], JSON_PRETTY_PRINT), "\n";
 } finally {
     update_option('redaksi_id_settings', $previous);
+    if ($previous_rules === null) delete_option('redaksi_id_rules'); else update_option('redaksi_id_rules', $previous_rules, false);
+    delete_option('redaksi_id_save_lock');
 }
