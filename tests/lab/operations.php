@@ -199,7 +199,8 @@ try {
     $_POST = ['mode' => 'redaksi', 'notice' => Plugin::notice(), 'hosts' => ''];
     $_REQUEST = $_POST + ['_wpnonce' => wp_create_nonce('redaksi_id_save')];
     try { do_action('admin_post_redaksi_id_save'); } catch (DomainException $e) { }
-    ok('save.default_notice_stays_automatic', (get_option('redaksi_id_settings')['notice'] ?? '') === '' && Plugin::settings()['notice'] === Plugin::notice());
+    $stored = (array) get_option('redaksi_id_settings');
+    ok('save.default_notice_stays_automatic', array_key_exists('notice', $stored) && $stored['notice'] === '' && Plugin::settings()['notice'] === Plugin::notice());
     $_POST['notice'] = 'Jangan tulis data pribadi di sini.';
     $_REQUEST = $_POST + ['_wpnonce' => wp_create_nonce('redaksi_id_save')];
     try { do_action('admin_post_redaksi_id_save'); } catch (DomainException $e) { }
