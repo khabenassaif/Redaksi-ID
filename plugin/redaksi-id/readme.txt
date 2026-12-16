@@ -1,114 +1,153 @@
 === Redaksi-ID ===
-Tags: privacy, redaction, indonesia, ai
-Requires at least: 6.5
+Tags: privacy, redaction, indonesia, ai, personal data
+Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.0
 Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Samarkan data pribadi di isi permintaan plugin AI melalui WordPress HTTP API.
+Masks Indonesian personal data in AI plugin requests sent through the WordPress HTTP API, before the request leaves your site.
 
 == Description ==
 
-Redaksi-ID v0.3 mendeteksi NIK dengan kode wilayah dan tanggal lahir, nomor HP Indonesia, email, NPWP serta nomor kartu dengan pemeriksaan Luhn. Versi ini juga mengenali rekening, alamat dan nama yang ditulis tanpa label. Tidak ada panggilan analitik atau layanan AI tambahan. Redaksi-ID tidak menyediakan chatbot.
+Redaksi-ID sits between your AI plugin and the AI provider. It replaces personal data in outgoing requests with tokens such as [NIK_1] or [HP_1], so the provider never receives the original values.
 
-Host bawaan adalah api.openai.com, api.anthropic.com dan generativelanguage.googleapis.com. Pencocokan menggunakan nama host utuh. Tambahkan nama host lain melalui pengaturan. Pilih satu mode untuk semua host tersebut.
+It recognizes Indonesian identity numbers (NIK, with region code and birth date checks), Indonesian mobile numbers, email addresses, tax numbers (NPWP) and card numbers (Luhn check). Since 0.3.0 it also recognizes bank accounts, street addresses and names written without a label. Redaksi-ID does not provide a chatbot, sends no analytics and calls no AI service of its own.
 
-* Redaksi mengganti data dengan token dan mempertahankan token pada balasan secara bawaan. Mode ini aktif saat instalasi dan saat memperbarui dari versi lama. Jika pemeriksaan gagal, pengiriman dihentikan.
-* Monitor adalah mode diagnostik tanpa pemeriksaan instruksi dan balasan. Data asli tetap dikirim meskipun filter gagal. Untuk memakainya setelah pembaruan versi lama, pilih dan simpan ulang melalui dasbor.
+The built-in hosts are api.openai.com, api.anthropic.com and generativelanguage.googleapis.com. Matching uses the full host name. You can add other hosts in the settings. One mode applies to all of them.
 
-Kedua mode mengharuskan HTTPS dengan verifikasi sertifikat bawaan WordPress pada host terdaftar. Cookie keluar dihapus dan pengalihan dinonaktifkan. Gunakan URL akhir penyedia AI. Periksa layanan khusus yang memerlukan cookie, sertifikat privat, atau pengalihan di lingkungan uji sebelum memperbarui.
+* Redaction replaces data with tokens and keeps tokens in replies by default. It is the default after installing and after updating from an older version. If a check fails, the request is not sent.
+* Monitor is a diagnostic mode without instruction and reply checks. The original data is still sent, even if the filter fails. After updating from an older version, choose and save it again in the settings to use it.
 
-Mode Redaksi menghentikan pengiriman bila format tidak didukung, isi string melebihi 1 MiB, struktur terlalu dalam, atau filter gagal. Mode Monitor meneruskan isi asli bila filter gagal dan koneksi memenuhi kebijakan transport. Gunakan data fiktif saat menguji.
+Both modes require HTTPS with WordPress's default certificate verification for registered hosts. Outgoing cookies are removed and redirects are disabled. Use the provider's final API URL. Test custom services that need cookies, private certificates or redirects on a staging site before updating.
 
-== Cakupan 18 jenis data ==
+Redaction stops a request when the format is not supported, a string is larger than 1 MiB, the structure is too deep or the filter fails. Monitor forwards the original body when the filter fails and the connection meets the transport policy. Use fictional data when testing.
 
-Selain lima pola dasar, Redaksi menyamarkan 13 jenis data dengan label atau nama kolom yang dikenali. Gunakan data fiktif dan pisahkan setiap isian dengan titik koma atau baris baru.
+= 18 types of data =
 
-* Identitas meliputi KK, paspor, SIM, nama, tanggal lahir, dan alamat.
-* Pendidikan meliputi NISN dan NIM.
-* Keuangan meliputi nomor rekening dan virtual account (VA).
-* Kesehatan meliputi BPJS/JKN/KIS, nomor rekam medis dan diagnosis atau riwayat penyakit.
+Besides five basic patterns, Redaction masks 13 types of data when they follow a recognized label or field name. Separate entries with a semicolon or a new line.
 
-Contoh pesan fiktif sebelum penyaringan
+* Identity: family card (KK), passport, driving licence (SIM), name, date of birth and address.
+* Education: national student number (NISN) and university student number (NIM).
+* Finance: bank account and virtual account (VA) numbers.
+* Health: BPJS/JKN/KIS numbers, medical record numbers and diagnosis or medical history.
 
-Nama pasien: Sari Contoh; No. RM: 00-01-02; Diagnosis: Kondisi fiktif X
+Fictional Indonesian message before filtering:
 
-Contoh setelah penyaringan dengan pemulihan kontak mati
+`Nama pasien: Sari Contoh; No. RM: 00-01-02; Diagnosis: Kondisi fiktif X`
 
-Nama pasien: [NAMA_1]; No. RM: [RM_1]; Diagnosis: [DIAGNOSIS_1]
+After filtering, with contact recovery off:
 
-== Tanpa label ==
+`Nama pasien: [NAMA_1]; No. RM: [RM_1]; Diagnosis: [DIAGNOSIS_1]`
 
-Sejak 0.3.0, sebagian data dikenali dari kata di sekitarnya tanpa label seperti "Alamat:".
+= Data without a label =
 
-* Rekening setelah nama bank, misalnya BCA 1234567890 atau Mandiri 123-00-1234567-8. Angka berformat ribuan seperti 10.000.000 tidak dianggap rekening.
-* Alamat jalan yang memuat penanda nomor, misalnya Jl. Merdeka No. 10 RT 02/RW 05, Perum Griya Asri Blok C2 atau Jalan Raya Bogor KM 25. "Jalan kaki" dan "jalan-jalan" tidak disamarkan.
-* Nama setelah sapaan (Bapak, Ibu, Pak, Bu, Sdr., Mbak, Mas, Kak, Dr., Yth.), setelah a.n. atau atas nama, dan setelah perkenalan diri seperti "saya bernama" atau "Saya Budi Santoso, mahasiswa". Kata jabatan dan tempat seperti Presiden, Menteri atau Ibu Kota tidak dianggap nama.
-* Nama lain dinilai model konteks yang sama dengan Ruang tulis. Model ini dilatih dengan kalimat sintetis dan bisa keliru.
-* NIK atau KTP dan HP berlabel tetap dikenali meski spasi atau tanda hubungnya tidak rapi. Format +62 (812) dan (+62) 812 juga dikenali.
+Since 0.3.0, some data is recognized from the surrounding words, without a label such as "Alamat:".
 
-Deteksi nama aktif secara bawaan dan dapat dimatikan di Pengaturan > Redaksi-ID. Matikan bila pengunjung sering bertanya tentang tokoh publik karena nama tokoh juga bisa disamarkan. Deteksi nama hanya berlaku pada pesan keluar. Balasan AI tetap disaring dengan pola dasar tanpa deteksi nama.
+* Bank accounts after a bank name, for example BCA 1234567890 or Mandiri 123-00-1234567-8. Thousand-grouped amounts such as 10.000.000 are not treated as accounts.
+* Street addresses with a number marker, for example Jl. Merdeka No. 10 RT 02/RW 05, Perum Griya Asri Blok C2 or Jalan Raya Bogor KM 25.5. Everyday phrases such as "jalan kaki" (walking) are not masked.
+* Names after a form of address (Bapak, Ibu, Pak, Bu, Sdr., Mbak, Mas, Kak, Dr., Yth.), after "a.n." or "atas nama", after a self-introduction such as "saya bernama", and after relatives such as "teman saya". Titles and places such as Presiden, Menteri or Ibu Kota are not treated as names.
+* Other names are scored by the same context model as the Ruang tulis web demo. The model was trained on synthetic sentences and can be wrong.
+* Labelled NIK/KTP and phone numbers are recognized even with untidy spaces or hyphens, as are +62 (812) and (+62) 812 formats.
 
-Contoh pesan fiktif sebelum penyaringan
+Name detection is on by default and can be turned off in Settings > Redaksi-ID. Turn it off if visitors often ask about public figures, because their names can be masked too. Name detection applies to outgoing messages only. Replies are filtered with the basic patterns, without name detection.
 
-Saya Budi Santoso, tinggal di Jl. Merdeka No. 10. Transfer ke BCA 1234567890 a.n. Budi Santoso.
+Fictional Indonesian message before filtering:
 
-Contoh setelah penyaringan
+`Saya Budi Santoso, tinggal di Jl. Merdeka No. 10. Transfer ke BCA 1234567890 a.n. Budi Santoso.`
 
-Saya [NAMA_1], tinggal di [ALAMAT_1]. Transfer ke BCA [REKENING_1] a.n. [NAMA_1].
+After filtering:
 
-Pemeriksaan mencakup kolom JSON tertentu seperti nama_pasien, fullName, no_rekening dan medicalRecordNumber. Nilai pada kolom sensitif yang dikenal dapat disamarkan seluruhnya tanpa validasi format. Nilai diagnosis, nama atau alamat yang berbentuk teks bisa meliputi kata lain hingga pemisah. Teks bebas dan foto dokumen tidak dikenali secara umum.
+`Saya [NAMA_1], tinggal di [ALAMAT_1]. Transfer ke BCA [REKENING_1] a.n. [NAMA_1].`
 
-Mode Redaksi menahan pesan atau balasan ketika mendeteksi OTP, PIN, CVV/CVC, kata sandi, kunci API atau token sesi. Hal ini mencakup beberapa format kredensial berlabel dan kolom JSON. Jangan menaruh rahasia di dalam pesan. Kredensial layanan pada header atau kolom autentikasi utama yang dikecualikan tetap menjadi tanggung jawab plugin AI. Monitor meneruskan data asli.
+Checks also cover known JSON fields such as nama_pasien, fullName, no_rekening and medicalRecordNumber. Values in known sensitive fields can be masked completely without format validation. Text values for a diagnosis, name or address can include other words up to the next separator. Free text and photos of documents are not recognized in general.
 
-== Perlindungan percakapan ==
+Redaction holds a message or reply when it detects an OTP, PIN, CVV/CVC, password, API key or session token, including some labelled credential formats and JSON fields. Do not put secrets in messages. Service credentials in headers or excluded authentication fields remain the AI plugin's responsibility. Monitor forwards the original data.
 
-Saat permintaan ditahan, pengunjung menerima pesan sesuai alasannya, misalnya diminta menghapus kode OTP atau menghubungi pengelola bila chatbot masih memakai streaming. Pesan tidak pernah memuat nilai yang terdeteksi. Bila ada penolakan karena streaming atau pemanggilan fungsi dalam 24 jam terakhir, atau permintaan mirip API AI ke host yang belum terdaftar, dasbor WordPress menampilkan peringatan.
+= Conversation protection =
 
-Redaksi menolak sejumlah pola instruksi berisiko, masukan yang tampak memuat rahasia, permintaan streaming dan deklarasi alat yang dikenali. Balasan diperiksa untuk menyaring data pribadi di bidang teks yang dikenali dan menahan panggilan fungsi atau muatan aktif tertentu. Data asli tidak otomatis dimasukkan ke jawaban. Masukan dan hasil model yang tak terduga tetap mungkin lolos. Batasi hak akses plugin AI dan jangan berikan rahasia pada model.
+When a request is held, the visitor receives a message that matches the reason, for example a request to remove an OTP, or to contact the site owner when the chatbot still uses streaming. The message never contains the detected value. When requests were refused because of streaming or function calls in the last 24 hours, or when an AI-looking request went to an unregistered host, the settings page shows a warning and its menu item shows a count.
 
-Opsi pemulihan terbatas hanya untuk satu email atau HP pada pesan user terakhir. Seluruh jawaban akhir harus persis berupa token kontak yang dibuat khusus untuk permintaan itu. Mode ini mendukung format final tertentu dari Chat Completions, Messages dan Gemini. Isi pesan sebelumnya, metadata, tautan atau instruksi fungsi tidak menerima pemulihan. Opsi ini tidak memverifikasi identitas pengunjung. Biarkan mati di chatbot publik.
+Redaction refuses a number of risky instruction patterns, input that appears to contain secrets, streaming requests and recognized tool declarations. Replies are checked to mask personal data in recognized text fields and to hold function calls or certain active content. Original data is not put back into answers automatically. Unexpected input and model output can still get through. Limit what your AI plugin is allowed to do and do not give secrets to the model.
+
+The optional recovery setting is limited to one email address or mobile number from the last visitor message. The whole final answer must be exactly the contact token created for that request, and the restored value must itself be a valid email address or Indonesian mobile number. It supports specific final formats of Chat Completions, Messages and Gemini. Earlier messages, metadata, links and function instructions are never restored. Recovery does not verify who the visitor is. Leave it off for public chatbots.
 
 == Installation ==
 
-1. Unggah redaksi-id.zip di Plugin > Tambah Plugin > Unggah Plugin. Pasang dan aktifkan pada satu situs.
-2. Buka Pengaturan > Redaksi-ID. Periksa pilihan mode dan host.
-3. Sesuaikan pemberitahuan lalu tempatkan [redaksi_id_notice] di dekat formulir AI.
-4. Matikan streaming dan fungsi eksternal di pengaturan chatbot. Uji dengan data fiktif dan periksa log sebelum memakai layanan dengan pengunjung.
+1. Upload redaksi-id.zip in Plugins > Add New > Upload Plugin, then install and activate it on a single site.
+2. Open Settings > Redaksi-ID and check the mode and hosts.
+3. Adjust the visitor notice and place the [redaksi_id_notice] shortcode near your AI form.
+4. Turn off streaming and external functions in your chatbot plugin. Test with fictional data and check the log before using it with visitors.
+
+== Frequently Asked Questions ==
+
+= Does Redaksi-ID send data anywhere? =
+
+No. It does not contact any external service. It only changes requests that your AI plugin already sends through the WordPress HTTP API to a registered host.
+
+= Which AI plugins does it work with? =
+
+Plugins that send requests with the WordPress HTTP API (wp_remote_post and related functions). It was tested locally with AI Engine and AI Puffer using mocked provider responses. Plugins that call cURL, an SDK or the browser directly are not covered.
+
+= Is the admin screen available in Indonesian? =
+
+Yes. An Indonesian translation is included and is used when the site language is Bahasa Indonesia.
+
+== External services ==
+
+Redaksi-ID does not connect to any external service by itself. The AI plugin you already use decides which provider receives the filtered requests. If that provider is OpenAI, Anthropic or Google, see their privacy policies: OpenAI (https://openai.com/policies/privacy-policy/), Anthropic (https://www.anthropic.com/legal/privacy) and Google (https://policies.google.com/privacy).
 
 == Privacy ==
 
-Log di tabel redaksi_id_log dengan prefiks WordPress menyimpan waktu UTC, nama host, mode, jenis peristiwa serta hitungan jenis temuan. Log tidak memuat pesan, URL lengkap, alamat IP, kunci atau peta token. Peta hanya berada dalam memori PHP selama pemrosesan. Sejak 0.3.0, log juga menyimpan alasan penolakan berupa kata tetap (stream, tools, secret, policy, active, format, size atau error), bukan isi pesan. Baris log yang lebih tua dari 90 hari dihapus otomatis setiap hari lewat WP-Cron. Pengembang dapat mengubah masa simpan dengan filter redaksi_id_log_days. Bila ada permintaan mirip API AI ke host yang belum terdaftar, plugin menyimpan nama host dan waktunya saja (paling banyak 10 host) agar pengelola bisa menambahkannya. Pengaturan disimpan sampai plugin dihapus melalui WordPress. Menonaktifkan plugin menghentikan pembersihan otomatis tetapi mempertahankan data. Periksa juga pencatatan yang dilakukan plugin AI dan layanan hosting.
+The log in the redaksi_id_log table (with your WordPress table prefix) stores the UTC time, host name, mode, event type and counts per data type. It never stores messages, full URLs, IP addresses, keys or token maps. The token map exists only in PHP memory while a request is processed. Since 0.3.0 the log also stores the refusal reason as a fixed word (stream, tools, secret, policy, active, format, size or error), never message content.
 
-Data selain temuan tetap diteruskan oleh plugin AI yang sudah terpasang. Pengelola menentukan layanan mana yang digunakan. Tinjau kebijakan pihak terkait bila menggunakan OpenAI (https://openai.com/policies/privacy-policy/), Anthropic (https://www.anthropic.com/legal/privacy) atau Google (https://policies.google.com/privacy). Plugin ini tidak menghubungi layanan-layanan tersebut sendiri.
+Log rows older than 90 days are deleted automatically every day through WP-Cron. Developers can change the retention period with the redaksi_id_log_days filter. When an AI-looking request goes to an unregistered host, the plugin stores only the host name and time (at most 10 hosts) so that the site owner can add it. Settings are kept until the plugin is deleted through WordPress. Deactivating the plugin stops the automatic cleanup but keeps the data. Also check the logging done by your AI plugin and your hosting provider.
+
+Data other than the detected values is still forwarded by your AI plugin. The site owner decides which services are used.
 
 == Limitations ==
 
-Perlindungan berlaku untuk nilai teks di isi permintaan, terutama JSON chat, teks biasa dan larik WordPress. Tidak mencakup header, alamat URL, bidang kredensial, nama kunci JSON, berkas, data yang disandi atau dikompresi, permintaan langsung lewat cURL, SDK yang melewati WordPress, atau JavaScript di browser. Pemulihan memerlukan token yang tetap utuh, respons non-streaming, dan permintaan blocking.
+Protection applies to text values in request bodies, mainly chat JSON, plain text and WordPress arrays. It does not cover headers, URLs, credential fields, JSON key names, files, encoded or compressed data, direct cURL requests, SDKs that bypass WordPress, or JavaScript in the browser. Recovery needs an intact token, a non-streaming response and a blocking request.
 
-Angka 15 atau 16 digit tanpa tanda pemisah bisa dianggap NPWP jika pola lain tidak cocok. Sebaliknya, 16 digit setelah label NIK atau KTP selalu disamarkan sebagai NIK walaupun kode wilayah atau tanggalnya tidak valid. Pilihan ini sengaja lebih ketat karena label menunjukkan maksud penulis.
+A 15- or 16-digit number without separators can be treated as an NPWP when no other pattern matches. On the other hand, 16 digits after an NIK or KTP label are always masked as an NIK, even when the region code or date is not valid. This is deliberately stricter because the label shows what the writer meant.
 
-Nama tanpa sapaan atau perkenalan, alamat tanpa penanda nomor, dan rekening tanpa nama bank atau label bisa luput. Rekening yang ditulis sebelum nama bank, misalnya 1234567890 (BCA), juga belum dikenali. Deteksi nama bisa menyamarkan nama tokoh publik, merek atau tempat yang ditulis seperti nama orang. Redaksi berbasis pola bisa melewatkan data atau menyamarkan angka lain. Ini bukan jaminan kepatuhan hukum.
+Names without a form of address or introduction, addresses without a number marker, and accounts without a bank name or label can be missed. Accounts written before the bank name, for example 1234567890 (BCA), are not recognized yet. Name detection can mask public figures, brands or places written like personal names. Pattern-based redaction can miss data or mask other numbers. It is not a guarantee of legal compliance.
+
+== Development ==
+
+Source code, tests and build scripts: https://github.com/khabenassaif/Redaksi-ID
+
+Policy.php is generated from build_policy.py in that repository, which also builds the matching JavaScript rules for the web demo. The name model weights come from research/train_names.cjs. Run `python3 package.py` to rebuild the plugin, `npm run test:php` for the PHP tests and `npm test` for the JavaScript tests.
 
 == Credits ==
 
-Kode kecamatan disarikan dari cahyadsn/wilayah (lisensi MIT). Lihat wilayah-LICENSE.txt.
+District codes are derived from cahyadsn/wilayah (MIT licence). See wilayah-LICENSE.txt.
+
+== Upgrade Notice ==
+
+= 0.3.0 =
+Requires WordPress 6.8 or later. Adds detection of unlabelled accounts, addresses and names, refusal reasons, warnings for unregistered AI hosts and 90-day log retention.
 
 == Changelog ==
 
 = 0.3.0 =
-Deteksi rekening setelah nama bank, alamat jalan bernomor dan nama tanpa label. Deteksi nama dapat dimatikan dan perubahannya tercatat di log. Alasan penolakan tercatat di log dan pengunjung menerima pesan sesuai alasan. Peringatan dasbor untuk streaming, pemanggilan fungsi dan host AI yang belum terdaftar. Log otomatis dihapus setelah 90 hari. NIK dan HP berlabel menerima spasi tidak rapi, serta format +62 (812). 16 digit setelah label NIK atau KTP selalu menjadi token NIK.
+* Detects bank accounts after a bank name, numbered street addresses and names without a label. Name detection can be turned off and changes are logged.
+* Records refusal reasons in the log and shows visitors a message that matches the reason.
+* Warns about streaming, function calls and unregistered AI hosts on the settings page and with a count on its menu item.
+* Deletes log rows after 90 days.
+* Labelled NIK and phone numbers accept untidy spacing, and +62 (812) formats are recognized. 16 digits after an NIK or KTP label always become an NIK token.
+* Contact recovery only restores values that are themselves a valid email address or mobile number.
+* Source strings are now in English, with an Indonesian translation included. Requires WordPress 6.8.
 
 = 0.2.0 =
-Tambahan 13 jenis data, deteksi rahasia dalam percakapan, penyaringan kolom JSON dan pemeriksaan balasan yang lebih luas. Hanya kontak yang memenuhi kebijakan lama dapat dipulihkan secara opsional.
+* 13 more data types, secret detection in conversations, JSON field filtering and wider reply checks. Only contacts that meet the old policy can be restored, optionally.
 
 = 0.1.2 =
-Perlindungan instruksi dan balasan, privasi bawaan tanpa pemulihan otomatis, dan pemulihan kontak opsional dengan token sekali pakai.
+* Instruction and reply protection, privacy by default without automatic recovery, and optional contact recovery with single-use tokens.
 
 = 0.1.1 =
-Penguatan transport, log metadata dan pemrosesan JSON. Tambahan format HP, NIK, NPWP dan kartu. Uji kembali kompatibilitas koneksi sebelum aktivasi di situs utama.
+* Stronger transport checks, metadata log and JSON processing. More phone, NIK, NPWP and card formats. Test connection compatibility again before activating on a production site.
 
 = 0.1.0 =
-Penyaringan lokal, mode Monitor dan Redaksi, log aliran data, pengaturan host serta pemberitahuan pengunjung.
+* Local filtering, Monitor and Redaction modes, data flow log, host settings and visitor notice.

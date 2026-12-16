@@ -1,99 +1,109 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: Redaksi-ID 0.3.0\n"
+"MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
-"X-Domain: redaksi-id\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #: redaksi-id.php
-msgid "Pertanyaan Anda diproses oleh layanan AI yang mungkin berada di luar Indonesia. Hindari memasukkan data pribadi seperti NIK, nomor HP, atau nomor kartu."
+msgid ""
+"Your question is processed by an AI service that may be outside Indonesia. "
+"Avoid entering personal data such as a national ID, phone number or card "
+"number."
 msgstr ""
 
 #: redaksi-id.php
-msgid "Penyaringan gagal. Permintaan tidak dikirim."
+msgid "Filtering failed. Your request was not sent."
 msgstr ""
 
 #: admin.php
-msgid "Akses ditolak."
+msgid "Access denied."
 msgstr ""
 
 #: admin.php
-msgid "Gunakan satu nama host per baris tanpa protokol, port, atau jalur."
+msgid "Use one hostname per line without a protocol, port or path."
 msgstr ""
 
 #: admin.php
-msgid "Pilih mode dan isi pemberitahuan."
+msgid "Select a mode and enter a notice."
 msgstr ""
 
 #: admin.php
-msgid "Permintaan"
+msgid "Request"
 msgstr ""
 
 #: admin.php
-msgid "Perubahan mode"
+msgid "Mode change"
 msgstr ""
 
 #: admin.php
-msgid "Filter gagal"
+msgid "Filter failed"
 msgstr ""
 
 #: admin.php
-msgid "Pemulihan gagal"
+msgid "Restoration failed"
 msgstr ""
 
 #: admin.php
-msgid "Pengaturan tersimpan."
+msgid "Settings saved."
 msgstr ""
 
 #: admin.php
-msgid "Sebagian log gagal disimpan. Periksa tabel log."
+msgid "Some events could not be saved. Check the log table."
 msgstr ""
 
 #: admin.php
-msgid "Mode perlindungan"
+msgid "Protection mode"
 msgstr ""
 
 #: admin.php
-msgid "Redaksi mengganti data dengan token. Jika penyaringan gagal, pengiriman dihentikan."
+msgid "Redaction replaces data with tokens. Requests stop if filtering fails."
 msgstr ""
 
 #: admin.php
-msgid "Monitor hanya mencatat jenis dan jumlah. Data asli tetap dikirim ke layanan AI."
+msgid ""
+"Monitor records only types and counts. The original data still goes to the "
+"AI service."
 msgstr ""
 
 #: admin.php
-msgid "Host tujuan"
+msgid "Destination hosts"
 msgstr ""
 
 #: admin.php
-msgid "Host tambahan, satu per baris. Contoh api.example.com"
+msgid "Additional hosts, one per line. Example api.example.com"
 msgstr ""
 
 #: admin.php
-msgid "Pemberitahuan pengunjung"
+msgid "Visitor notice"
 msgstr ""
 
 #: admin.php
-msgid "Letakkan kode singkat ini di dekat kolom pesan AI."
+msgid "Place this shortcode near the AI message field."
 msgstr ""
 
 #: admin.php
-msgid "Simpan pengaturan"
+msgid "Save settings"
 msgstr ""
 
 #: admin.php
-msgid "Log aliran data"
+msgid "Data flow log"
 msgstr ""
 
 #: admin.php
-msgid "Hanya permintaan melalui WordPress HTTP API yang tercatat. Pemulihan token memerlukan jawaban utuh tanpa streaming."
+msgid ""
+"Only requests through the WordPress HTTP API are logged. Token restoration "
+"requires a complete response without streaming."
 msgstr ""
 
 #: admin.php
-msgid "Waktu situs"
+msgid "Site time"
 msgstr ""
 
 #: admin.php
-msgid "Peristiwa"
+msgid "Event"
 msgstr ""
 
 #: admin.php
@@ -101,7 +111,7 @@ msgid "Host"
 msgstr ""
 
 #: admin.php
-msgid "Jenis dan jumlah"
+msgid "Type and count"
 msgstr ""
 
 #: admin.php
@@ -109,94 +119,127 @@ msgid "Mode"
 msgstr ""
 
 #: admin.php
-msgid "Belum ada permintaan."
+msgid "No requests yet."
 msgstr ""
 
 #: admin.php
-msgid "Lebih baru"
+msgid "Newer"
 msgstr ""
 
 #: admin.php
-msgid "Lebih lama"
+msgid "Older"
 msgstr ""
+
 #: admin.php
-msgid "Transport ditolak"
+msgid "Transport rejected"
 msgstr ""
 
 #: redaksi-id.php
-msgid "Balasan dibatasi oleh kebijakan privasi."
+msgid "Response blocked by the privacy policy."
 msgstr ""
 
 #: admin.php
-msgid "Pesan ditahan"
+msgid "Message blocked"
 msgstr ""
 
 #: admin.php
-msgid "Balasan ditahan"
+msgid "Response blocked"
 msgstr ""
 
 #: admin.php
-msgid "Pemulihan kontak diubah"
+msgid "Contact recovery changed"
 msgstr ""
 
 #: admin.php
-msgid "Monitor aktif. Pesan asli diteruskan dan balasan AI tidak dibatasi. Gunakan Redaksi untuk percakapan publik."
+msgid ""
+"Monitor is active. Original messages are forwarded and AI responses are "
+"unrestricted. Use Redaction for public chats."
 msgstr ""
 
 #: admin.php
-msgid "Redaksi mempertahankan token di balasan, menolak instruksi berisiko yang dikenali, dan membatasi panggilan fungsi serta streaming. Monitor menonaktifkan perlindungan pesan dan balasan."
+msgid ""
+"Redaction keeps tokens masked, rejects recognized high-risk instructions and"
+" restricts function calls and streaming. Monitor disables message and "
+"response protection."
 msgstr ""
 
 #: admin.php
-msgid "Izinkan pemulihan satu email atau nomor HP dari pesan terakhir pengunjung."
+msgid ""
+"Allow recovery of a single email address or phone number from the last "
+"visitor message."
 msgstr ""
 
 #: admin.php
-msgid "Biarkan opsi ini mati untuk privasi maksimum. Jika diaktifkan, hanya satu token email atau nomor HP yang dapat dipulihkan sebagai seluruh jawaban akhir. Semua jenis lain tetap disamarkan."
+msgid ""
+"Leave this off for maximum privacy. When enabled, only one email or phone "
+"token can be recovered as the entire final response. All other types stay "
+"masked."
 msgstr ""
 
 #: admin.php
-msgid "Cakupan data sensitif"
+msgid "Sensitive data coverage"
 msgstr ""
 
 #: admin.php
-msgid "Redaksi mengenali 18 jenis data. Gunakan label seperti Nama, Alamat, Tanggal lahir, KK, Paspor, SIM, NISN, NIM, Rekening, VA, BPJS, Nomor RM dan Diagnosis diikuti tanda titik dua. Pisahkan setiap kolom dengan titik koma atau baris baru."
+msgid ""
+"Redaction recognizes 18 data types. Label names, addresses, dates of birth, "
+"family cards, passports, driver licenses, student IDs, bank and virtual "
+"accounts, health insurance, medical record numbers and diagnoses. Follow "
+"each Indonesian label with a colon and separate fields with a semicolon or "
+"line break."
 msgstr ""
 
 #: admin.php
-msgid "Pesan dan balasan yang terdeteksi memuat OTP, PIN, CVV, kata sandi, kunci API atau token sesi ditahan di mode Redaksi. Hindari memasukkan data asli. Pola tanpa label bisa luput."
+msgid ""
+"Redaction holds messages and replies with recognized one-time codes, PINs, "
+"CVV codes, passwords, API keys or session tokens. Use synthetic data. "
+"Unlabelled values can be missed."
 msgstr ""
 
 #: admin.php
-msgid "Deteksi nama diubah"
+msgid "Name detection changed"
 msgstr ""
 
 #: admin.php
-msgid "Tanpa label, Redaksi juga mengenali nomor rekening setelah nama bank, alamat jalan yang memuat nomor rumah atau blok, dan nama setelah sapaan atau perkenalan diri bila deteksi nama aktif."
+msgid ""
+"Without a label, Redaksi also recognizes account numbers after a bank name, "
+"street addresses with a house or block number, and names after a form of "
+"address or a self-introduction when name detection is on."
 msgstr ""
 
 #: admin.php
-msgid "Samarkan nama tanpa label, misalnya setelah Bapak, Ibu, a.n. atau perkenalan diri."
+msgid ""
+"Mask unlabelled names, for example after Bapak, Ibu, a.n. or a self-"
+"introduction."
 msgstr ""
 
 #: admin.php
-msgid "Matikan jika pengunjung sering bertanya tentang tokoh publik, karena nama mereka juga bisa disamarkan. Deteksi nama hanya berlaku pada pesan keluar, bukan balasan AI."
+msgid ""
+"Turn this off if visitors often ask about public figures, because their "
+"names can be masked too. Name detection applies only to outgoing messages, "
+"not AI replies."
 msgstr ""
 
 #: redaksi-id.php
-msgid "Pesan memuat kode atau rahasia akses seperti OTP, PIN, CVV atau kata sandi. Hapus bagian itu lalu kirim ulang."
+msgid ""
+"Your message contains a code or access secret such as an OTP, PIN, CVV or "
+"password. Remove it and send again."
 msgstr ""
 
 #: redaksi-id.php
-msgid "Pesan memuat instruksi yang tidak diizinkan. Ubah pesan lalu kirim ulang."
+msgid ""
+"Your message contains an instruction that is not allowed. Change it and send"
+" again."
 msgstr ""
 
 #: redaksi-id.php
-msgid "Chatbot ini belum diatur untuk penyaringan privasi, jadi pesan tidak dikirim. Hubungi pengelola situs."
+msgid ""
+"This chatbot is not set up for privacy filtering, so your message was not "
+"sent. Contact the site owner."
 msgstr ""
 
 #: redaksi-id.php
-msgid "Pesan terlalu panjang untuk diperiksa. Persingkat lalu kirim ulang."
+msgid "Your message is too long to check. Shorten it and send again."
 msgstr ""
 
 #: admin.php
@@ -204,56 +247,66 @@ msgid "Streaming"
 msgstr ""
 
 #: admin.php
-msgid "Pemanggilan fungsi"
+msgid "Function calls"
 msgstr ""
 
 #: admin.php
-msgid "Rahasia akses"
+msgid "Access secret"
 msgstr ""
 
 #: admin.php
-msgid "Instruksi berisiko"
+msgid "Risky instruction"
 msgstr ""
 
 #: admin.php
-msgid "Konten aktif"
+msgid "Active content"
 msgstr ""
 
 #: admin.php
-msgid "Format tidak didukung"
+msgid "Unsupported format"
 msgstr ""
 
 #: admin.php
-msgid "Terlalu besar"
+msgid "Too large"
 msgstr ""
 
 #: admin.php
-msgid "Galat filter"
+msgid "Filter error"
 msgstr ""
 
 #: admin.php
-msgid "Alasan"
-msgstr ""
-
-#: admin.php
-#, php-format
-msgid "%d permintaan dalam 24 jam terakhir ditolak karena streaming atau pemanggilan fungsi. Pengunjung melihat pesan bahwa chatbot belum diatur. Matikan streaming dan fungsi eksternal di pengaturan plugin chatbot."
+msgid "Reason"
 msgstr ""
 
 #: admin.php
 #, php-format
-msgid "Ada permintaan mirip API AI ke %1$s yang belum terdaftar, sehingga tidak disaring (terakhir %2$s). Jika itu layanan AI yang dipakai situs, tambahkan ke Host tambahan."
+msgid ""
+"A request that looks like an AI API call went to %1$s, which is not "
+"registered, so it was not filtered (last seen %2$s). If the site uses this "
+"AI service, add it to Additional hosts."
 msgstr ""
 
 #: admin.php
 #, php-format
-msgid "Baris log yang lebih tua dari %d hari dihapus otomatis setiap hari."
+msgid "Log rows older than %d days are deleted automatically every day."
+msgstr ""
+
+#. Description of the plugin
+#: redaksi-id.php:4
+msgid ""
+"Masks personal data in AI requests sent through the WordPress HTTP API, "
+"before they leave the site."
 msgstr ""
 
 #: admin.php
-msgid "Redaksi-ID menolak permintaan karena streaming atau pemanggilan fungsi, atau menemukan host AI yang belum terdaftar."
-msgstr ""
-
-#: admin.php
-msgid "Buka pengaturan"
-msgstr ""
+#, php-format
+msgid ""
+"%d request in the last 24 hours was refused because of streaming or function"
+" calls. Visitors see a message that the chatbot is not set up. Turn off "
+"streaming and external functions in the chatbot plugin settings."
+msgid_plural ""
+"%d requests in the last 24 hours were refused because of streaming or "
+"function calls. Visitors see a message that the chatbot is not set up. Turn "
+"off streaming and external functions in the chatbot plugin settings."
+msgstr[0] ""
+msgstr[1] ""
