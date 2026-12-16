@@ -189,17 +189,37 @@ try {
     remove_filter('pre_update_option_redaksi_id_rules', $peek);
     ok('save.uncommitted_hidden', is_array($seen_during) && $seen_during['custom_labels'] === ['Nomor anggota', 'No polis'] && Plugin::settings()['custom_labels'] === ['Nomor anggota']);
     $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id']);
-    // A save whose expired lock was taken over by another request writes nothing.
-    $steal = static function ($pre) use ($wpdb) {
+    // A save whose expired lock was taken over writes nothing and does not undo the newer save.
+    $newer = ['mode' => 'redaksi', 'hosts' => [], 'notice' => 'Uji', 'names' => true, 'custom_labels' => ['Nomor B'], 'custom_fields' => ['memberid']];
+    $steal = static function ($pre) use ($wpdb, $newer) {
         $wpdb->update($wpdb->options, ['option_value' => 'other:'.time()], ['option_name' => 'redaksi_id_save_lock']);
+        $wpdb->update($wpdb->options, ['option_value' => serialize($newer)], ['option_name' => 'redaksi_id_settings']);
         return $pre;
     };
     add_filter('pre_option_redaksi_id_rules', $steal);
     $location = '';
     $save(['custom_labels' => 'Nomor X', 'custom_fields' => '']);
     remove_filter('pre_option_redaksi_id_rules', $steal);
-    ok('save.lost_lock_writes_nothing', str_contains($location, 'error=save') && Plugin::settings()['custom_labels'] === ['Nomor anggota', 'No polis'] && str_starts_with((string) $lock(), 'other:'));
+    wp_cache_delete('alloptions', 'options'); wp_cache_delete('redaksi_id_settings', 'options');
+    ok('save.lost_lock_writes_nothing', str_contains($location, 'error=save') && Plugin::settings()['custom_labels'] === ['Nomor B'] && str_starts_with((string) $lock(), 'other:'));
     $wpdb->delete($wpdb->options, ['option_name' => 'redaksi_id_save_lock']); wp_cache_delete('redaksi_id_save_lock', 'options');
+    $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id']);
+    // Rule changes need transactional tables; other settings still save.
+    ok('engine.detected', Plugin::transactional() === true);
+    $wpdb->query("ALTER TABLE $table ENGINE=MyISAM");
+    $location = '';
+    $save(['custom_labels' => 'Nomor Z', 'custom_fields' => 'member_id']);
+    $refused_rules = str_contains($location, 'error=engine') && Plugin::settings()['custom_labels'] === ['Nomor anggota', 'No polis'];
+    $location = '';
+    $save(['custom_labels' => "Nomor anggota\nNo polis", 'custom_fields' => 'member_id', 'names' => '']);
+    $other_saved = str_contains($location, 'saved=1') && Plugin::settings()['names'] === false;
+    $wpdb->query("ALTER TABLE $table ENGINE=InnoDB");
+    ok('engine.myisam_refuses_rule_change', $refused_rules && Plugin::transactional() === true);
+    ok('engine.myisam_other_settings_save', $other_saved);
+    $_GET = ['error' => 'engine'];
+    ob_start(); RedaksiID\dashboard(); $html = ob_get_clean();
+    $_GET = [];
+    ok('engine.notice_shown', str_contains($html, 'InnoDB'));
     $mine = Plugin::lock();
     ok('lock.exclusive', is_string($mine) && Plugin::lock() === null);
     Plugin::unlock($mine);

@@ -163,6 +163,13 @@ final class Plugin {
         wp_cache_delete('redaksi_id_save_lock', 'options');
         return $taken === 1 ? $token : null;
     }
+    /** Whether the options table and the log table both use InnoDB, so a save can commit them together. */
+    public static function transactional(): bool {
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- table engines change only by hand; read them when a rule change is saved.
+        $engines = $wpdb->get_col($wpdb->prepare('SELECT ENGINE FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME IN (%s, %s)', $wpdb->options, $wpdb->prefix . 'redaksi_id_log'));
+        return count($engines) === 2 && count(array_filter($engines, static fn($e) => strtolower((string) $e) === 'innodb')) === 2;
+    }
     /** Release the lock only if this token still holds it; safe to call more than once. */
     public static function unlock(string $token): void {
         global $wpdb;
