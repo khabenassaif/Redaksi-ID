@@ -34,11 +34,16 @@ add_action('admin_post_redaksi_id_save', static function () {
     $confirm_monitor=$mode==='monitor';
     $restore_contact=$mode==='redaksi' && isset($_POST['restore_contact']) && sanitize_key(wp_unslash($_POST['restore_contact']))==='1';
     $names=isset($_POST['names']) && sanitize_key(wp_unslash($_POST['names']))==='1';
-    $changed = update_option('redaksi_id_settings',compact('mode','hosts','notice','restore_contact','confirm_monitor','names'));
+    $custom_labels=Plugin::rules(explode("\n",sanitize_textarea_field(wp_unslash($_POST['custom_labels'] ?? ''))),false);
+    $preview=isset($_POST['preview']) && sanitize_key(wp_unslash($_POST['preview']))==='1';
+    $preview_selector=sanitize_text_field(wp_unslash($_POST['preview_selector'] ?? ''));
+    $custom_fields=Plugin::rules(explode("\n",sanitize_textarea_field(wp_unslash($_POST['custom_fields'] ?? ''))),true);
+    $changed = update_option('redaksi_id_settings',compact('mode','hosts','notice','restore_contact','confirm_monitor','names','custom_labels','custom_fields','preview','preview_selector'));
     $seen = (array) get_option('redaksi_id_unlisted', []);
     if (array_intersect_key($seen, array_flip($hosts))) update_option('redaksi_id_unlisted', array_diff_key($seen, array_flip($hosts)), false);
     if ($changed && $old['restore_contact']!==$restore_contact) Plugin::log('',$mode,'contact_policy');
     if ($changed && $old['names']!==$names) Plugin::log('',$mode,'name_policy');
+    if ($changed && ($old['custom_labels']!==$custom_labels || $old['custom_fields']!==$custom_fields)) Plugin::log('',$mode,'custom_rules');
     if ($changed && $old['mode'] !== $mode) Plugin::log('',$mode,'mode');
     wp_safe_redirect(add_query_arg('saved',1,admin_url('options-general.php?page=redaksi-id')));
     exit;
@@ -63,10 +68,10 @@ function dashboard(): void {
     $reasons = ['stream'=>__('Streaming','redaksi-id'),'tools'=>__('Function calls','redaksi-id'),'secret'=>__('Access secret','redaksi-id'),'policy'=>__('Risky instruction','redaksi-id'),'active'=>__('Active content','redaksi-id'),'format'=>__('Unsupported format','redaksi-id'),'size'=>__('Too large','redaksi-id'),'error'=>__('Filter error','redaksi-id')];
     $blocked = Plugin::blocked_recent();
     $unlisted = Plugin::unlisted_hosts($settings);
-    $events = ['input_guard'=>__('Message blocked','redaksi-id'),'output_guard'=>__('Response blocked','redaksi-id'),'contact_policy'=>__('Contact recovery changed','redaksi-id'),'name_policy'=>__('Name detection changed','redaksi-id'),'transport'=>__('Transport rejected','redaksi-id'),'request'=>__('Request','redaksi-id'),'mode'=>__('Mode change','redaksi-id'),'filter_error'=>__('Filter failed','redaksi-id'),'response_error'=>__('Restoration failed','redaksi-id')];
+    $events = ['input_guard'=>__('Message blocked','redaksi-id'),'output_guard'=>__('Response blocked','redaksi-id'),'contact_policy'=>__('Contact recovery changed','redaksi-id'),'name_policy'=>__('Name detection changed','redaksi-id'),'custom_rules'=>__('Custom rules changed','redaksi-id'),'transport'=>__('Transport rejected','redaksi-id'),'request'=>__('Request','redaksi-id'),'mode'=>__('Mode change','redaksi-id'),'filter_error'=>__('Filter failed','redaksi-id'),'response_error'=>__('Restoration failed','redaksi-id')];
     ?>
     <div class="wrap">
-    <h1>Redaksi-ID <small>0.4.0</small></h1>
+    <h1>Redaksi-ID <small><?php echo esc_html(Plugin::VERSION); ?></small></h1>
     <?php if ($settings['mode']==='monitor'): ?>
     <div class="notice notice-warning inline"><p><?php esc_html_e('Monitor is active. Original messages are forwarded and AI responses are unrestricted. Use Redaction for public chats.', 'redaksi-id'); ?></p></div>
     <?php endif; ?>
@@ -101,6 +106,17 @@ function dashboard(): void {
         <p class="description"><?php esc_html_e('Turn this off if visitors often ask about public figures, because their names can be masked too. Name detection applies only to outgoing messages, not AI replies.', 'redaksi-id'); ?></p>
         <p><label><input type="checkbox" name="restore_contact" value="1" <?php checked($settings['restore_contact']); ?>> <?php esc_html_e('Allow recovery of a single email address or phone number from the last visitor message.', 'redaksi-id'); ?></label></p>
         <p class="description"><?php esc_html_e('Leave this off for maximum privacy. When enabled, only one email or phone token can be recovered as the entire final response. All other types stay masked.', 'redaksi-id'); ?></p>
+        <h2><?php esc_html_e('Live preview for visitors','redaksi-id'); ?></h2>
+        <p><label><input type="checkbox" name="preview" value="1" <?php checked($settings['preview']); ?>> <?php esc_html_e('Show visitors which personal data will be masked while they type in the chat field.', 'redaksi-id'); ?></label></p>
+        <p class="description"><?php esc_html_e('Runs only in the visitor\'s browser and only in Redaction mode. The field is not changed; masking still happens on the server.', 'redaksi-id'); ?></p>
+        <p><label for="rid-selector"><?php esc_html_e('Chat fields (CSS selector). Leave empty for AI Engine, AI Puffer and fields with the data-redaksi-preview attribute.', 'redaksi-id'); ?></label>
+        <input id="rid-selector" class="large-text code" type="text" name="preview_selector" maxlength="300" value="<?php echo esc_attr($settings['preview_selector']===Plugin::PREVIEW_SELECTOR ? '' : $settings['preview_selector']); ?>" placeholder="<?php echo esc_attr(Plugin::PREVIEW_SELECTOR); ?>"></p>
+        <h2><?php esc_html_e('Custom rules','redaksi-id'); ?></h2>
+        <p class="description"><?php esc_html_e('Add data that only your site uses, such as a member number. One per line, up to 20 each. Values are masked as KUSTOM. Words are matched literally; patterns are not supported.', 'redaksi-id'); ?></p>
+        <p><label for="rid-labels"><?php esc_html_e('Labels: the value after the label and a colon or equals sign is masked, up to the next semicolon or line break.', 'redaksi-id'); ?></label>
+        <textarea id="rid-labels" class="large-text code" rows="3" name="custom_labels" placeholder="Nomor anggota"><?php echo esc_textarea(implode("\n",$settings['custom_labels'])); ?></textarea></p>
+        <p><label for="rid-fields"><?php esc_html_e('JSON field names: the whole value of these fields is masked.', 'redaksi-id'); ?></label>
+        <textarea id="rid-fields" class="large-text code" rows="3" name="custom_fields" placeholder="member_id"><?php echo esc_textarea(implode("\n",$settings['custom_fields'])); ?></textarea></p>
         <h2><?php esc_html_e('Destination hosts','redaksi-id'); ?></h2>
         <p><?php echo esc_html(implode(', ',Plugin::HOSTS)); ?></p>
         <p><label for="rid-hosts"><?php esc_html_e('Additional hosts, one per line. Example api.example.com','redaksi-id'); ?></label></p>

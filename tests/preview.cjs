@@ -1,0 +1,87 @@
+// Live preview in the visitor's browser: the bundled engine and the field script.
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const {JSDOM}=require('jsdom');
+const dir=__dirname+'/../plugin/redaksi-id/assets/';
+const engine=fs.readFileSync(dir+'engine.js','utf8'),preview=fs.readFileSync(dir+'preview.js','utf8');
+
+// 1. The bundled engine gives the same answers as the shared test cases (no drift from dist/).
+const ctx=vm.createContext({window:{}});
+vm.runInContext(engine,ctx);
+const E=ctx.window.RedaksiIDEngine;
+assert.ok(E && typeof E.redact==='function' && typeof E.hybridRedact==='function','engine exposes redact and hybridRedact');
+assert.equal(Object.keys(ctx).filter(k=>k!=='window').length,0,'engine leaks no globals');
+for(const [set,run] of [['unlabeled',t=>E.redact(t).masked],['people',t=>E.hybridRedact(t).masked]])
+  for(const [input,want] of JSON.parse(fs.readFileSync(__dirname+'/'+set+'.json','utf8')))
+    assert.equal(run(input),want,`engine ${set}: ${input}`);
+
+// 2. The field script never talks to the network.
+for(const api of ['fetch(','XMLHttpRequest','sendBeacon','WebSocket','EventSource','.src=','innerHTML'])
+  assert.ok(!preview.includes(api),'preview.js must not use '+api);
+
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function page(config,html){
+  const dom=new JSDOM(`<!doctype html><body>${html}</body>`,{runScripts:'outside-only'});
+  const w=dom.window;
+  w.redaksiIdPreview=Object.assign({selector:'.mwai-input textarea, textarea.aipkit_chat_input_field, [data-redaksi-preview]',names:true,labels:[],
+    one:'1 personal data item will be masked before sending.',other:'%d personal data items will be masked before sending.',note:'Preview only.'},config);
+  w.eval(engine);w.eval(preview);
+  const type=async(el,text)=>{el.value=text;el.dispatchEvent(new w.Event('input',{bubbles:true}));await sleep(320);return el.nextElementSibling;};
+  return {w,type};
+}
+
+(async()=>{
+  // 3. A matching field gets a status panel with the masked text and a count.
+  let {w,type}=await page({},'<div class="mwai-input"><textarea id="a"></textarea></div><textarea id="plain"></textarea>');
+  const a=w.document.getElementById('a');
+  let panel=await type(a,'Saya Budi Santoso, HP 0812-3456-7890');
+  assert.ok(panel && panel.classList.contains('redaksi-id-preview'),'panel after the field');
+  assert.equal(panel.getAttribute('role'),'status');
+  assert.equal(panel.getAttribute('aria-live'),'polite');
+  assert.ok(panel.textContent.includes('Saya [NAMA_1], HP [HP_1]'),panel.textContent);
+  assert.ok(panel.textContent.includes('2 personal data items will be masked before sending.'));
+  assert.ok(!panel.hidden);
+  // The field itself is never changed; the server does the real masking.
+  assert.equal(a.value,'Saya Budi Santoso, HP 0812-3456-7890');
+  panel=await type(a,'HP 0812-3456-7890');
+  assert.ok(panel.textContent.includes('1 personal data item will be masked before sending.'));
+  assert.equal(w.document.querySelectorAll('.redaksi-id-preview').length,1,'one panel per field');
+  // Nothing to mask: the panel hides.
+  panel=await type(a,'Halo, apa kabar?');
+  assert.ok(panel.hidden);
+  // Text is rendered as text, never as HTML.
+  panel=await type(a,'<img src=x onerror=alert(1)> HP 0812-3456-7890');
+  assert.equal(w.document.querySelectorAll('img').length,0);
+  assert.ok(panel.textContent.includes('<img src=x onerror=alert(1)> HP [HP_1]'));
+  // Fields outside the selector are ignored.
+  const plain=w.document.getElementById('plain');
+  await type(plain,'HP 0812-3456-7890');
+  assert.ok(!plain.nextElementSibling || !plain.nextElementSibling.classList.contains('redaksi-id-preview'));
+
+  // 4. Settings: names off, custom labels, AI Puffer field, data attribute.
+  ({w,type}=await page({names:false,labels:['Nomor anggota']},'<textarea class="aipkit_chat_input_field" id="b"></textarea><textarea data-redaksi-preview id="c"></textarea>'));
+  panel=await type(w.document.getElementById('b'),'Saya Budi Santoso, Nomor anggota: A-12345; HP 0812-3456-7890');
+  assert.ok(panel.textContent.includes('Saya Budi Santoso, Nomor anggota: [KUSTOM_1]; HP [HP_1]'),panel.textContent);
+  panel=await type(w.document.getElementById('c'),'email budi@contoh.test');
+  assert.ok(panel.textContent.includes('email [EMAIL_1]'));
+
+  // 5. A field inside a flex row (AI Engine puts the send button beside it) gets the panel
+  // below the whole row, not squeezed into it. A column layout is left alone.
+  ({w,type}=await page({},'<div class="mwai-input" id="row" style="display:flex;flex-direction:row"><div class="mwai-input-text" style="display:flex"><textarea id="e"></textarea></div><button>Send</button></div>'
+    +'<div id="col" style="display:flex;flex-direction:column"><textarea data-redaksi-preview id="f"></textarea></div>'));
+  await type(w.document.getElementById('e'),'HP 0812-3456-7890');
+  const row=w.document.getElementById('row');
+  assert.ok(row.nextElementSibling && row.nextElementSibling.classList.contains('redaksi-id-preview'),'panel after the flex row');
+  assert.equal(row.querySelectorAll('.redaksi-id-preview').length,0,'no panel inside the row');
+  const f=w.document.getElementById('f');
+  panel=await type(f,'HP 0812-3456-7890');
+  assert.ok(panel && panel.classList.contains('redaksi-id-preview') && panel.parentElement.id==='col','panel stays inside a column');
+  panel=await type(w.document.getElementById('e'),'email budi@contoh.test');
+  assert.equal(w.document.querySelectorAll('.redaksi-id-preview').length,2,'still one panel per field');
+
+  // 6. A broken selector from the settings does not throw.
+  ({w,type}=await page({selector:'textarea[[['},'<textarea data-redaksi-preview id="d"></textarea>'));
+  const d=w.document.getElementById('d');
+  await type(d,'HP 0812-3456-7890');
+  assert.ok(!d.nextElementSibling);
+  console.log('Live preview checks passed');
+})().catch(e=>{console.error(e);process.exit(1);});

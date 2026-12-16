@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Redaksi-ID
  * Description: Masks personal data in AI requests sent through the WordPress HTTP API, before they leave the site.
- * Version: 0.4.0
+ * Version: 0.5.0
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * License: GPL v2 or later
@@ -14,6 +14,7 @@ namespace RedaksiID;
 defined('ABSPATH') || exit;
 require_once __DIR__ . '/Filter.php';
 require_once __DIR__ . '/Guard.php';
+require_once __DIR__ . '/api.php';
 
 final class Plugin {
     public const HOSTS = ['api.openai.com','api.anthropic.com','generativelanguage.googleapis.com'];
@@ -22,6 +23,9 @@ final class Plugin {
     /** Fixed words only, so the log never holds message content. */
     public const REASONS = ['stream','tools','secret','policy','active','format','size','error'];
     public const LOG_DAYS = 90;
+    public const VERSION = '0.5.0';
+    /** Chat fields of AI Engine and AI Puffer, plus any field the site owner marks with data-redaksi-preview. */
+    public const PREVIEW_SELECTOR = '.mwai-input textarea, .mwai-input-text textarea, textarea.aipkit_chat_input_field, [data-redaksi-preview]';
     /** Request paths that look like a chat or generation API, used only to warn about unlisted hosts. */
     private const AI_PATH = '~(?:/chat/completions|/v1/completions|/v1/messages|/v1/responses|:(?:stream)?generatecontent)(?:/|$)~i';
     private static array $maps = [];
@@ -112,6 +116,29 @@ final class Plugin {
      * Mirrors the Redaction path (Guard hold, then token replacement) without sending or logging anything.
      * Returns ['output' => masked text, 'counts' => type => count, 'held' => reason word or ''].
      */
+    /**
+     * Clean the site owner's extra labels (literal words) or JSON field names. At most 20 of each.
+     * Labels: 2 to 40 letters, digits, spaces, dots, slashes, underscores or hyphens, starting with a letter or digit.
+     */
+    public static function rules(array $lines, bool $fields): array {
+        $out = [];
+        foreach ($lines as $line) {
+            $line = trim(preg_replace('/\s+/u', ' ', (string) $line));
+            if ($fields) {
+                $line = Filter::key($line);
+                if (!preg_match('/^[a-z0-9]{2,40}$/D', $line)) continue;
+            } elseif (!preg_match('~^[\p{L}\p{N}][\p{L}\p{N} ._/-]{1,39}$~uD', $line)) {
+                continue;
+            }
+            $key = mb_strtolower($line, 'UTF-8');
+            if (!isset($out[$key])) $out[$key] = $line;
+            if (count($out) === 20) break;
+        }
+        return array_values($out);
+    }
+    public static function custom(array $settings): array {
+        return ['labels' => $settings['custom_labels'], 'fields' => $settings['custom_fields']];
+    }
     public static function inspect(string $message, bool $names): array {
         $held = '';
         try {
@@ -126,13 +153,55 @@ final class Plugin {
         $output = $message;
         $counts = [];
         try {
-            $filter = new Filter(false, $names);
+            $filter = new Filter(false, $names, self::custom(self::settings()));
             $output = $filter->redact($message);
             $counts = $filter->counts();
         } catch (\Throwable $error) {
             if ($held === '') $held = self::reason($error);
         }
         return ['output' => $output, 'counts' => $counts, 'held' => $held];
+    }
+    /**
+     * Developer API behind redaksi_id_redact(), the redaksi_id_redact filter and the REST route.
+     * Fails closed: when the message would be held (for example an OTP), 'text' is null.
+     */
+    public static function api(string $text, array $args = []): array {
+        $names = array_key_exists('names', $args) ? (bool) $args['names'] : self::settings()['names'];
+        $result = self::inspect($text, $names);
+        return ['text' => $result['held'] === '' ? $result['output'] : null, 'counts' => $result['counts'], 'held' => $result['held']];
+    }
+    /** Live preview for visitors: only in Redaction mode, where the preview matches what is sent. */
+    public static function enqueue(): void {
+        $s = self::settings();
+        if (!$s['preview'] || $s['mode'] !== 'redaksi') return;
+        $url = plugin_dir_url(__FILE__) . 'assets/';
+        wp_enqueue_script('redaksi-id-engine', $url . 'engine.js', [], self::VERSION, ['in_footer' => true]);
+        wp_enqueue_script('redaksi-id-preview', $url . 'preview.js', ['redaksi-id-engine'], self::VERSION, ['in_footer' => true]);
+        wp_enqueue_style('redaksi-id-preview', $url . 'preview.css', [], self::VERSION);
+        wp_add_inline_script('redaksi-id-preview', 'window.redaksiIdPreview = ' . wp_json_encode([
+            'selector' => $s['preview_selector'],
+            'names' => $s['names'],
+            'labels' => $s['custom_labels'],
+            'one' => __('1 personal data item will be masked before sending.', 'redaksi-id'),
+            /* translators: %d: number of items, more than one */
+            'other' => __('%d personal data items will be masked before sending.', 'redaksi-id'),
+            'note' => __('Preview in your browser. Nothing is sent until you press send.', 'redaksi-id'),
+        ]) . ';', 'before');
+    }
+    public static function rest_routes(): void {
+        register_rest_route('redaksi-id/v1', '/redact', [
+            'methods' => 'POST',
+            // Signed-in users only, so the site cannot be used as a public redaction service.
+            'permission_callback' => static fn() => current_user_can((string) apply_filters('redaksi_id_rest_capability', 'edit_posts')),
+            'args' => [
+                'text' => ['type' => 'string', 'required' => true, 'maxLength' => 65536],
+                'names' => ['type' => 'boolean', 'required' => false],
+            ],
+            'callback' => static function (\WP_REST_Request $request) {
+                $args = $request->has_param('names') ? ['names' => (bool) $request->get_param('names')] : [];
+                return rest_ensure_response(self::api((string) $request->get_param('text'), $args));
+            },
+        ]);
     }
     /** What the visitor sees. Never includes the detected value. */
     public static function message(string $reason): string {
@@ -146,13 +215,23 @@ final class Plugin {
         }
     }
     public static function settings(): array {
-        $s = (array)get_option('redaksi_id_settings', []) + ['mode'=>'redaksi','hosts'=>[],'notice'=>self::notice(),'names'=>true];
+        return self::settings_from((array) get_option('redaksi_id_settings', []));
+    }
+    /** Normalize stored settings; every value is re-checked, whatever the option holds. */
+    public static function settings_from(array $raw): array {
+        $s = $raw + ['mode'=>'redaksi','hosts'=>[],'notice'=>self::notice(),'names'=>true,'custom_labels'=>[],'custom_fields'=>[],'preview'=>false,'preview_selector'=>''];
         if ($s['mode'] !== 'monitor') $s['mode'] = 'redaksi';
         if (!is_string($s['notice']) || trim($s['notice']) === '') $s['notice'] = self::notice();
         if (!is_array($s['hosts'])) $s['hosts'] = [];
         $s['restore_contact'] = ($s['restore_contact']??false) === true;
         // Installations from before 0.3.0 have no key and get the name pass.
         $s['names'] = $s['names'] !== false;
+        // Stored values are re-checked, so an edited option cannot inject a pattern.
+        $s['custom_labels'] = self::rules((array) $s['custom_labels'], false);
+        $s['custom_fields'] = self::rules((array) $s['custom_fields'], true);
+        $s['preview'] = $s['preview'] === true;
+        $selector = substr(trim(sanitize_text_field((string) $s['preview_selector'])), 0, 300);
+        $s['preview_selector'] = $selector === '' ? self::PREVIEW_SELECTOR : $selector;
         // Legacy Monitor installations need explicit reconfirmation after the safety upgrade.
         if ($s['mode']==='monitor' && ($s['confirm_monitor']??false)!==true) $s['mode']='redaksi';
         return $s;
@@ -163,7 +242,7 @@ final class Plugin {
     public static function log(string $host, string $mode, string $event, array $counts = [], string $reason = ''): void {
         global $wpdb;
         // Constrain all fields at the database boundary, including external calls.
-        if (!in_array($event, ['mode','request','filter_error','response_error','transport','input_guard','output_guard','contact_policy','name_policy'], true)
+        if (!in_array($event, ['mode','request','filter_error','response_error','transport','input_guard','output_guard','contact_policy','name_policy','custom_rules'], true)
             || !in_array($mode, ['monitor','redaksi'], true)) return;
         if ($host !== '' && (!filter_var($host,FILTER_VALIDATE_DOMAIN,FILTER_FLAG_HOSTNAME)
             || !in_array($host, array_merge(self::HOSTS,self::settings()['hosts']), true))) return;
@@ -223,7 +302,7 @@ final class Plugin {
         try {
             $protect=$mode==='redaksi';
             $recover=$protect && $settings['restore_contact'];
-            $filter = new Filter($recover, $settings['names']);
+            $filter = new Filter($recover, $settings['names'], self::custom($settings));
             $body = $args['body'] ?? null;
             if ($encoded) throw new \RuntimeException('format');
             if (is_string($body) && strlen($body)>1048576) throw new \RuntimeException('size');
@@ -295,6 +374,9 @@ register_activation_hook(__FILE__, [Plugin::class,'install']);
 register_deactivation_hook(__FILE__, [Plugin::class,'deactivate']);
 add_action('init', [Plugin::class,'upgrade']);
 add_action('redaksi_id_prune', [Plugin::class,'prune']);
+add_action('rest_api_init', [Plugin::class,'rest_routes']);
+add_action('wp_enqueue_scripts', [Plugin::class,'enqueue']);
+add_filter('redaksi_id_redact', static fn($text) => is_string($text) ? (Plugin::api($text)['text'] ?? '') : $text);
 add_action('init', static function () {
     add_shortcode('redaksi_id_notice',static function () {
         return '<aside class="redaksi-id-notice">' . nl2br(esc_html(Plugin::settings()['notice'])) . '</aside>';

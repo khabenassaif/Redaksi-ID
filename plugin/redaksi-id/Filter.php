@@ -17,10 +17,22 @@ REGEX;
     private string $suffix = '';
 
     private bool $people;
+    private ?string $labels = null;
+    private array $fields = [];
 
-    /** $people adds the unlabelled name pass (cue words and the context model) to free text. */
-    public function __construct(bool $scoped = false, bool $people = false) {
+    /**
+     * $people adds the unlabelled name pass (cue words and the context model) to free text.
+     * $custom holds the site owner's extra 'labels' (literal text, never a pattern) and normalized JSON 'fields'.
+     */
+    public function __construct(bool $scoped = false, bool $people = false, array $custom = []) {
         $this->people = $people;
+        $labels = [];
+        foreach ((array) ($custom['labels'] ?? []) as $label) {
+            $words = preg_split('/[ _-]+/u', trim((string) $label), -1, PREG_SPLIT_NO_EMPTY);
+            if ($words) $labels[] = implode('[ _-]+', array_map(static fn($w) => preg_quote($w, '~'), $words));
+        }
+        if ($labels) $this->labels = '~(?<![\p{L}\p{N}_])((?:'.implode('|', $labels).')[ \t]*[:=][ \t]*)(?!\[[A-Z]+_\d+)([^\r\n;]{1,200}?)(?=[ \t]*(?:[;\r\n]|$))~iu';
+        foreach ((array) ($custom['fields'] ?? []) as $field) $this->fields[self::key((string) $field)] = 'KUSTOM';
         if ($scoped) $this->suffix = '_' . strtr(bin2hex(random_bytes(16)),'0123456789','ghijklmnop');
     }
     private array $next = [];
@@ -101,8 +113,9 @@ REGEX;
     public function redact(string $text,string $field=''): string {
         $text=self::normalize($text);
         $this->reserve($text);
-        if(isset(Policy::FIELDS[$field]) && trim($text)!=='' && !preg_match('/^\[[A-Z]+_\d+(?:_[a-p]{32})?\]$/D',$text))
-            return $this->token(Policy::FIELDS[$field],$text);
+        $typed=$this->field($field);
+        if($typed && trim($text)!=='' && !preg_match('/^\[[A-Z]+_\d+(?:_[a-p]{32})?\]$/D',$text))
+            return $this->token($typed,$text);
         // A specific label wins over a coincidental length, region code or checksum.
         $out=preg_replace_callback('~'.Policy::CONTEXT.'|(?x:'.self::PATTERN.')~iu',function($parts)use($text){
             [$whole,$pos]=$parts[0];
@@ -116,7 +129,15 @@ REGEX;
             return $type?$this->token($type,$whole):$whole;
         },$text,-1,$unused,PREG_OFFSET_CAPTURE);
         if($out===null)throw new \RuntimeException('regex');
+        if($this->labels){
+            $out=preg_replace_callback($this->labels,fn($m)=>$m[1].$this->token('KUSTOM',rtrim($m[2])).substr($m[2],strlen(rtrim($m[2]))),$out);
+            if($out===null)throw new \RuntimeException('regex');
+        }
         return $this->people?$this->names($out):$out;
+    }
+    /** Type of a known sensitive JSON field: built-in first, then the site owner's own fields. */
+    private function field(string $field): ?string {
+        return $field==='' ? null : (Policy::FIELDS[$field] ?? $this->fields[$field] ?? null);
     }
 
     /** Same order as hybridRedact in dist/context.js: written-out emails, name cues, then the model. */
@@ -141,14 +162,14 @@ REGEX;
             if (is_object($node)) $node = clone $node;
             foreach ($node as $k => $v) {
                 if ($depth === 0 && preg_match('/^(?:api[_-]?key|authorization|x-api-key|access_token|secret|password)$/i', (string)$k)) continue;
-                $next=isset(Policy::FIELDS[$field])?$field:self::key((string)$k);
+                $next=$this->field($field)?$field:self::key((string)$k);
                 $item = $this->walk($v, $operation, $depth + 1,$next);
                 if (is_array($node)) $node[$k] = $item;
                 else $node->{$k} = $item;
             }
             return $node;
         }
-        if (is_string($node) || is_int($node) || (is_float($node)&&isset(Policy::FIELDS[$field]))) {
+        if (is_string($node) || is_int($node) || (is_float($node)&&$this->field($field))) {
             $result = $operation==='redact'?$this->redact((string)$node,$field):$this->{$operation}((string)$node);
             if ($result !== null && $result !== (string)$node) return $result;
         } elseif (is_resource($node) || is_object($node)) {

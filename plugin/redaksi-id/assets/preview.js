@@ -1,0 +1,134 @@
+/**
+ * Redaksi-ID live preview. Shows the visitor which personal data will be masked before a chat
+ * message is sent. It runs only in the browser: it never changes the field and never sends
+ * anything. The real masking happens on the server when the AI plugin sends the request.
+ */
+(function (window, document) {
+	'use strict';
+	var config = window.redaksiIdPreview || {};
+	var engine = window.RedaksiIDEngine;
+	if (!engine || typeof config.selector !== 'string' || !config.selector) {
+		return;
+	}
+
+	function escapeRegExp(text) {
+		return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	}
+
+	// The site owner's labels, matched literally, as in Filter.php.
+	var labels = (config.labels || []).map(function (label) {
+		return String(label).trim().split(/[ _-]+/).filter(Boolean).map(escapeRegExp).join('[ _-]+');
+	}).filter(Boolean);
+	var labelRule = labels.length ? new RegExp('(^|[^\\p{L}\\p{N}_])((?:' + labels.join('|') + ')[ \\t]*[:=][ \\t]*)(?!\\[[A-Z]+_\\d+)([^\\r\\n;]{1,200}?)(?=[ \\t]*(?:[;\\r\\n]|$))', 'giu') : null;
+
+	function mask(text) {
+		var out = config.names ? engine.hybridRedact(text).masked : engine.redact(text).masked;
+		if (labelRule) {
+			var used = out.match(/\[KUSTOM_(\d+)\]/g) || [];
+			var next = used.length;
+			out = out.replace(labelRule, function (all, before, label, value) {
+				var clean = value.replace(/\s+$/, '');
+				next += 1;
+				return before + label + '[KUSTOM_' + next + ']' + value.slice(clean.length);
+			});
+		}
+		return out;
+	}
+
+	function count(original, masked) {
+		var seen = {};
+		var tokens = masked.match(/\[[A-Z]+_\d+\]/g) || [];
+		var n = 0;
+		tokens.forEach(function (token) {
+			if (!seen[token] && original.indexOf(token) === -1) {
+				seen[token] = true;
+				n += 1;
+			}
+		});
+		return n;
+	}
+
+	function matches(element) {
+		try {
+			return element.matches(config.selector);
+		} catch (error) {
+			return false;
+		}
+	}
+
+	// Chat plugins often put the field in a row with its send button. Place the panel below
+	// that whole row so it does not squeeze the field; inside a column it can follow the field.
+	function sideBySide(element) {
+		var style = window.getComputedStyle(element);
+		if (/grid/.test(style.display)) {
+			return true;
+		}
+		return /flex/.test(style.display) && !/column/.test(style.flexDirection || '');
+	}
+	function anchor(field) {
+		var node = field;
+		while (node.parentElement && node.parentElement !== document.body && sideBySide(node.parentElement)) {
+			node = node.parentElement;
+		}
+		return node;
+	}
+
+	var panels = new WeakMap();
+	function panelFor(field) {
+		var panel = panels.get(field);
+		if (!panel || !panel.isConnected) {
+			panel = document.createElement('div');
+			panel.className = 'redaksi-id-preview';
+			panel.setAttribute('role', 'status');
+			panel.setAttribute('aria-live', 'polite');
+			panel.hidden = true;
+			var summary = document.createElement('strong');
+			var text = document.createElement('div');
+			text.className = 'redaksi-id-preview-text';
+			var note = document.createElement('small');
+			note.textContent = config.note || '';
+			panel.appendChild(summary);
+			panel.appendChild(text);
+			panel.appendChild(note);
+			anchor(field).insertAdjacentElement('afterend', panel);
+			panels.set(field, panel);
+		}
+		return panel;
+	}
+
+	function update(field) {
+		var original = String(field.value || '');
+		var panel = panelFor(field);
+		if (original.trim() === '' || original.length > 20000) {
+			panel.hidden = true;
+			return;
+		}
+		var masked;
+		try {
+			masked = mask(original);
+		} catch (error) {
+			panel.hidden = true;
+			return;
+		}
+		var n = count(original, masked);
+		if (!n) {
+			panel.hidden = true;
+			return;
+		}
+		panel.firstChild.textContent = (n === 1 ? config.one : config.other).replace('%d', String(n));
+		panel.childNodes[1].textContent = masked;
+		panel.hidden = false;
+	}
+
+	var timers = new WeakMap();
+	document.addEventListener('input', function (event) {
+		var field = event.target;
+		if (!field || (field.tagName !== 'TEXTAREA' && field.tagName !== 'INPUT') || !matches(field)) {
+			return;
+		}
+		window.clearTimeout(timers.get(field));
+		timers.set(field, window.setTimeout(function () {
+			update(field);
+		}, 250));
+	}, true);
+})(window, document);
