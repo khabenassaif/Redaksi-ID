@@ -40,6 +40,13 @@ async function page(config,html){
   assert.ok(panel.textContent.includes('Saya [NAMA_1], HP [HP_1]'),panel.textContent);
   assert.ok(panel.textContent.includes('2 personal data items will be masked before sending.'));
   assert.ok(!panel.hidden);
+  // Tokens the preview made are marked so they stand out; tokens the visitor typed are plain text.
+  const chips=p=>[...p.querySelectorAll('.redaksi-id-preview-token')].map(n=>n.textContent);
+  assert.deepEqual(chips(panel),['[NAMA_1]','[HP_1]']);
+  panel=await type(a,'[EMAIL_9] dan HP 0812-3456-7890');
+  assert.deepEqual(chips(panel),['[HP_1]'],'typed token is not marked');
+  assert.ok(panel.textContent.includes('[EMAIL_9] dan HP [HP_1]'));
+  panel=await type(a,'Saya Budi Santoso, HP 0812-3456-7890');
   // The field itself is never changed; the server does the real masking.
   assert.equal(a.value,'Saya Budi Santoso, HP 0812-3456-7890');
   panel=await type(a,'HP 0812-3456-7890');
@@ -110,6 +117,16 @@ async function page(config,html){
   assert.ok(panel && panel.classList.contains('redaksi-id-preview') && panel.parentElement.id==='col','panel stays inside a column');
   panel=await type(w.document.getElementById('e'),'email budi@contoh.test');
   assert.equal(w.document.querySelectorAll('.redaksi-id-preview').length,2,'still one panel per field');
+
+  // 5b. The panel follows the chat behind it: light by default, dark on a dark chat, and again after a theme switch.
+  ({w,type}=await page({},'<div id="dark" style="background-color:rgb(32,33,36)"><div style="background-color:rgba(0,0,0,0)"><textarea data-redaksi-preview id="h"></textarea></div></div><div style="background-color:rgb(255,255,255)"><textarea data-redaksi-preview id="i"></textarea></div>'));
+  const h=w.document.getElementById('h');
+  panel=await type(h,'HP 0812-3456-7890');
+  assert.ok(panel.classList.contains('redaksi-id-preview-dark'),'dark chat');
+  assert.ok(!(await type(w.document.getElementById('i'),'HP 0812-3456-7890')).classList.contains('redaksi-id-preview-dark'),'light chat');
+  w.document.getElementById('dark').style.backgroundColor='rgb(250,250,250)';
+  panel=await type(h,'email budi@contoh.test');
+  assert.ok(!panel.classList.contains('redaksi-id-preview-dark'),'switched to light');
 
   // 6. A broken selector from the settings does not throw.
   ({w,type}=await page({selector:'textarea[[['},'<textarea data-redaksi-preview id="d"></textarea>'));

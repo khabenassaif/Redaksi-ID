@@ -90,6 +90,32 @@
 		return node;
 	}
 
+	// The nearest painted background behind the panel decides between the light and the dark look.
+	function onDark(element) {
+		for (var node = element; node; node = node.parentElement) {
+			var part = /^rgba?\(([\d.]+)[, ]+([\d.]+)[, ]+([\d.]+)(?:[, /]+([\d.]+))?\)$/.exec(window.getComputedStyle(node).backgroundColor || '');
+			if (part && (part[4] === undefined || Number(part[4]) > 0.5)) {
+				return 0.299 * part[1] + 0.587 * part[2] + 0.114 * part[3] < 128;
+			}
+		}
+		return false;
+	}
+
+	// Show the masked text with the tokens made here marked. Built from text nodes only, never HTML.
+	function fill(target, masked, original) {
+		target.textContent = '';
+		masked.split(/(\[[A-Z]+_\d+\])/).forEach(function (part, index) {
+			if (index % 2 && original.indexOf(part) === -1) {
+				var token = document.createElement('span');
+				token.className = 'redaksi-id-preview-token';
+				token.textContent = part;
+				target.appendChild(token);
+			} else if (part) {
+				target.appendChild(document.createTextNode(part));
+			}
+		});
+	}
+
 	var panels = new WeakMap();
 	function panelFor(field) {
 		var panel = panels.get(field);
@@ -100,9 +126,11 @@
 			panel.setAttribute('aria-live', 'polite');
 			panel.hidden = true;
 			var summary = document.createElement('strong');
+			summary.className = 'redaksi-id-preview-summary';
 			var text = document.createElement('div');
 			text.className = 'redaksi-id-preview-text';
 			var note = document.createElement('small');
+			note.className = 'redaksi-id-preview-note';
 			note.textContent = config.note || '';
 			panel.appendChild(summary);
 			panel.appendChild(text);
@@ -168,7 +196,8 @@
 			return;
 		}
 		panel.firstChild.textContent = (n === 1 ? config.one : config.other).replace('%d', String(n));
-		panel.childNodes[1].textContent = masked;
+		fill(panel.childNodes[1], masked, original);
+		panel.classList.toggle('redaksi-id-preview-dark', onDark(panel.parentElement));
 		panel.hidden = false;
 		watch(field);
 	}

@@ -1,0 +1,349 @@
+/* Redaksi-ID settings page. Loaded only there. */
+.rid {
+	--rid-ink: #101d36;
+	--rid-muted: #495b74;
+	--rid-rule: #dbe3f0;
+	--rid-wash: #f5f8fe;
+	--rid-blue: #1856ee;
+	--rid-token: #124acb;
+	--rid-token-wash: #e6efff;
+	--rid-amber: #8a4b00;
+	--rid-amber-wash: #fff4de;
+	max-width: 960px;
+}
+.rid h1 small {
+	color: var(--rid-muted);
+	font-size: 13px;
+}
+.rid-panel {
+	margin: 16px 0 24px;
+	padding: 24px;
+	border: 1px solid var(--rid-rule);
+	border-radius: 8px;
+	background: #fff;
+	color: var(--rid-ink);
+}
+.rid-panel .description,
+.rid-hint,
+.rid-found,
+.rid-lead,
+.rid-detail {
+	color: var(--rid-muted);
+}
+.rid-panel .description {
+	margin: 4px 0 0;
+	font-size: 13px;
+}
+
+/* Status line */
+.rid-status {
+	display: flex;
+	gap: 16px;
+	align-items: flex-start;
+}
+.rid-status .dashicons {
+	flex: none;
+	width: 40px;
+	height: 40px;
+	color: var(--rid-blue);
+	font-size: 40px;
+}
+.rid-status h2 {
+	margin: 0;
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+.rid-status p {
+	margin: 4px 0 0;
+	font-size: 14px;
+}
+.rid-status-off .dashicons,
+.rid-status-attention .dashicons {
+	color: var(--rid-amber);
+}
+.rid-hero .notice {
+	margin: 16px 0 0;
+}
+
+/* Before and after */
+.rid-demo {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0 24px;
+	margin-top: 24px;
+	scroll-margin-top: 48px;
+}
+.rid-side {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	align-items: flex-start;
+}
+.rid-side h3,
+.rid-side h3 label {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 20px;
+	vertical-align: baseline;
+}
+.rid-side textarea,
+.rid-message {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 128px;
+	margin: 0;
+	padding: 12px;
+	border-radius: 4px;
+	font-size: 14px;
+	line-height: 1.8;
+}
+.rid-message {
+	background: var(--rid-wash);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.rid-found {
+	margin: 0;
+	line-height: 30px;
+}
+.rid-token {
+	padding: 1px 5px;
+	border-radius: 4px;
+	background: var(--rid-token-wash);
+	color: var(--rid-token);
+	font-weight: 600;
+	white-space: nowrap;
+}
+.rid-demo > .description {
+	grid-column: 1 / -1;
+	margin-top: 8px;
+}
+
+/* Settings */
+.rid-settings > h2 {
+	margin: 0 0 12px;
+	font-size: 18px;
+}
+.rid-modes {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 12px;
+	margin: 0 0 8px;
+	padding: 0;
+}
+.rid-modes legend {
+	margin-bottom: 8px;
+	padding: 0;
+	font-size: 14px;
+}
+.rid-modes label {
+	display: flex;
+	gap: 8px;
+	align-items: flex-start;
+	padding: 14px;
+	border: 1px solid var(--rid-rule);
+	border-radius: 6px;
+}
+.rid-modes label:has(input:checked) {
+	border-color: var(--rid-blue);
+	background: var(--rid-wash);
+}
+.rid-modes input {
+	flex: none;
+	margin: 2px 0 0;
+}
+.rid-modes .description {
+	display: block;
+}
+.rid-row {
+	display: flex;
+	gap: 24px;
+	align-items: center;
+	justify-content: space-between;
+	padding: 16px 0;
+}
+.rid-row label,
+.rid-settings details > p > label {
+	font-size: 14px;
+	font-weight: 600;
+}
+.rid-settings > .rid-row + .rid-row,
+.rid-settings > details {
+	border-top: 1px solid var(--rid-rule);
+}
+.rid-settings .rid-switch {
+	flex: none;
+	position: relative;
+	width: 44px;
+	height: 24px;
+	margin: 0;
+	border: 1px solid #6a7a92;
+	border-radius: 12px;
+	background: #fff;
+	box-shadow: none;
+	appearance: none;
+	cursor: pointer;
+	transition: background-color .15s;
+}
+.rid-settings .rid-switch::before,
+.rid-settings .rid-switch:checked::before {
+	content: "";
+	position: absolute;
+	inset-block-start: 3px;
+	inset-inline-start: 3px;
+	width: 16px;
+	height: 16px;
+	margin: 0;
+	border-radius: 50%;
+	background: #6a7a92;
+	transition: inset-inline-start .15s;
+}
+.rid-settings .rid-switch:checked {
+	border-color: var(--rid-blue);
+	background: var(--rid-blue);
+}
+.rid-settings .rid-switch:checked::before {
+	inset-inline-start: 23px;
+	background: #fff;
+}
+.rid-settings .rid-switch:focus-visible,
+.rid summary:focus-visible {
+	outline: 2px solid var(--rid-blue);
+	outline-offset: 2px;
+}
+.rid summary {
+	padding: 16px 0;
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+}
+.rid-hint {
+	margin-inline-start: 8px;
+	font-weight: 400;
+}
+.rid-settings details[open] {
+	padding-bottom: 20px;
+}
+.rid-settings .large-text {
+	width: 100%;
+	margin-inline: 0;
+}
+.rid-hero details > p:first-of-type,
+.rid-settings details > p:first-of-type {
+	margin-top: 0;
+}
+.rid-hero details {
+	margin-bottom: -16px;
+}
+.rid-hero details p {
+	max-width: 75ch;
+}
+.rid-settings .submit {
+	margin: 0;
+	padding: 16px 0 0;
+	border-top: 1px solid var(--rid-rule);
+}
+
+/* Activity */
+.rid #log {
+	margin-bottom: 4px;
+	font-size: 18px;
+	scroll-margin-top: 48px;
+}
+.rid-lead {
+	margin-top: 0;
+}
+.rid-log {
+	border-color: var(--rid-rule);
+	border-radius: 8px;
+}
+.rid-log td,
+.rid-log th {
+	padding: 10px 16px;
+}
+.rid-log td {
+	border-top: 1px solid var(--rid-rule);
+	color: var(--rid-ink);
+}
+.rid-what {
+	font-weight: 600;
+}
+.rid-what-quiet {
+	font-weight: 400;
+}
+.rid-what-warn {
+	padding: 1px 6px;
+	border-radius: 4px;
+	background: var(--rid-amber-wash);
+	color: var(--rid-amber);
+}
+.rid-detail {
+	display: block;
+}
+
+@media (max-width: 782px) {
+	.rid-panel {
+		padding: 16px;
+	}
+	.rid-demo,
+	.rid-modes {
+		grid-template-columns: 1fr;
+	}
+	.rid-result {
+		margin-top: 20px;
+	}
+	.rid-side textarea,
+	.rid-message {
+		min-height: 0;
+		font-size: 16px;
+	}
+	.rid-hint {
+		display: block;
+		margin: 2px 0 0;
+	}
+	/* One entry per block: what happened, then the service and the time. */
+	.rid-log thead {
+		position: absolute;
+		clip-path: inset(50%);
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+	}
+	.rid-log tr {
+		display: block;
+		padding: 12px 16px;
+	}
+	.rid-log tr + tr {
+		border-top: 1px solid var(--rid-rule);
+	}
+	.rid-log td {
+		display: inline-block;
+		padding: 0;
+		border: 0;
+		color: var(--rid-muted);
+	}
+	.rid-log td:first-child {
+		display: block;
+		margin-bottom: 4px;
+		color: var(--rid-ink);
+	}
+	.rid-log td:nth-child(2):not(:empty) {
+		margin-inline-end: 12px;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.rid-settings .rid-switch,
+	.rid-settings .rid-switch::before {
+		transition: none;
+	}
+}
+@media (forced-colors: active) {
+	.rid-settings .rid-switch:checked {
+		background: Highlight;
+	}
+	.rid-settings .rid-switch::before {
+		background: CanvasText;
+	}
+}

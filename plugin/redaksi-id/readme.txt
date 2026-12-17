@@ -3,7 +3,7 @@ Tags: privacy, redaction, indonesia, ai, personal data
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.6.0
+Stable tag: 0.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -76,7 +76,7 @@ The optional recovery setting is limited to one email address or mobile number f
 
 = Self-test =
 
-Settings > Redaksi-ID has a self-test box. Paste a fictional message and Redaksi-ID shows whether it would be held (for example because of an OTP). A held message shows only the reason, because nothing of it would be sent. Otherwise you see what Redaction would mask and the type and count of each item. The check runs on your own site and is never sent to an AI service or written to the log. Use it with fictional data to see the coverage and the limits before you rely on it.
+Settings > Redaksi-ID opens with a self-test: what a visitor writes on one side, what the AI service receives on the other. Paste a fictional message and Redaksi-ID shows whether it would be held (for example because of an OTP). A held message shows only the reason, because nothing of it would be sent. Otherwise you see what Redaction would mask and the type and count of each item. The check runs on your own site and is never sent to an AI service or written to the log. Use it with fictional data to see the coverage and the limits before you rely on it.
 
 = Live preview for visitors =
 
@@ -86,7 +86,7 @@ The preview runs only in the visitor's browser. It never changes the field and s
 
 = Custom rules =
 
-Add data that only your site uses, such as a member number. Each line in Labels is a label: the value after "label:" is replaced with a [KUSTOM_n] token. Each line in JSON field names is a field: the whole value of that field is masked, including true/false values, lists and objects. A label value is masked whole up to the next semicolon or line break, at any length, even if part of it was already recognized as other data. Labels are matched literally, not as patterns. Lines that do not fit are discarded when you save, and the page says how many. A label has 2 to 40 letters, digits, spaces, dots, slashes, underscores or hyphens and starts with a letter or digit. A JSON field name has 2 to 40 ASCII letters (a to z) or digits once spaces, dots, underscores and hyphens are removed. Request controls such as stream, model or messages cannot be custom fields. A built-in field name such as nama can be added too; its whole value is then masked whatever its shape. Up to 20 of each are kept, and changes are recorded in the log. A rule change is saved together with its log row in one database transaction; if either fails, nothing changes and the page says so. Changing custom rules therefore needs InnoDB tables (the WordPress default); on other storage engines the page refuses the change and explains why, and other settings still save. A settings form opened before someone else saved is refused, so it cannot undo their rules, and two saves never run at the same time. A form from an older version keeps the stored rules.
+Add data that only your site uses, such as a member number. Open "Data only your site uses" in the settings. Each line there is a label: the value after "label:" is replaced with a [KUSTOM_n] token. Each line in JSON field names, under Advanced, is a field: the whole value of that field is masked, including true/false values, lists and objects. A label value is masked whole up to the next semicolon or line break, at any length, even if part of it was already recognized as other data. Labels are matched literally, not as patterns. Lines that do not fit are discarded when you save, and the page says how many. A label has 2 to 40 letters, digits, spaces, dots, slashes, underscores or hyphens and starts with a letter or digit. A JSON field name has 2 to 40 ASCII letters (a to z) or digits once spaces, dots, underscores and hyphens are removed. Request controls such as stream, model or messages cannot be custom fields. A built-in field name such as nama can be added too; its whole value is then masked whatever its shape. Up to 20 of each are kept, and changes are recorded in the log. A rule change is saved together with its log row in one database transaction; if either fails, nothing changes and the page says so. Changing custom rules therefore needs InnoDB tables (the WordPress default); on other storage engines the page refuses the change and explains why, and other settings still save. A settings form opened before someone else saved is refused, so it cannot undo their rules, and two saves never run at the same time. A form from an older version keeps the stored rules.
 
 = For developers =
 
@@ -102,8 +102,8 @@ The REST route `POST /wp-json/redaksi-id/v1/redact` with a `text` field returns 
 
 1. Upload redaksi-id.zip in Plugins > Add New > Upload Plugin, then install and activate it on a single site.
 2. Open Settings > Redaksi-ID and check the mode and hosts.
-3. Adjust the visitor notice and place the [redaksi_id_notice] shortcode near your AI form.
-4. Turn off streaming and external functions in your chatbot plugin. Test with fictional data and check the log before using it with visitors.
+3. Open "Notice near your chatbot", adjust the text and place the [redaksi_id_notice] shortcode near your AI form.
+4. Turn off streaming and external functions in your chatbot plugin. Test with fictional data and check Recent activity before using it with visitors.
 
 == Frequently Asked Questions ==
 
@@ -153,6 +153,9 @@ District codes are derived from cahyadsn/wilayah (MIT licence). See wilayah-LICE
 
 == Upgrade Notice ==
 
+= 0.7.0 =
+A simpler settings page and a clearer note for visitors. Detection, stored settings and the API do not change.
+
 = 0.6.0 =
 Masks Indonesian vehicle plates as [PLAT_1], with a label or after a vehicle word. No settings change.
 
@@ -166,6 +169,12 @@ Requires WordPress 6.8 or later. The admin screen is now in English with an Indo
 Adds detection of unlabelled accounts, addresses and names, refusal reasons, warnings for unregistered AI hosts and 90-day log retention.
 
 == Changelog ==
+
+= 0.7.0 =
+* Settings page: opens with the protection status, what was hidden in the last 30 days and a before-and-after example. Everyday settings stay visible; rarely used ones are under Advanced. Works on phones.
+* Recent activity replaces the data flow log table: each row says in plain words what was hidden or why a message was held. The stored data is the same.
+* Visitor note: shorter, with the replaced parts marked, and it follows light and dark chats.
+* An empty notice goes back to the standard text instead of showing an error page. The plugin list has a Settings link.
 
 = 0.6.0 =
 * Vehicle plates become [PLAT_n] tokens: after a label (plat nomor, nopol, nomor polisi, TNKB, license plate), and after a vehicle word. Works in requests, replies, the self-test, the live preview and the API. In the JSON body of a request or reply, fields such as nomor_polisi or licensePlate are masked too; JSON pasted as plain text is only checked as text.

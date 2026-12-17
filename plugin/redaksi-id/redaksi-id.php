@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Redaksi-ID
  * Description: Masks personal data in AI requests sent through the WordPress HTTP API, before they leave the site.
- * Version: 0.6.0
+ * Version: 0.7.0
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * License: GPL v2 or later
@@ -23,7 +23,7 @@ final class Plugin {
     /** Fixed words only, so the log never holds message content. */
     public const REASONS = ['stream','tools','secret','policy','active','format','size','error'];
     public const LOG_DAYS = 90;
-    public const VERSION = '0.6.0';
+    public const VERSION = '0.7.0';
     /** Request controls and message structure: masking them would change what the request does, not hide data. */
     public const PROTOCOL_FIELDS = ['stream','streamoptions','tools','toolchoice','functions','functioncall','paralleltoolcalls','model','messages','role','type','content','contents','parts','input','system','n','temperature','topp','topk','maxtokens','maxoutputtokens','maxcompletiontokens','stop','stopsequences','responseformat','generationconfig','presencepenalty','frequencypenalty','seed','logprobs','toplogprobs','logitbias','user','metadata','store','reasoning','reasoningeffort','thinking','modalities','audio','prediction','servicetier','candidatecount','safetysettings','systeminstruction','instructions','previousresponseid','truncation','include','toolconfig','cachedcontent'];
     /** Chat fields of AI Engine and AI Puffer, plus any field the site owner marks with data-redaksi-preview. */
@@ -113,6 +113,24 @@ final class Plugin {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the count changes with every logged request; a cached value would hide new refusals.
         return (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE event = 'input_guard' AND reason IN ('stream','tools') AND waktu > %s",
             $wpdb->prefix.'redaksi_id_log', gmdate('Y-m-d H:i:s', time() - DAY_IN_SECONDS)));
+    }
+    /** Totals for the status line: messages sent, items hidden in them, and messages or replies held back. */
+    public static function activity(): array {
+        global $wpdb;
+        $days = min(30, self::log_days());
+        $total = ['requests' => 0, 'hidden' => 0, 'held' => 0, 'days' => $days];
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's own log, shown as it is now.
+        $rows = $wpdb->get_results($wpdb->prepare("SELECT event, counts, COUNT(*) AS n FROM %i WHERE mode = 'redaksi' AND event IN ('request','input_guard','output_guard') AND waktu > %s GROUP BY event, counts",
+            $wpdb->prefix.'redaksi_id_log', gmdate('Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS)));
+        foreach ((array) $rows as $row) {
+            if ($row->event !== 'request') {
+                $total['held'] += (int) $row->n;
+                continue;
+            }
+            $total['requests'] += (int) $row->n;
+            $total['hidden'] += (int) $row->n * array_sum(array_filter((array) json_decode((string) $row->counts, true), 'is_int'));
+        }
+        return $total;
     }
     /** Unlisted hosts seen in the last 30 days that are still not registered. host => timestamp */
     public static function unlisted_hosts(array $settings): array {
@@ -239,11 +257,11 @@ final class Plugin {
             'selector' => $s['preview_selector'],
             'names' => $s['names'],
             'labels' => $s['custom_labels'],
-            'one' => __('1 personal data item found in your message.', 'redaksi-id'),
+            'one' => __('1 personal detail found. Hidden version:', 'redaksi-id'),
             /* translators: %d: number of items, more than one */
-            'other' => __('%d personal data items found in your message.', 'redaksi-id'),
+            'other' => __('%d personal details found. Hidden version:', 'redaksi-id'),
             // The browser cannot see where this chat sends the message or the current mode, so it promises nothing.
-            'note' => __('Checked in your browser only. The site masks recognized data before it reaches the AI services it covers, but this preview cannot confirm that for this chat. Leave out what you do not need to share.', 'redaksi-id'),
+            'note' => __('This is only a preview and cannot confirm how this chat sends your message. Leave out what you do not need to share.', 'redaksi-id'),
         ]) . ';', 'before');
     }
     public static function rest_routes(): void {
