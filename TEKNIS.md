@@ -235,6 +235,8 @@ Jalankan `node tests/demo.cjs` untuk memeriksa filter dan pemulihan di demo tanp
 
 Gunakan **instalasi WordPress uji terpisah**. Pengujian integrasi mengubah pengaturan dan menambahkan baris log di instalasi tersebut. Argumen /path/to/wordpress adalah direktori berisi wp-load.php. Pasang dan aktifkan Redaksi-ID. Tempatkan paket AI Engine 4.0.1 dan AI Puffer 2.5.39 di wp-content/plugins tanpa perlu mengaktifkan atau memasukkan kunci. Uji integrasi memakai metode permintaan dari kedua paket dan menyediakan respons tiruan lewat pre_http_request.
 
+Untuk AI Puffer, uji itu hanya mencakup permintaan lewat WordPress HTTP API, bukan chatbotnya. Pada uji lokal AI Puffer 2.5.39 dengan server tiruan, chatbotnya membuka koneksi cURL sendiri, sehingga pesan sampai ke penyedia tanpa disamarkan dan tanpa catatan log. Chatbot AI Puffer tidak terlindungi.
+
 ```sh
 php tests/corpus.php
 php tests/wp.php /path/to/wordpress

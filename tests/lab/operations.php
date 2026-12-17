@@ -27,6 +27,11 @@ $page = static function () { ob_start(); RedaksiID\dashboard(); return ob_get_cl
 try {
     update_option('redaksi_id_settings', ['mode' => 'redaksi', 'hosts' => [], 'notice' => 'Uji']);
     delete_option('redaksi_id_unlisted');
+    $wpdb->query("DELETE FROM $table");
+    // A message that passed, so the page is past its setup checklist (tests/lab/setup.php covers that).
+    $wpdb->insert($table, ['waktu' => gmdate('Y-m-d H:i:s'), 'host' => 'api.openai.com', 'mode' => 'redaksi', 'event' => 'request', 'counts' => '{}', 'reason' => '']);
+    unset($GLOBALS['mwai_core']);
+    remove_shortcode('aipkit_chatbot');
     wp_set_current_user(1);
     // Check the source strings; the en_US translation would otherwise change the admin text.
     add_filter('override_load_textdomain', static fn($skip, $domain) => $domain === 'redaksi-id' ? true : $skip, 10, 2);
@@ -221,8 +226,8 @@ try {
     $wpdb->query("DELETE FROM $table");
     // Until a request has been seen, the page neither claims protection nor diagnoses a bypass.
     $html = $page();
-    ok('activity.empty', Plugin::activity()['requests'] === 0 && str_contains($html, 'rid-status-ready') && str_contains($html, 'No message to an AI service has been seen') && str_contains($html, 'may not be protected') && str_contains($html, 'Nothing yet.'));
-    ok('status.ready_is_not_on', !str_contains($html, 'Protection is on') && str_contains($html, 'What the AI service would receive'));
+    ok('activity.empty', Plugin::activity()['requests'] === 0 && !str_contains($html, 'rid-status-on') && str_contains($html, 'Send a test message in your chatbot') && str_contains($html, 'may not be protected') && str_contains($html, 'Nothing yet.'));
+    ok('status.waiting_is_not_on', !str_contains($html, 'Protection is on') && str_contains($html, 'What the AI service would receive'));
     $add = static fn($event, $counts, $mode = 'redaksi', $days = 0, $reason = '') => $wpdb->insert($table, ['waktu' => gmdate('Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS), 'host' => 'generativelanguage.googleapis.com', 'mode' => $mode, 'event' => $event, 'counts' => wp_json_encode($counts), 'reason' => $reason]);
     $add('request', ['HP' => 1, 'EMAIL' => 2]);
     $add('request', ['HP' => 1, 'EMAIL' => 2]);

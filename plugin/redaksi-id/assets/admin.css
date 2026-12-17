@@ -17,7 +17,7 @@
 }
 .rid-panel {
 	margin: 16px 0 24px;
-	padding: 24px;
+	padding: 24px 24px 8px;
 	border: 1px solid var(--rid-rule);
 	border-radius: 8px;
 	background: #fff;
@@ -39,7 +39,11 @@
 .rid-status {
 	display: flex;
 	gap: 16px;
-	align-items: flex-start;
+	align-items: center;
+}
+.rid-status > div {
+	flex: 1;
+	min-width: 0;
 }
 .rid-status .dashicons {
 	flex: none;
@@ -58,15 +62,87 @@
 	margin: 4px 0 0;
 	font-size: 14px;
 }
-.rid-status-ready .dashicons {
-	color: var(--rid-muted);
-}
 .rid-status-off .dashicons,
 .rid-status-attention .dashicons {
 	color: var(--rid-amber);
 }
-.rid-hero .notice {
+#rid-status {
+	padding-bottom: 20px;
+}
+#rid-status .notice {
 	margin: 16px 0 0;
+}
+
+/* Setup checklist */
+.rid-steps-title {
+	margin: 0 0 12px;
+	font-size: 22px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+.rid-steps {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.rid-step {
+	display: flex;
+	gap: 14px;
+	align-items: center;
+	margin: 0;
+	padding: 16px 0;
+	border-top: 1px solid var(--rid-rule);
+}
+.rid-step:last-child {
+	padding-bottom: 0;
+}
+.rid-step > div {
+	flex: 1;
+	min-width: 0;
+	max-width: 70ch;
+	margin-inline-end: auto;
+}
+.rid-step > .dashicons {
+	flex: none;
+	width: 24px;
+	height: 24px;
+	color: var(--rid-muted);
+	font-size: 24px;
+}
+.rid-step-done > .dashicons {
+	color: var(--rid-blue);
+}
+.rid-step-warn > .dashicons {
+	color: var(--rid-amber);
+}
+.rid-step strong {
+	font-size: 14px;
+	font-weight: 600;
+}
+.rid-step p {
+	margin: 2px 0 0;
+	color: var(--rid-muted);
+	font-size: 13px;
+}
+.rid-step form,
+.rid-main-switch {
+	flex: none;
+	line-height: 0;
+}
+
+/* Everything else is folded */
+.rid-fold {
+	border-top: 1px solid var(--rid-rule);
+	scroll-margin-top: 48px;
+}
+.rid-fold > summary h2 {
+	display: inline;
+	margin: 0;
+	font-size: 15px;
+	font-weight: 600;
+}
+.rid-fold[open] {
+	padding-bottom: 20px;
 }
 
 /* Before and after */
@@ -74,8 +150,7 @@
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	gap: 0 24px;
-	margin-top: 24px;
-	scroll-margin-top: 48px;
+	margin-top: 4px;
 }
 .rid-side {
 	display: flex;
@@ -125,41 +200,6 @@
 }
 
 /* Settings */
-.rid-settings > h2 {
-	margin: 0 0 12px;
-	font-size: 18px;
-}
-.rid-modes {
-	display: grid;
-	grid-template-columns: 1fr 1fr;
-	gap: 12px;
-	margin: 0 0 8px;
-	padding: 0;
-}
-.rid-modes legend {
-	margin-bottom: 8px;
-	padding: 0;
-	font-size: 14px;
-}
-.rid-modes label {
-	display: flex;
-	gap: 8px;
-	align-items: flex-start;
-	padding: 14px;
-	border: 1px solid var(--rid-rule);
-	border-radius: 6px;
-}
-.rid-modes label:has(input:checked) {
-	border-color: var(--rid-blue);
-	background: var(--rid-wash);
-}
-.rid-modes input {
-	flex: none;
-	margin: 2px 0 0;
-}
-.rid-modes .description {
-	display: block;
-}
 .rid-row {
 	display: flex;
 	gap: 24px;
@@ -172,16 +212,22 @@
 	font-size: 14px;
 	font-weight: 600;
 }
+.rid-settings > .rid-row:first-of-type {
+	padding-top: 4px;
+}
 .rid-settings > .rid-row + .rid-row,
 .rid-settings > details {
 	border-top: 1px solid var(--rid-rule);
 }
-.rid-settings .rid-switch {
+.rid .rid-switch {
 	flex: none;
 	position: relative;
+	box-sizing: border-box;
 	width: 44px;
 	height: 24px;
+	min-height: 0;
 	margin: 0;
+	padding: 0;
 	border: 1px solid #6a7a92;
 	border-radius: 12px;
 	background: #fff;
@@ -190,8 +236,8 @@
 	cursor: pointer;
 	transition: background-color .15s;
 }
-.rid-settings .rid-switch::before,
-.rid-settings .rid-switch:checked::before {
+.rid .rid-switch::before,
+.rid .rid-switch:is(:checked, [aria-checked="true"])::before {
 	content: "";
 	position: absolute;
 	inset-block-start: 3px;
@@ -203,15 +249,15 @@
 	background: #6a7a92;
 	transition: inset-inline-start .15s;
 }
-.rid-settings .rid-switch:checked {
+.rid .rid-switch:is(:checked, [aria-checked="true"]) {
 	border-color: var(--rid-blue);
 	background: var(--rid-blue);
 }
-.rid-settings .rid-switch:checked::before {
+.rid .rid-switch:is(:checked, [aria-checked="true"])::before {
 	inset-inline-start: 23px;
 	background: #fff;
 }
-.rid-settings .rid-switch:focus-visible,
+.rid .rid-switch:focus-visible,
 .rid summary:focus-visible {
 	outline: 2px solid var(--rid-blue);
 	outline-offset: 2px;
@@ -233,14 +279,11 @@
 	width: 100%;
 	margin-inline: 0;
 }
-.rid-hero details > p:first-of-type,
+.rid-fold details > p:first-of-type,
 .rid-settings details > p:first-of-type {
 	margin-top: 0;
 }
-.rid-hero details {
-	margin-bottom: -16px;
-}
-.rid-hero details p {
+.rid-fold details p {
 	max-width: 75ch;
 }
 .rid-settings .submit {
@@ -250,11 +293,6 @@
 }
 
 /* Activity */
-.rid #log {
-	margin-bottom: 4px;
-	font-size: 18px;
-	scroll-margin-top: 48px;
-}
 .rid-lead {
 	margin-top: 0;
 }
@@ -288,10 +326,18 @@
 
 @media (max-width: 782px) {
 	.rid-panel {
-		padding: 16px;
+		padding: 16px 16px 4px;
 	}
-	.rid-demo,
-	.rid-modes {
+	.rid-step {
+		flex-wrap: wrap;
+	}
+	.rid-step > div {
+		flex-basis: calc(100% - 100px);
+	}
+	.rid-step form:not(.rid-main-switch) {
+		margin-inline-start: 38px;
+	}
+	.rid-demo {
 		grid-template-columns: 1fr;
 	}
 	.rid-result {
@@ -337,16 +383,16 @@
 	}
 }
 @media (prefers-reduced-motion: reduce) {
-	.rid-settings .rid-switch,
-	.rid-settings .rid-switch::before {
+	.rid .rid-switch,
+	.rid .rid-switch::before {
 		transition: none;
 	}
 }
 @media (forced-colors: active) {
-	.rid-settings .rid-switch:checked {
+	.rid .rid-switch:is(:checked, [aria-checked="true"]) {
 		background: Highlight;
 	}
-	.rid-settings .rid-switch::before {
+	.rid .rid-switch::before {
 		background: CanvasText;
 	}
 }

@@ -3,6 +3,8 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const {JSDOM}=require('jsdom');
 const dir=__dirname+'/../plugin/redaksi-id/assets/';
 const engine=fs.readFileSync(dir+'engine.js','utf8'),preview=fs.readFileSync(dir+'preview.js','utf8');
+// The chat fields the plugin itself hands to the page.
+const SELECTOR=fs.readFileSync(dir+'../redaksi-id.php','utf8').match(/const PREVIEW_SELECTOR = '([^']+)';/)[1];
 
 // 1. The bundled engine gives the same answers as the shared test cases (no drift from dist/).
 const ctx=vm.createContext({window:{}});
@@ -22,7 +24,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function page(config,html){
   const dom=new JSDOM(`<!doctype html><body>${html}</body>`,{runScripts:'outside-only'});
   const w=dom.window;
-  w.redaksiIdPreview=Object.assign({selector:'.mwai-input textarea, textarea.aipkit_chat_input_field, [data-redaksi-preview]',names:true,labels:[],
+  w.redaksiIdPreview=Object.assign({selector:SELECTOR,names:true,labels:[],
     one:'1 personal data item will be masked before sending.',other:'%d personal data items will be masked before sending.',note:'Preview only.'},config);
   w.eval(engine);w.eval(preview);
   const type=async(el,text)=>{el.value=text;el.dispatchEvent(new w.Event('input',{bubbles:true}));await sleep(320);return el.nextElementSibling;};
@@ -64,10 +66,14 @@ async function page(config,html){
   await type(plain,'HP 0812-3456-7890');
   assert.ok(!plain.nextElementSibling || !plain.nextElementSibling.classList.contains('redaksi-id-preview'));
 
-  // 4. Settings: names off, custom labels, AI Puffer field, data attribute.
-  ({w,type}=await page({names:false,labels:['Nomor anggota']},'<textarea class="aipkit_chat_input_field" id="b"></textarea><textarea data-redaksi-preview id="c"></textarea>'));
+  // 4. Settings: names off, custom labels, the two AI Engine fields, data attribute.
+  ({w,type}=await page({names:false,labels:['Nomor anggota']},'<div class="mwai-input"><textarea id="b"></textarea></div><textarea class="aipkit_chat_input_field" id="p"></textarea><textarea data-redaksi-preview id="c"></textarea>'));
   panel=await type(w.document.getElementById('b'),'Saya Budi Santoso, Nomor anggota: A-12345; HP 0812-3456-7890');
   assert.ok(panel.textContent.includes('Saya Budi Santoso, Nomor anggota: [KUSTOM_1]; HP [HP_1]'),panel.textContent);
+  // AI Puffer's chatbot is not protected (its messages bypass WordPress), so no "hidden version" is shown there.
+  const puffer=w.document.getElementById('p');
+  await type(puffer,'HP 0812-3456-7890');
+  assert.ok(!puffer.nextElementSibling?.classList.contains('redaksi-id-preview'));
   panel=await type(w.document.getElementById('c'),'email budi@contoh.test');
   assert.ok(panel.textContent.includes('email [EMAIL_1]'));
 

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Redaksi-ID 0.7.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/redaksi-id\n"
-"POT-Creation-Date: 2026-12-17T00:36:24+00:00\n"
+"POT-Creation-Date: 2026-12-17T00:56:18+00:00\n"
 "Language: id_ID\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -24,27 +24,19 @@ msgstr ""
 "Samarkan data pribadi pada permintaan AI melalui WordPress HTTP API sebelum "
 "keluar dari situs."
 
-#: admin.php:14 admin.php:17
+#: admin.php:18 admin.php:21 admin.php:67 admin.php:82
 msgid "Access denied."
 msgstr "Akses ditolak."
 
-#: admin.php:20
-msgid ""
-"These settings were changed in another session after you opened this page. "
-"Reload the page and make your change again."
-msgstr ""
-"Setelan ini diubah di sesi lain setelah Anda membuka halaman ini. Muat ulang"
-" halaman, lalu ulangi perubahan Anda."
-
-#: admin.php:27
+#: admin.php:30
 msgid "Use one hostname per line without a protocol, port or path."
 msgstr "Gunakan satu nama host per baris tanpa protokol, port, atau jalur."
 
-#: admin.php:32
+#: admin.php:35 admin.php:70
 msgid "Choose what should happen to personal data."
 msgstr "Pilih apa yang dilakukan terhadap data pribadi."
 
-#: admin.php:56
+#: admin.php:99
 msgid ""
 "Another save of these settings is in progress. Wait a moment, reload the "
 "page and try again."
@@ -52,189 +44,221 @@ msgstr ""
 "Setelan ini sedang disimpan di sesi lain. Tunggu sebentar, muat ulang "
 "halaman, lalu coba lagi."
 
-#: admin.php:142 admin.php:328
+#: admin.php:182
+msgid ""
+"These settings were changed in another session after you opened this page. "
+"Reload the page and make your change again."
+msgstr ""
+"Setelan ini diubah di sesi lain setelah Anda membuka halaman ini. Muat ulang"
+" halaman, lalu ulangi perubahan Anda."
+
+#: admin.php:187
 msgid "Settings"
 msgstr "Pengaturan"
 
-#: admin.php:152
+#: admin.php:199
 msgid "name"
 msgstr "nama"
 
-#: admin.php:152
+#: admin.php:199
 msgid "phone number"
 msgstr "nomor HP"
 
-#: admin.php:152
+#: admin.php:199
 msgid "email"
 msgstr "email"
 
-#: admin.php:153
+#: admin.php:200
 msgid "address"
 msgstr "alamat"
 
-#: admin.php:153
+#: admin.php:200
 msgid "date of birth"
 msgstr "tanggal lahir"
 
-#: admin.php:153
+#: admin.php:200
 msgid "national ID (NIK)"
 msgstr "NIK"
 
-#: admin.php:154
+#: admin.php:201
 msgid "family card (KK)"
 msgstr "nomor KK"
 
-#: admin.php:154
+#: admin.php:201
 msgid "passport"
 msgstr "paspor"
 
-#: admin.php:154
+#: admin.php:201
 msgid "driver license (SIM)"
 msgstr "nomor SIM"
 
-#: admin.php:155
+#: admin.php:202
 msgid "vehicle plate"
 msgstr "plat nomor"
 
-#: admin.php:155
+#: admin.php:202
 msgid "tax number (NPWP)"
 msgstr "NPWP"
 
-#: admin.php:155
+#: admin.php:202
 msgid "card number"
 msgstr "nomor kartu"
 
-#: admin.php:156
+#: admin.php:203
 msgid "bank account"
 msgstr "rekening bank"
 
-#: admin.php:156
+#: admin.php:203
 msgid "virtual account"
 msgstr "virtual account"
 
-#: admin.php:156
+#: admin.php:203
 msgid "school ID (NISN)"
 msgstr "NISN"
 
-#: admin.php:157
+#: admin.php:204
 msgid "student ID (NIM)"
 msgstr "NIM"
 
-#: admin.php:157
+#: admin.php:204
 msgid "health insurance (BPJS)"
 msgstr "nomor BPJS"
 
-#: admin.php:157
+#: admin.php:204
 msgid "medical record number"
 msgstr "nomor rekam medis"
 
-#: admin.php:158
+#: admin.php:205
 msgid "diagnosis"
 msgstr "diagnosis"
 
-#: admin.php:158
+#: admin.php:205
 msgid "your own data"
 msgstr "data khusus situs Anda"
 
-#: admin.php:174
+#: admin.php:221
 msgid "It contained a code, PIN, password or API key."
 msgstr "Berisi kode, PIN, kata sandi, atau kunci API."
 
-#: admin.php:175
+#: admin.php:222
 msgid "It contained a risky instruction."
 msgstr "Berisi instruksi yang berisiko."
 
-#: admin.php:176
+#: admin.php:223
 msgid "It contained active content such as a script."
 msgstr "Berisi konten aktif seperti skrip."
 
-#: admin.php:177
+#: admin.php:224
 msgid "The chatbot uses streaming. Turn it off in the chatbot settings."
 msgstr "Chatbot memakai streaming. Matikan di pengaturan chatbot."
 
-#: admin.php:178
+#: admin.php:225
 msgid ""
 "The chatbot uses function calls. Turn them off in the chatbot settings."
 msgstr "Chatbot memakai pemanggilan fungsi. Matikan di pengaturan chatbot."
 
-#: admin.php:179
+#: admin.php:226
 msgid "The format is not supported."
 msgstr "Formatnya tidak didukung."
 
-#: admin.php:180
+#: admin.php:227
 msgid "It was too large to check."
 msgstr "Terlalu besar untuk diperiksa."
 
-#: admin.php:181
+#: admin.php:228
 msgid "The check failed."
 msgstr "Pemeriksaan gagal."
 
-#: admin.php:186
+#: admin.php:233
 msgid "Message checked, no personal data recognized"
 msgstr "Pesan diperiksa, tidak ada data pribadi yang dikenali"
 
 #. translators: %s: number of items
-#: admin.php:189
+#: admin.php:236
 #, php-format
 msgid "%s item found but not hidden"
 msgid_plural "%s items found but not hidden"
 msgstr[0] "%s data ditemukan tetapi tidak disembunyikan"
 
 #. translators: %s: number of items
-#: admin.php:192
+#: admin.php:239
 #, php-format
 msgid "%s item hidden"
 msgid_plural "%s items hidden"
 msgstr[0] "%s data disembunyikan"
 
-#: admin.php:193
+#: admin.php:240
 msgid "Message held back"
 msgstr "Pesan ditahan"
 
-#: admin.php:194
+#: admin.php:241
 msgid "AI reply held back"
 msgstr "Balasan AI ditahan"
 
-#: admin.php:195
+#: admin.php:242
 msgid "Connection refused, not secure enough"
 msgstr "Koneksi ditolak karena kurang aman"
 
-#: admin.php:196
+#: admin.php:243
 msgid "Message could not be checked"
 msgstr "Pesan tidak dapat diperiksa"
 
-#: admin.php:197
+#: admin.php:244
 msgid "AI reply could not be checked"
 msgstr "Balasan AI tidak dapat diperiksa"
 
-#: admin.php:199
-msgid "Setting changed: what happens to personal data"
-msgstr "Pengaturan diubah: perlakuan data pribadi"
+#: admin.php:246
+msgid "Protection turned off"
+msgstr "Perlindungan dimatikan"
 
-#: admin.php:199
+#: admin.php:246
+msgid "Protection turned on"
+msgstr "Perlindungan dinyalakan"
+
+#: admin.php:246
 msgid "Setting changed: contact recovery"
 msgstr "Pengaturan diubah: pemulihan kontak"
 
-#: admin.php:200
+#: admin.php:247
 msgid "Setting changed: names without a label"
 msgstr "Pengaturan diubah: nama tanpa label"
 
-#: admin.php:200
+#: admin.php:247
 msgid "Setting changed: data only your site uses"
 msgstr "Pengaturan diubah: data khusus situs Anda"
 
-#: admin.php:241
+#: admin.php:248
+msgid "Setting changed: AI Engine streaming turned off"
+msgstr "Pengaturan diubah: streaming AI Engine dimatikan"
+
+#: admin.php:261 admin.php:336
+msgid "Hide personal data"
+msgstr "Sembunyikan data pribadi"
+
+#: admin.php:267
+msgid "Done:"
+msgstr "Selesai:"
+
+#: admin.php:267
+msgid "To do:"
+msgstr "Belum:"
+
+#: admin.php:267
+msgid "Needs fixing:"
+msgstr "Perlu diperbaiki:"
+
+#: admin.php:313
 msgid "Settings saved."
 msgstr "Pengaturan tersimpan."
 
 #. translators: %d: number of lines
-#: admin.php:245
+#: admin.php:317
 #, php-format
 msgid "%d line was not a valid rule and was discarded."
 msgid_plural "%d lines were not valid rules and were discarded."
 msgstr[0] "%d baris bukan aturan yang valid dan dibuang."
 
-#: admin.php:247
+#: admin.php:319
 msgid ""
 "The settings were not saved. The previous settings, including custom rules, "
 "are still in effect. Try again."
@@ -242,7 +266,7 @@ msgstr ""
 "Setelan tidak tersimpan. Setelan sebelumnya, termasuk aturan buatan sendiri,"
 " masih berlaku. Coba lagi."
 
-#: admin.php:249
+#: admin.php:321
 msgid ""
 "Custom rules were not changed and nothing was saved. Custom rules can only "
 "be changed when the WordPress options table and the Redaksi-ID log table use"
@@ -256,7 +280,15 @@ msgstr ""
 "disimpan bersamaan. Simpan setelan lain tanpa mengubah aturan, atau minta "
 "penyedia hosting mengubah tabel ini ke InnoDB."
 
-#: admin.php:251
+#: admin.php:323
+msgid ""
+"Streaming could not be turned off from here. Turn it off in the settings of "
+"AI Engine, then reload this page."
+msgstr ""
+"Streaming tidak dapat dimatikan dari sini. Matikan di pengaturan AI Engine, "
+"lalu muat ulang halaman ini."
+
+#: admin.php:325
 msgid ""
 "The settings were not saved, and the stored settings may now differ from "
 "both the old and the new values. Reload this page and check every setting, "
@@ -266,67 +298,124 @@ msgstr ""
 " dari nilai lama maupun baru. Muat ulang halaman ini dan periksa setiap "
 "setelan, termasuk aturan buatan sendiri."
 
-#: admin.php:252
+#: admin.php:326
 msgid "Some events could not be saved. Check the log table."
 msgstr "Sebagian log gagal disimpan. Periksa tabel log."
 
-#: admin.php:259
+#. translators: %s: number of steps
+#: admin.php:333
+#, php-format
+msgid "%s step left"
+msgid_plural "%s steps left"
+msgstr[0] "Tinggal %s langkah lagi"
+
+#: admin.php:336
+msgid "On. Data is replaced with a tag such as [NAMA_1]."
+msgstr "Aktif. Data diganti dengan kode seperti [NAMA_1]."
+
+#: admin.php:337
+msgid "Streaming in AI Engine is still on"
+msgstr "Streaming di AI Engine masih menyala"
+
+#: admin.php:337
+msgid ""
+"Until it is off, every chatbot message is refused. Afterwards replies appear"
+" all at once instead of word by word."
+msgstr ""
+"Selama menyala, semua pesan chatbot ditolak. Setelah dimatikan, balasan "
+"muncul sekaligus, bukan kata demi kata."
+
+#: admin.php:341
+msgid "Turn off streaming"
+msgstr "Matikan streaming"
+
+#: admin.php:344
+msgid "Streaming in AI Engine is off"
+msgstr "Streaming di AI Engine sudah mati"
+
+#: admin.php:344
+msgid "Messages can be checked before they are sent."
+msgstr "Pesan dapat diperiksa sebelum dikirim."
+
+#: admin.php:345
+msgid "A chatbot message has been checked"
+msgstr "Sudah ada pesan chatbot yang diperiksa"
+
+#: admin.php:345
+msgid "It is listed under Recent activity."
+msgstr "Pesan itu tercatat di Aktivitas terbaru."
+
+#: admin.php:346
+msgid "Send a test message in your chatbot"
+msgstr "Kirim pesan uji di chatbot Anda"
+
+#: admin.php:346
+msgid ""
+"Use made-up data. This step is ticked once the message has been checked. If "
+"it stays open, that chatbot may not be protected."
+msgstr ""
+"Pakai data karangan. Langkah ini tercentang sendiri setelah pesannya "
+"diperiksa. Jika tidak tercentang, chatbot itu mungkin tidak terlindungi."
+
+#: admin.php:354
 msgid "Protection is off"
 msgstr "Perlindungan mati"
 
-#: admin.php:260
+#: admin.php:355
 msgid "Something needs your attention"
 msgstr "Ada yang perlu Anda periksa"
 
-#: admin.php:261
-msgid "Protection is ready"
-msgstr "Perlindungan siap"
-
-#: admin.php:262
+#: admin.php:356
 msgid "Protection is on"
 msgstr "Perlindungan aktif"
 
-#: admin.php:265
+#: admin.php:359
 msgid ""
 "Personal data is only counted. The AI service still receives the original "
 "messages."
 msgstr "Data pribadi hanya dihitung. Layanan AI tetap menerima pesan asli."
 
-#. translators: %d: number of days
-#: admin.php:268
-#, php-format
-msgid ""
-"No message to an AI service has been seen in the last %d days. Send a test "
-"message in your chatbot, then reload this page. If it does not appear under "
-"Recent activity, that chatbot may not be protected."
-msgstr ""
-"Belum ada pesan ke layanan AI yang terlihat dalam %d hari terakhir. Kirim "
-"pesan uji di chatbot Anda, lalu muat ulang halaman ini. Jika pesan itu tidak"
-" muncul di Aktivitas terbaru, chatbot tersebut mungkin tidak terlindungi."
+#: admin.php:360
+msgid "No chatbot message has been checked yet."
+msgstr "Belum ada pesan chatbot yang diperiksa."
 
 #. translators: 1: "Personal data was hidden 9 times", 2: "1 message was held
 #. back", 3: number of days
-#: admin.php:271
+#: admin.php:363
 #, php-format
 msgid "%1$s and %2$s in the last %3$d days."
 msgstr "%1$s dan %2$s dalam %3$d hari terakhir."
 
 #. translators: %s: number of times
-#: admin.php:274
+#: admin.php:366
 #, php-format
 msgid "Personal data was hidden %s time"
 msgid_plural "Personal data was hidden %s times"
 msgstr[0] "Data pribadi disembunyikan %s kali"
 
 #. translators: %s: number of messages
-#: admin.php:277
+#: admin.php:369
 #, php-format
 msgid "%s message was held back"
 msgid_plural "%s messages were held back"
 msgstr[0] "%s pesan ditahan"
 
+#: admin.php:377
+msgid "AI Puffer chatbots are not protected."
+msgstr "Chatbot AI Puffer tidak terlindungi."
+
+#: admin.php:377
+msgid ""
+"They send messages straight to the AI service without going through "
+"WordPress, so Redaksi-ID cannot hide anything in them. Use a chatbot that "
+"sends through WordPress, such as AI Engine."
+msgstr ""
+"Chatbot itu mengirim pesan langsung ke layanan AI tanpa lewat WordPress, "
+"sehingga Redaksi-ID tidak dapat menyembunyikan apa pun di dalamnya. Pakailah"
+" chatbot yang mengirim lewat WordPress, misalnya AI Engine."
+
 #. translators: %d: number of refused requests
-#: admin.php:285
+#: admin.php:382
 #, php-format
 msgid ""
 "%d request in the last 24 hours was refused because of streaming or function"
@@ -342,48 +431,52 @@ msgstr[0] ""
 "Matikan streaming dan fungsi eksternal di pengaturan plugin chatbot."
 
 #. translators: 1: host name, 2: date and time
-#: admin.php:290
+#: admin.php:387
 #, php-format
 msgid ""
 "Messages to %1$s are not protected, because this AI service is not "
-"registered (last seen %2$s). If your site uses it, add it below under "
-"Advanced, in Other AI services."
+"registered (last seen %2$s). If your site uses it, add it below under Other "
+"settings, Advanced, Other AI services."
 msgstr ""
 "Pesan ke %1$s tidak dilindungi karena layanan AI ini belum terdaftar "
 "(terakhir terlihat %2$s). Jika situs Anda memakainya, tambahkan di bawah "
-"pada Lanjutan, bagian Layanan AI lain."
+"pada Pengaturan lain, Lanjutan, Layanan AI lain."
 
-#: admin.php:297
+#: admin.php:392
+msgid "Try a message"
+msgstr "Coba tulis pesan"
+
+#: admin.php:397
 msgid "What a visitor writes"
 msgstr "Yang ditulis pengunjung"
 
-#: admin.php:299
+#: admin.php:399
 msgid "Check message"
 msgstr "Periksa pesan"
 
-#: admin.php:302
+#: admin.php:402
 msgid "What the AI service would receive"
 msgstr "Yang akan diterima layanan AI"
 
-#: admin.php:302
+#: admin.php:402
 msgid "What it would receive with protection on"
 msgstr "Yang akan diterima jika perlindungan aktif"
 
-#: admin.php:304
+#: admin.php:404
 msgid "Nothing. This message would be held and not sent."
 msgstr "Tidak ada. Pesan ini akan ditahan dan tidak dikirim."
 
 #. translators: %s: list of data types, for example "name, phone number"
-#: admin.php:309
+#: admin.php:409
 #, php-format
 msgid "Hidden: %s"
 msgstr "Disembunyikan: %s"
 
-#: admin.php:310
+#: admin.php:410
 msgid "No personal data was recognized in this text."
 msgstr "Tidak ada data pribadi yang dikenali di teks ini."
 
-#: admin.php:313
+#: admin.php:413
 msgid ""
 "Try your own made-up message. It is checked on this site and is never sent "
 "or saved."
@@ -391,15 +484,15 @@ msgstr ""
 "Coba dengan pesan karangan Anda sendiri. Pesan diperiksa di situs ini dan "
 "tidak pernah dikirim atau disimpan."
 
-#: admin.php:316
+#: admin.php:416
 msgid "What does it recognize?"
 msgstr "Apa saja yang dikenali?"
 
-#: admin.php:317
+#: admin.php:417
 msgid "Redaksi-ID recognizes 19 data types."
 msgstr "Redaksi-ID mengenali 19 jenis data."
 
-#: admin.php:318
+#: admin.php:418
 msgid ""
 "Most are found after a label, as in \"Alamat: …\". Phone numbers, emails, "
 "NIK, NPWP and card numbers need no label. Bank accounts, street addresses, "
@@ -409,7 +502,7 @@ msgstr ""
 "email, NIK, NPWP, dan nomor kartu tidak perlu label. Rekening bank, alamat "
 "jalan, plat nomor, dan nama juga dikenali dari kata di sekitarnya."
 
-#: admin.php:319
+#: admin.php:419
 msgid ""
 "Messages with a one-time code, PIN, CVV, password or API key are held back "
 "completely. No filter catches everything, so data without a label can be "
@@ -419,47 +512,69 @@ msgstr ""
 "sepenuhnya. Tidak ada filter yang menangkap semuanya, jadi data tanpa label "
 "bisa luput."
 
-#: admin.php:320
+#: admin.php:420
 msgid ""
 "It works with chatbots that send messages through WordPress, such as AI "
-"Engine and AI Puffer."
+"Engine. AI Puffer chatbots are not protected, because they send messages "
+"directly."
 msgstr ""
 "Bekerja dengan chatbot yang mengirim pesan lewat WordPress, seperti AI "
-"Engine dan AI Puffer."
+"Engine. Chatbot AI Puffer tidak terlindungi karena mengirim pesan secara "
+"langsung."
 
-#: admin.php:330
-msgid "What should happen to personal data?"
-msgstr "Data pribadi pengunjung mau diapakan?"
+#: admin.php:425
+msgid "Recent activity"
+msgstr "Aktivitas terbaru"
 
-#: admin.php:332
-msgid "Hide it (recommended)"
-msgstr "Sembunyikan (disarankan)"
-
-#: admin.php:333
+#: admin.php:427
 msgid ""
-"Redaction mode. Data is replaced with a tag such as [NAMA_1]. A message that"
-" cannot be checked is not sent."
+"Message text is never saved here, only the time, the AI service and the kind"
+" of data."
 msgstr ""
-"Mode Redaksi. Data diganti dengan kode seperti [NAMA_1]. Pesan yang tidak "
-"dapat diperiksa tidak dikirim."
+"Isi pesan tidak pernah disimpan di sini, hanya waktu, layanan AI, dan jenis "
+"datanya."
 
-#: admin.php:335
-msgid "Only count it"
-msgstr "Hitung saja"
+#. translators: %d: number of days
+#: admin.php:430
+#, php-format
+msgid "Entries older than %d days are deleted automatically."
+msgstr "Catatan yang lebih lama dari %d hari dihapus otomatis."
 
-#: admin.php:336
+#: admin.php:432
+msgid "What happened"
+msgstr "Yang terjadi"
+
+#: admin.php:432
+msgid "AI service"
+msgstr "Layanan AI"
+
+#: admin.php:432
+msgid "Time"
+msgstr "Waktu"
+
+#: admin.php:435
 msgid ""
-"Monitor mode, for testing. Nothing is hidden or held back, so do not use it "
-"for a public chatbot."
+"Nothing yet. Send a test message in your chatbot, then reload this page."
 msgstr ""
-"Mode Monitor, untuk uji coba. Tidak ada yang disembunyikan atau ditahan, "
-"jadi jangan dipakai untuk chatbot publik."
+"Belum ada. Kirim pesan uji di chatbot Anda, lalu muat ulang halaman ini."
 
-#: admin.php:339
+#: admin.php:442
+msgid "Newer"
+msgstr "Lebih baru"
+
+#: admin.php:442
+msgid "Older"
+msgstr "Lebih lama"
+
+#: admin.php:448
+msgid "Other settings"
+msgstr "Pengaturan lain"
+
+#: admin.php:454
 msgid "Hide names without a label"
 msgstr "Sembunyikan nama tanpa label"
 
-#: admin.php:340
+#: admin.php:455
 msgid ""
 "For example after Pak, Ibu, a.n. or \"saya\". Turn this off if visitors "
 "often ask about public figures."
@@ -467,11 +582,11 @@ msgstr ""
 "Misalnya setelah Pak, Ibu, a.n., atau \"saya\". Matikan jika pengunjung "
 "sering bertanya tentang tokoh publik."
 
-#: admin.php:344
+#: admin.php:459
 msgid "Show visitors what is recognized while they type"
 msgstr "Tunjukkan data yang dikenali saat pengunjung mengetik"
 
-#: admin.php:345
+#: admin.php:460
 msgid ""
 "A short note appears under the chat field. It runs only in the visitor's "
 "browser, and only while personal data is being hidden."
@@ -479,27 +594,27 @@ msgstr ""
 "Catatan singkat muncul di bawah kolom chat. Berjalan hanya di browser "
 "pengunjung, dan hanya saat data pribadi disembunyikan."
 
-#: admin.php:350
+#: admin.php:465
 msgid "Data only your site uses"
 msgstr "Data khusus situs Anda"
 
 #. translators: %s: number of rules
-#: admin.php:352
+#: admin.php:467
 #, php-format
 msgid "%s added"
 msgid_plural "%s added"
 msgstr[0] "%s ditambahkan"
 
 #. translators: %s: number of rules
-#: admin.php:352
+#: admin.php:467
 msgid "Member number, order number, and so on"
 msgstr "Nomor anggota, nomor pesanan, dan sebagainya"
 
-#: admin.php:353
+#: admin.php:468
 msgid "Words that come before the data, one per line"
 msgstr "Kata yang ditulis sebelum datanya, satu per baris"
 
-#: admin.php:355
+#: admin.php:470
 msgid ""
 "With \"Nomor anggota\" in the list, \"Nomor anggota: A-12345\" becomes "
 "\"Nomor anggota: [KUSTOM_1]\". Everything after the colon is hidden, up to a"
@@ -510,49 +625,49 @@ msgstr ""
 "sampai titik koma atau baris baru. Maksimal 20 baris, masing-masing 2 sampai"
 " 40 huruf atau angka."
 
-#: admin.php:358
+#: admin.php:473
 msgid "Notice near your chatbot"
 msgstr "Pemberitahuan di dekat chatbot"
 
-#: admin.php:358
+#: admin.php:473
 msgid "Tells visitors that an AI service answers"
 msgstr "Memberi tahu pengunjung bahwa yang menjawab adalah layanan AI"
 
-#: admin.php:359
+#: admin.php:474
 msgid "Put this shortcode on the page with your chatbot:"
 msgstr "Pasang shortcode ini di halaman yang berisi chatbot Anda:"
 
-#: admin.php:360
+#: admin.php:475
 msgid "Text of the notice"
 msgstr "Isi pemberitahuan"
 
-#: admin.php:362
+#: admin.php:477
 msgid "Leave it empty to use the standard text."
 msgstr "Kosongkan untuk memakai teks standar."
 
-#: admin.php:365
+#: admin.php:480
 msgid "Advanced"
 msgstr "Lanjutan"
 
-#: admin.php:365
+#: admin.php:480
 msgid "Most sites never need this"
 msgstr "Sebagian besar situs tidak memerlukannya"
 
-#: admin.php:366
+#: admin.php:481
 msgid "Other AI services, one address per line"
 msgstr "Layanan AI lain, satu alamat per baris"
 
 #. translators: %s: list of host names
-#: admin.php:370
+#: admin.php:485
 #, php-format
 msgid "Already protected: %s."
 msgstr "Sudah dilindungi: %s."
 
-#: admin.php:372
+#: admin.php:487
 msgid "Allow the AI to repeat one email or phone number"
 msgstr "Izinkan AI mengulang satu email atau nomor HP"
 
-#: admin.php:373
+#: admin.php:488
 msgid ""
 "Best left off. When on, one email or phone number from the last message can "
 "be put back, but only if the whole AI reply is just that contact."
@@ -561,11 +676,11 @@ msgstr ""
 "terakhir dapat dikembalikan, tetapi hanya jika seluruh balasan AI berisi "
 "kontak itu saja."
 
-#: admin.php:376
+#: admin.php:491
 msgid "JSON field names to hide, one per line"
 msgstr "Nama kolom JSON yang disembunyikan, satu per baris"
 
-#: admin.php:378
+#: admin.php:493
 msgid ""
 "For developers. The whole value of the field is hidden. Use 2 to 40 letters "
 "a to z or digits; request settings such as model or messages cannot be "
@@ -575,77 +690,32 @@ msgstr ""
 "huruf a sampai z atau angka; pengaturan permintaan seperti model atau "
 "messages tidak dapat ditambahkan."
 
-#: admin.php:379
+#: admin.php:494
 msgid "Chat field for the visitor note (CSS selector)"
 msgstr "Kolom chat untuk catatan pengunjung (selector CSS)"
 
-#: admin.php:381
+#: admin.php:496
 msgid ""
-"Leave empty for AI Engine, AI Puffer and fields with the data-redaksi-"
-"preview attribute."
+"Leave empty for AI Engine and fields with the data-redaksi-preview "
+"attribute."
 msgstr ""
-"Kosongkan untuk AI Engine, AI Puffer, dan kolom dengan atribut data-redaksi-"
-"preview."
+"Kosongkan untuk AI Engine dan kolom dengan atribut data-redaksi-preview."
 
-#: admin.php:383
+#: admin.php:498
 msgid "Save settings"
 msgstr "Simpan pengaturan"
 
-#: admin.php:386
-msgid "Recent activity"
-msgstr "Aktivitas terbaru"
-
-#: admin.php:387
-msgid ""
-"Message text is never saved here, only the time, the AI service and the kind"
-" of data."
-msgstr ""
-"Isi pesan tidak pernah disimpan di sini, hanya waktu, layanan AI, dan jenis "
-"datanya."
-
-#. translators: %d: number of days
-#: admin.php:390
-#, php-format
-msgid "Entries older than %d days are deleted automatically."
-msgstr "Catatan yang lebih lama dari %d hari dihapus otomatis."
-
-#: admin.php:392
-msgid "What happened"
-msgstr "Yang terjadi"
-
-#: admin.php:392
-msgid "AI service"
-msgstr "Layanan AI"
-
-#: admin.php:392
-msgid "Time"
-msgstr "Waktu"
-
-#: admin.php:395
-msgid ""
-"Nothing yet. Send a test message in your chatbot, then reload this page."
-msgstr ""
-"Belum ada. Kirim pesan uji di chatbot Anda, lalu muat ulang halaman ini."
-
-#: admin.php:402
-msgid "Newer"
-msgstr "Lebih baru"
-
-#: admin.php:402
-msgid "Older"
-msgstr "Lebih lama"
-
-#: redaksi-id.php:260
+#: redaksi-id.php:294
 msgid "1 personal detail found. Hidden version:"
 msgstr "1 data pribadi ditemukan. Versi tersamar:"
 
 #. translators: %d: number of items, more than one
-#: redaksi-id.php:262
+#: redaksi-id.php:296
 #, php-format
 msgid "%d personal details found. Hidden version:"
 msgstr "%d data pribadi ditemukan. Versi tersamar:"
 
-#: redaksi-id.php:264
+#: redaksi-id.php:298
 msgid ""
 "This is only a preview and cannot confirm how this chat sends your message. "
 "Leave out what you do not need to share."
@@ -653,7 +723,7 @@ msgstr ""
 "Ini hanya pratinjau dan tidak dapat memastikan cara chat ini mengirim pesan "
 "Anda. Jangan tulis data yang tidak perlu dibagikan."
 
-#: redaksi-id.php:285
+#: redaksi-id.php:319
 msgid ""
 "Your message contains a code or access secret such as an OTP, PIN, CVV or "
 "password. Remove it and send again."
@@ -661,14 +731,14 @@ msgstr ""
 "Pesan memuat kode atau rahasia akses seperti OTP, PIN, CVV atau kata sandi. "
 "Hapus bagian itu lalu kirim ulang."
 
-#: redaksi-id.php:286
+#: redaksi-id.php:320
 msgid ""
 "Your message contains an instruction that is not allowed. Change it and send"
 " again."
 msgstr ""
 "Pesan memuat instruksi yang tidak diizinkan. Ubah pesan lalu kirim ulang."
 
-#: redaksi-id.php:288
+#: redaksi-id.php:322
 msgid ""
 "This chatbot is not set up for privacy filtering, so your message was not "
 "sent. Contact the site owner."
@@ -676,15 +746,15 @@ msgstr ""
 "Chatbot ini belum diatur untuk penyaringan privasi, jadi pesan tidak "
 "dikirim. Hubungi pengelola situs."
 
-#: redaksi-id.php:289
+#: redaksi-id.php:323
 msgid "Your message is too long to check. Shorten it and send again."
 msgstr "Pesan terlalu panjang untuk diperiksa. Persingkat lalu kirim ulang."
 
-#: redaksi-id.php:290
+#: redaksi-id.php:324
 msgid "Filtering failed. Your request was not sent."
 msgstr "Penyaringan gagal. Permintaan tidak dikirim."
 
-#: redaksi-id.php:322
+#: redaksi-id.php:356
 msgid ""
 "Your question is processed by an AI service that may be outside Indonesia. "
 "Avoid entering personal data such as a national ID, phone number or card "
@@ -694,6 +764,6 @@ msgstr ""
 "Indonesia. Hindari memasukkan data pribadi seperti NIK, nomor HP, atau nomor"
 " kartu."
 
-#: redaksi-id.php:448
+#: redaksi-id.php:483
 msgid "Response blocked by the privacy policy."
 msgstr "Balasan dibatasi oleh kebijakan privasi."

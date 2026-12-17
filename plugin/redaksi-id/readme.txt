@@ -68,7 +68,7 @@ Redaction holds a message or reply when it detects an OTP, PIN, CVV/CVC, passwor
 
 = Conversation protection =
 
-When a request is held, the visitor receives a message that matches the reason, for example a request to remove an OTP, or to contact the site owner when the chatbot still uses streaming. The message never contains the detected value. When requests were refused because of streaming or function calls in the last 24 hours, or when an AI-looking request went to an unregistered host, the settings page shows a warning and its menu item shows a count.
+When a request is held, the visitor receives a message that matches the reason, for example a request to remove an OTP, or to contact the site owner when the chatbot still uses streaming. The message never contains the detected value. When requests were refused because of streaming or function calls in the last 24 hours, or when an AI-looking request went to an unregistered host, the settings page shows a warning and its menu item shows a count. While AI Engine still streams, the settings page says so before a visitor runs into it, and a button there turns streaming off in AI Engine's settings.
 
 Redaction refuses a number of risky instruction patterns, input that appears to contain secrets, streaming requests and recognized tool declarations. Replies are checked to mask personal data in recognized text fields and to hold function calls or certain active content. Original data is not put back into answers automatically. Unexpected input and model output can still get through. Limit what your AI plugin is allowed to do and do not give secrets to the model.
 
@@ -76,11 +76,11 @@ The optional recovery setting is limited to one email address or mobile number f
 
 = Self-test =
 
-Settings > Redaksi-ID opens with a self-test: what a visitor writes on one side, what the AI service would receive on the other. Paste a fictional message and Redaksi-ID shows whether it would be held (for example because of an OTP). A held message shows only the reason, because nothing of it would be sent. Otherwise you see what Redaction would mask and the type and count of each item. The check runs on your own site and is never sent to an AI service or written to the log. Use it with fictional data to see the coverage and the limits before you rely on it.
+Settings > Redaksi-ID > Try a message shows what a visitor writes on one side and what the AI service would receive on the other. Paste a fictional message and Redaksi-ID shows whether it would be held (for example because of an OTP). A held message shows only the reason, because nothing of it would be sent. Otherwise you see what Redaction would mask and the type and count of each item. The check runs on your own site and is never sent to an AI service or written to the log. Use it with fictional data to see the coverage and the limits before you rely on it.
 
 = Live preview for visitors =
 
-Optional and off by default. When it is on and the plugin is in Redaction mode, visitors see a short note under the chat field while they type: how many personal data items were found and how the message looks with them masked. The note says plainly that the preview cannot confirm how that chat sends the message, because the browser cannot see which AI service the chat uses or the current mode. It works with the chat fields of AI Engine and AI Puffer, and with any field that has the `data-redaksi-preview` attribute. You can also enter your own CSS selector.
+Optional and off by default. When it is on and the plugin is in Redaction mode, visitors see a short note under the chat field while they type: how many personal data items were found and how the message looks with them masked. The note says plainly that the preview cannot confirm how that chat sends the message, because the browser cannot see which AI service the chat uses or the current mode. It works with the chat fields of AI Engine, and with any field that has the `data-redaksi-preview` attribute. You can also enter your own CSS selector.
 
 The preview runs only in the visitor's browser. It never changes the field and sends nothing; the server still masks the real request. It is not loaded in Monitor mode, because that mode forwards the original data.
 
@@ -101,9 +101,10 @@ The REST route `POST /wp-json/redaksi-id/v1/redact` with a `text` field returns 
 == Installation ==
 
 1. Upload redaksi-id.zip in Plugins > Add New > Upload Plugin, then install and activate it on a single site.
-2. Open Settings > Redaksi-ID and check the mode and hosts.
-3. Open "Notice near your chatbot", adjust the text and place the [redaksi_id_notice] shortcode near your AI form.
-4. Turn off streaming and external functions in your chatbot plugin. Test with fictional data and check Recent activity before using it with visitors.
+2. Open Settings > Redaksi-ID. Personal data is hidden from the start; the page lists the steps that are left.
+3. Turn off streaming: with AI Engine, use the button on that page. In other chatbot plugins, turn off streaming and external functions in their own settings.
+4. Send a test message with fictional data in your chatbot. The last step is ticked once the message has been checked. If it stays open, that chatbot may not be protected.
+5. Optional: under Other settings, open "Notice near your chatbot", adjust the text and place the [redaksi_id_notice] shortcode near your AI form.
 
 == Frequently Asked Questions ==
 
@@ -113,11 +114,13 @@ No. It does not contact any external service. It only changes requests that your
 
 = Which AI plugins does it work with? =
 
-Plugins that send requests with the WordPress HTTP API (wp_remote_post and related functions). It was tested locally with AI Engine and AI Puffer using mocked provider responses. Plugins that call cURL, an SDK or the browser directly are not covered.
+Plugins that send requests with the WordPress HTTP API (wp_remote_post and related functions), such as AI Engine with streaming turned off. Plugins that call cURL, an SDK or the browser directly are not covered.
+
+AI Puffer chatbots are not protected. In a local test with AI Puffer 2.5.39, the chatbot opened its own cURL connection, so the message reached the provider unchanged and Redaksi-ID did not see it. The settings page warns when AI Puffer is active.
 
 = Is the admin screen available in Indonesian? =
 
-Yes. An Indonesian translation is included and is used when the site language is Bahasa Indonesia.
+Yes. An Indonesian translation is included and is used on the settings page when your own language is Bahasa Indonesia (Users > Profile). Messages for visitors follow the site language.
 
 == External services ==
 
@@ -154,7 +157,7 @@ District codes are derived from cahyadsn/wilayah (MIT licence). See wilayah-LICE
 == Upgrade Notice ==
 
 = 0.7.0 =
-A simpler settings page and a clearer note for visitors. Detection, stored settings and the API do not change.
+A simpler settings page with a setup checklist, and a clearer note for visitors. If you use an AI Puffer chatbot: it is not protected, see the changelog. Detection, stored settings and the API do not change.
 
 = 0.6.0 =
 Masks Indonesian vehicle plates as [PLAT_1], with a label or after a vehicle word. No settings change.
@@ -171,7 +174,11 @@ Adds detection of unlabelled accounts, addresses and names, refusal reasons, war
 == Changelog ==
 
 = 0.7.0 =
-* Settings page: opens with the protection status ("on" only after a request to an AI service has been seen), what was hidden in the last 30 days and a before-and-after example. Everyday settings stay visible; rarely used ones are under Advanced. Works on phones.
+* Settings page: opens with the steps that are left and ticks them by itself, then shows only the protection status ("on" only after a message has been checked) and what was hidden in the last 30 days. Everything else is folded. Works on phones.
+* One main switch that saves at once replaces the choice between Redaction and Monitor. Switching off and on again keeps the other settings.
+* AI Engine starts with streaming on, and every message is refused until it is off. The page now says so from the start, with a button that turns it off.
+* Correction: AI Puffer chatbots were listed as supported but are not protected, because they send messages without going through WordPress. The settings page now warns about this, and the visitor note no longer appears in them.
+* Requests without a body, such as fetching the list of models, are no longer logged as checked messages.
 * Recent activity replaces the data flow log table: each row says in plain words what was hidden or why a message was held. The stored data is the same.
 * Visitor note: shorter, with the replaced parts marked, and it follows light and dark chats.
 * An empty notice goes back to the standard text instead of showing an error page. The plugin list has a Settings link.

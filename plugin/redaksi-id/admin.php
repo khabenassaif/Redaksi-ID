@@ -5,7 +5,11 @@ defined('ABSPATH') || exit;
 // Open warnings show as a count on the plugin's own menu item, not as notices on other screens (directory guideline 11).
 add_action('admin_menu',static function () {
     $count = 0;
-    if (current_user_can('manage_options')) $count = (Plugin::blocked_recent() ? 1 : 0) + count(Plugin::unlisted_hosts(Plugin::settings()));
+    if (current_user_can('manage_options')) {
+        $settings = Plugin::settings();
+        $streaming = $settings['mode'] === 'redaksi' && Plugin::ai_engine_streaming();
+        $count = ($streaming || Plugin::blocked_recent() ? 1 : 0) + count(Plugin::unlisted_hosts($settings)) + (Plugin::direct_chatbot() ? 1 : 0);
+    }
     $title = 'Redaksi-ID' . ($count ? sprintf(' <span class="awaiting-mod count-%1$d"><span class="pending-count">%2$s</span></span>', $count, esc_html(number_format_i18n($count))) : '');
     add_options_page('Redaksi-ID',$title,'manage_options','redaksi-id',__NAMESPACE__ . '\dashboard');
 });
@@ -16,9 +20,8 @@ add_action('admin_post_redaksi_id_save', static function () {
     foreach (['mode','notice','hosts','custom_labels','custom_fields','settings_rev'] as $key) {
         if (isset($_POST[$key]) && !is_string($_POST[$key])) wp_die(esc_html__('Access denied.', 'redaksi-id'));
     }
-    $page = admin_url('options-general.php?page=redaksi-id');
-    $stale = esc_html__('These settings were changed in another session after you opened this page. Reload the page and make your change again.', 'redaksi-id');
-    $mode = isset($_POST['mode']) ? sanitize_key(wp_unslash($_POST['mode'])) : '';
+    // The page has a switch of its own for the mode; only forms from an older version still send it.
+    $mode = isset($_POST['mode']) ? sanitize_key(wp_unslash($_POST['mode'])) : null;
     $notice = sanitize_textarea_field(wp_unslash($_POST['notice'] ?? ''));
     $raw = sanitize_textarea_field(wp_unslash($_POST['hosts'] ?? ''));
     $hosts = [];
@@ -29,11 +32,10 @@ add_action('admin_post_redaksi_id_save', static function () {
         if (!in_array($host, Plugin::HOSTS, true)) $hosts[] = $host;
     }
     $hosts = array_values(array_unique($hosts));
-    if (!in_array($mode,['redaksi','monitor'],true)) wp_die(esc_html__('Choose what should happen to personal data.', 'redaksi-id'));
+    if ($mode !== null && !in_array($mode,['redaksi','monitor'],true)) wp_die(esc_html__('Choose what should happen to personal data.', 'redaksi-id'));
     // The standard text is stored empty, so visitors keep getting it in their site's language. An emptied field means the same.
     if (trim($notice) === trim(Plugin::notice())) $notice = '';
-    $confirm_monitor=$mode==='monitor';
-    $restore_contact=$mode==='redaksi' && isset($_POST['restore_contact']) && sanitize_key(wp_unslash($_POST['restore_contact']))==='1';
+    $restore_contact=$mode!=='monitor' && isset($_POST['restore_contact']) && sanitize_key(wp_unslash($_POST['restore_contact']))==='1';
     $names=isset($_POST['names']) && sanitize_key(wp_unslash($_POST['names']))==='1';
     $preview=isset($_POST['preview']) && sanitize_key(wp_unslash($_POST['preview']))==='1';
     $preview_selector=sanitize_text_field(wp_unslash($_POST['preview_selector'] ?? ''));
@@ -49,8 +51,49 @@ add_action('admin_post_redaksi_id_save', static function () {
     $labels_in = $read_rules(isset($_POST['custom_labels']) ? sanitize_textarea_field(wp_unslash($_POST['custom_labels'])) : null, false);
     $fields_in = $read_rules(isset($_POST['custom_fields']) ? sanitize_textarea_field(wp_unslash($_POST['custom_fields'])) : null, true);
     // Every form this version renders carries settings_rev; one that sends rules without it is not trusted with them.
-    if (($labels_in !== null || $fields_in !== null) && !isset($_POST['settings_rev'])) wp_die($stale); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+    if (($labels_in !== null || $fields_in !== null) && !isset($_POST['settings_rev'])) wp_die(esc_html(stale_message()));
 
+    store_settings(static function (array $old) use ($mode, $hosts, $notice, $restore_contact, $names, $labels_in, $fields_in, $preview, $preview_selector): array {
+        $mode ??= $old['mode'];
+        $confirm_monitor = $mode === 'monitor';
+        $custom_labels = $labels_in ?? $old['custom_labels'];
+        $custom_fields = $fields_in ?? $old['custom_fields'];
+        return compact('mode','hosts','notice','restore_contact','confirm_monitor','names','custom_labels','custom_fields','preview','preview_selector');
+    }, isset($_POST['settings_rev']) ? sanitize_key(wp_unslash($_POST['settings_rev'])) : null, ['discarded' => $discarded]);
+});
+
+/** The main switch: changes the mode at once and nothing else, so it needs no check against an older copy of the form. */
+add_action('admin_post_redaksi_id_switch', static function () {
+    if (!current_user_can('manage_options')) wp_die(esc_html__('Access denied.', 'redaksi-id'));
+    check_admin_referer('redaksi_id_switch');
+    $on = isset($_POST['on']) && is_string($_POST['on']) ? sanitize_key(wp_unslash($_POST['on'])) : '';
+    if (!in_array($on, ['0', '1'], true)) wp_die(esc_html__('Choose what should happen to personal data.', 'redaksi-id'));
+    store_settings(static function (array $old) use ($on): array {
+        // The standard notice and chat field stay stored as empty, so they keep following the language and the version.
+        if ($old['notice'] === Plugin::notice()) $old['notice'] = '';
+        if ($old['preview_selector'] === Plugin::PREVIEW_SELECTOR) $old['preview_selector'] = '';
+        return ['mode' => $on === '1' ? 'redaksi' : 'monitor', 'confirm_monitor' => $on === '0'] + $old;
+    });
+});
+
+/** Turn off streaming in AI Engine. Only on this click, and only for someone who may change AI Engine's settings. */
+add_action('admin_post_redaksi_id_stream_off', static function () {
+    $core = $GLOBALS['mwai_core'] ?? null;
+    if (!current_user_can('manage_options') || (is_object($core) && is_callable([$core, 'can_access_settings']) && !$core->can_access_settings())) wp_die(esc_html__('Access denied.', 'redaksi-id'));
+    check_admin_referer('redaksi_id_stream_off');
+    $was = Plugin::ai_engine_streaming();
+    $off = Plugin::stop_ai_engine_streaming();
+    if ($was && $off) Plugin::log('', Plugin::settings()['mode'], 'stream_off');
+    wp_safe_redirect(add_query_arg($off ? 'saved' : 'error', $off ? 1 : 'stream', admin_url('options-general.php?page=redaksi-id')));
+    exit;
+});
+
+/**
+ * Store new settings and go back to the settings page. $build receives the settings stored now, read under the lock,
+ * and returns the new ones. $rev is the fingerprint of the settings the form was opened with, if it sent one.
+ */
+function store_settings(callable $build, ?string $rev = null, array $args = []): void {
+    $page = admin_url('options-general.php?page=redaksi-id');
     // One save at a time. The check against settings_rev and the writes happen under the lock.
     $lock = Plugin::lock();
     if ($lock === null) wp_die(esc_html__('Another save of these settings is in progress. Wait a moment, reload the page and try again.', 'redaksi-id'));
@@ -64,14 +107,13 @@ add_action('admin_post_redaksi_id_save', static function () {
     wp_cache_delete('alloptions', 'options');
     wp_cache_delete('redaksi_id_settings', 'options');
     wp_cache_delete('redaksi_id_rules', 'options');
-    if (isset($_POST['settings_rev']) && !hash_equals(Plugin::settings_rev(), sanitize_key(wp_unslash($_POST['settings_rev'])))) {
+    if ($rev !== null && !hash_equals(Plugin::settings_rev(), $rev)) {
         Plugin::unlock($lock);
-        wp_die($stale); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above.
+        wp_die(esc_html(stale_message()));
     }
     $old = Plugin::settings();
-    $custom_labels = $labels_in ?? $old['custom_labels'];
-    $custom_fields = $fields_in ?? $old['custom_fields'];
-    $intended = compact('mode','hosts','notice','restore_contact','confirm_monitor','names','custom_labels','custom_fields','preview','preview_selector');
+    $intended = $build($old);
+    ['mode' => $mode, 'hosts' => $hosts, 'names' => $names, 'restore_contact' => $restore_contact, 'custom_labels' => $custom_labels, 'custom_fields' => $custom_fields] = $intended;
     $copy = ['labels' => $custom_labels, 'fields' => $custom_fields];
     $rules_changed = $old['custom_labels'] !== $custom_labels || $old['custom_fields'] !== $custom_fields;
     $old_raw = get_option('redaksi_id_settings', null);
@@ -134,8 +176,11 @@ add_action('admin_post_redaksi_id_save', static function () {
     if ($changed && $old['restore_contact']!==$restore_contact) Plugin::log('',$mode,'contact_policy');
     if ($changed && $old['names']!==$names) Plugin::log('',$mode,'name_policy');
     if ($changed && $old['mode'] !== $mode) Plugin::log('',$mode,'mode');
-    $done(add_query_arg(array_filter(['saved' => 1, 'discarded' => $discarded]), $page));
-});
+    $done(add_query_arg(array_filter(['saved' => 1] + $args), $page));
+}
+function stale_message(): string {
+    return __('These settings were changed in another session after you opened this page. Reload the page and make your change again.', 'redaksi-id');
+}
 
 /** Settings link in the plugin list, so the page is one click away after activation. */
 add_filter('plugin_action_links_' . plugin_basename(__DIR__ . '/redaksi-id.php'), static function (array $links): array {
@@ -143,7 +188,9 @@ add_filter('plugin_action_links_' . plugin_basename(__DIR__ . '/redaksi-id.php')
     return $links;
 });
 add_action('admin_enqueue_scripts', static function (string $screen): void {
-    if ($screen === 'settings_page_redaksi-id') wp_enqueue_style('redaksi-id-admin', plugin_dir_url(__FILE__) . 'assets/admin.css', ['dashicons'], Plugin::VERSION);
+    if ($screen !== 'settings_page_redaksi-id') return;
+    wp_enqueue_style('redaksi-id-admin', plugin_dir_url(__FILE__) . 'assets/admin.css', ['dashicons'], Plugin::VERSION);
+    wp_enqueue_script('redaksi-id-admin', plugin_dir_url(__FILE__) . 'assets/admin.js', [], Plugin::VERSION, ['in_footer' => true]);
 });
 
 /** Everyday names for the data types. The tokens themselves keep the short codes. */
@@ -196,14 +243,35 @@ function activity_text(object $row): array {
         case 'filter_error': return ['warn', __('Message could not be checked', 'redaksi-id'), $reason];
         case 'response_error': return ['warn', __('AI reply could not be checked', 'redaksi-id'), $reason];
     }
-    $changes = ['mode' => __('Setting changed: what happens to personal data', 'redaksi-id'), 'contact_policy' => __('Setting changed: contact recovery', 'redaksi-id'),
-        'name_policy' => __('Setting changed: names without a label', 'redaksi-id'), 'custom_rules' => __('Setting changed: data only your site uses', 'redaksi-id')];
+    $changes = ['mode' => $row->mode === 'monitor' ? __('Protection turned off', 'redaksi-id') : __('Protection turned on', 'redaksi-id'), 'contact_policy' => __('Setting changed: contact recovery', 'redaksi-id'),
+        'name_policy' => __('Setting changed: names without a label', 'redaksi-id'), 'custom_rules' => __('Setting changed: data only your site uses', 'redaksi-id'),
+        'stream_off' => __('Setting changed: AI Engine streaming turned off', 'redaksi-id')];
     return ['quiet', $changes[$row->event] ?? '—', ''];
 }
 /** Masked text with its tokens marked. Everything is escaped first; only the token shape becomes markup. */
 function marked_tokens(string $text): string {
     return (string) preg_replace('/\[[A-Z]+_\d+\]/', '<mark class="rid-token">$0</mark>', esc_html($text));
 }
+/** A switch that saves on click. It is a plain form button, so it also works without JavaScript. */
+function main_switch(bool $on): void { ?>
+    <form class="rid-main-switch" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+        <input type="hidden" name="action" value="redaksi_id_switch">
+        <input type="hidden" name="on" value="<?php echo $on ? '0' : '1'; ?>">
+        <?php wp_nonce_field('redaksi_id_switch', '_wpnonce', false); ?>
+        <button type="submit" class="rid-switch" role="switch" aria-checked="<?php echo $on ? 'true' : 'false'; ?>" aria-label="<?php esc_attr_e('Hide personal data', 'redaksi-id'); ?>"></button>
+    </form>
+<?php }
+/** One line of the setup checklist. $tone is done, todo or warn; $control prints the control at the end of the line. */
+function step(string $tone, string $title, string $text, ?callable $control = null): void {
+    $icons = ['done' => 'dashicons-yes-alt', 'todo' => 'dashicons-marker', 'warn' => 'dashicons-warning'];
+    $states = ['done' => __('Done:', 'redaksi-id'), 'todo' => __('To do:', 'redaksi-id'), 'warn' => __('Needs fixing:', 'redaksi-id')]; ?>
+    <li class="rid-step rid-step-<?php echo esc_attr($tone); ?>">
+        <span class="dashicons <?php echo esc_attr($icons[$tone]); ?>" aria-hidden="true"></span>
+        <div><strong><span class="screen-reader-text"><?php echo esc_html($states[$tone]); ?></span> <?php echo esc_html($title); ?></strong>
+        <p><?php echo esc_html($text); ?></p></div>
+        <?php if ($control) $control(); ?>
+    </li>
+<?php }
 
 function dashboard(): void {
     global $wpdb;
@@ -229,10 +297,14 @@ function dashboard(): void {
     $blocked = Plugin::blocked_recent();
     $unlisted = Plugin::unlisted_hosts($settings);
     $services = ['api.openai.com' => 'OpenAI', 'api.anthropic.com' => 'Anthropic', 'generativelanguage.googleapis.com' => 'Google Gemini'];
-    // "On" is only said once a request to an AI service has been seen. A missing row proves nothing by itself: the
-    // chatbot may bypass WordPress, use an unregistered service, or the log may have failed, so the text says "may".
-    $seen = $activity['requests'] || $activity['held'];
-    $state = !$protects ? 'off' : ($blocked || $unlisted ? 'attention' : ($seen ? 'on' : 'ready'));
+    $streaming = Plugin::ai_engine_streaming();
+    $direct = Plugin::direct_chatbot();
+    // "On" is only said once a message has passed through. A missing row proves nothing by itself: the chatbot may
+    // bypass WordPress, use an unregistered service, or the log may have failed, so the text says "may".
+    $seen = Plugin::seen();
+    // With AI Puffer as the only known chatbot a test message would never arrive, so it is not asked for.
+    $left = $protects && ($seen || !$direct || $streaming !== null) ? ($streaming ? 1 : 0) + ($seen ? 0 : 1) : 0;
+    $state = !$protects ? 'off' : ($left ? 'setup' : ($blocked || $unlisted || $direct || !$seen ? 'attention' : 'on'));
     $own = count($settings['custom_labels']) + count($settings['custom_fields']);
     ?>
     <div class="wrap rid">
@@ -248,24 +320,44 @@ function dashboard(): void {
     <?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display flag set by our own redirect after a nonce-checked save.
     if (isset($_GET['error']) && sanitize_key(wp_unslash($_GET['error'])) === 'engine'): ?><div class="notice notice-error"><p><?php esc_html_e('Custom rules were not changed and nothing was saved. Custom rules can only be changed when the WordPress options table and the Redaksi-ID log table use InnoDB, because a rule change and its log row are saved together. Save other settings without changing the rules, or ask your host to convert these tables to InnoDB.','redaksi-id'); ?></p></div><?php endif; ?>
     <?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display flag set by our own redirect after a nonce-checked save.
+    if (isset($_GET['error']) && sanitize_key(wp_unslash($_GET['error'])) === 'stream'): ?><div class="notice notice-error"><p><?php esc_html_e('Streaming could not be turned off from here. Turn it off in the settings of AI Engine, then reload this page.','redaksi-id'); ?></p></div><?php endif; ?>
+    <?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- display flag set by our own redirect after a nonce-checked save.
     if (isset($_GET['error']) && sanitize_key(wp_unslash($_GET['error'])) === 'partial'): ?><div class="notice notice-error"><p><?php esc_html_e('The settings were not saved, and the stored settings may now differ from both the old and the new values. Reload this page and check every setting, including custom rules.','redaksi-id'); ?></p></div><?php endif; ?>
     <?php if (get_option('redaksi_id_log_failed')): ?><div class="notice notice-error"><p><?php esc_html_e('Some events could not be saved. Check the log table.','redaksi-id'); ?></p></div><?php endif; ?>
 
-    <section class="rid-panel rid-hero">
+    <div class="rid-panel">
+    <section id="rid-status" aria-live="polite">
+        <?php if ($state === 'setup'): ?>
+        <h2 class="rid-steps-title"><?php echo esc_html(sprintf(
+            /* translators: %s: number of steps */
+            _n('%s step left', '%s steps left', $left, 'redaksi-id'), number_format_i18n($left))); ?></h2>
+        <ol class="rid-steps" <?php echo $seen ? '' : 'data-rid-waiting'; ?>>
+            <?php
+            step('done', __('Hide personal data', 'redaksi-id'), __('On. Data is replaced with a tag such as [NAMA_1].', 'redaksi-id'), static fn() => main_switch(true));
+            if ($streaming) step('warn', __('Streaming in AI Engine is still on', 'redaksi-id'), __('Until it is off, every chatbot message is refused. Afterwards replies appear all at once instead of word by word.', 'redaksi-id'), static function () { ?>
+                <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+                    <input type="hidden" name="action" value="redaksi_id_stream_off">
+                    <?php wp_nonce_field('redaksi_id_stream_off', '_wpnonce', false); ?>
+                    <button type="submit" class="button button-primary"><?php esc_html_e('Turn off streaming', 'redaksi-id'); ?></button>
+                </form>
+            <?php });
+            elseif ($streaming === false) step('done', __('Streaming in AI Engine is off', 'redaksi-id'), __('Messages can be checked before they are sent.', 'redaksi-id'));
+            if ($seen) step('done', __('A chatbot message has been checked', 'redaksi-id'), __('It is listed under Recent activity.', 'redaksi-id'));
+            else step('todo', __('Send a test message in your chatbot', 'redaksi-id'), __('Use made-up data. This step is ticked once the message has been checked. If it stays open, that chatbot may not be protected.', 'redaksi-id'));
+            ?>
+        </ol>
+        <?php else: ?>
         <div class="rid-status rid-status-<?php echo esc_attr($state); ?>">
-            <span class="dashicons <?php echo in_array($state, ['on', 'ready'], true) ? 'dashicons-shield' : 'dashicons-warning'; ?>" aria-hidden="true"></span>
+            <span class="dashicons <?php echo $state === 'on' ? 'dashicons-shield' : 'dashicons-warning'; ?>" aria-hidden="true"></span>
             <div>
             <h2><?php
                 if ($state === 'off') esc_html_e('Protection is off', 'redaksi-id');
                 elseif ($state === 'attention') esc_html_e('Something needs your attention', 'redaksi-id');
-                elseif ($state === 'ready') esc_html_e('Protection is ready', 'redaksi-id');
                 else esc_html_e('Protection is on', 'redaksi-id');
             ?></h2>
             <p><?php
                 if (!$protects) esc_html_e('Personal data is only counted. The AI service still receives the original messages.', 'redaksi-id');
-                elseif (!$seen) echo esc_html(sprintf(
-                    /* translators: %d: number of days */
-                    __('No message to an AI service has been seen in the last %d days. Send a test message in your chatbot, then reload this page. If it does not appear under Recent activity, that chatbot may not be protected.', 'redaksi-id'), $activity['days']));
+                elseif (!$seen) esc_html_e('No chatbot message has been checked yet.', 'redaksi-id');
                 else echo esc_html(sprintf(
                     /* translators: 1: "Personal data was hidden 9 times", 2: "1 message was held back", 3: number of days */
                     __('%1$s and %2$s in the last %3$d days.', 'redaksi-id'),
@@ -278,8 +370,13 @@ function dashboard(): void {
                     $activity['days']));
             ?></p>
             </div>
+            <?php main_switch($protects); ?>
         </div>
-        <?php if ($blocked): ?>
+        <?php endif; ?>
+        <?php if ($direct): ?>
+        <div class="notice notice-warning inline"><p><strong><?php esc_html_e('AI Puffer chatbots are not protected.', 'redaksi-id'); ?></strong> <?php esc_html_e('They send messages straight to the AI service without going through WordPress, so Redaksi-ID cannot hide anything in them. Use a chatbot that sends through WordPress, such as AI Engine.', 'redaksi-id'); ?></p></div>
+        <?php endif; ?>
+        <?php if ($blocked && !$streaming): ?>
         <div class="notice notice-warning inline"><p><?php echo esc_html(sprintf(
             /* translators: %d: number of refused requests */
             _n('%d request in the last 24 hours was refused because of streaming or function calls. Visitors see a message that the chatbot is not set up. Turn off streaming and external functions in the chatbot plugin settings.', '%d requests in the last 24 hours were refused because of streaming or function calls. Visitors see a message that the chatbot is not set up. Turn off streaming and external functions in the chatbot plugin settings.', $blocked, 'redaksi-id'), $blocked)); ?></p></div>
@@ -287,10 +384,13 @@ function dashboard(): void {
         <?php foreach ($unlisted as $host => $time): ?>
         <div class="notice notice-warning inline"><p><?php echo esc_html(sprintf(
             /* translators: 1: host name, 2: date and time */
-            __('Messages to %1$s are not protected, because this AI service is not registered (last seen %2$s). If your site uses it, add it below under Advanced, in Other AI services.', 'redaksi-id'), $host, wp_date(get_option('date_format').' '.get_option('time_format'), (int) $time))); ?></p></div>
+            __('Messages to %1$s are not protected, because this AI service is not registered (last seen %2$s). If your site uses it, add it below under Other settings, Advanced, Other AI services.', 'redaksi-id'), $host, wp_date(get_option('date_format').' '.get_option('time_format'), (int) $time))); ?></p></div>
         <?php endforeach; ?>
+    </section>
 
-        <form id="scan" class="rid-demo" method="post" action="<?php echo esc_url(admin_url('options-general.php?page=redaksi-id').'#scan'); ?>">
+    <details id="scan" class="rid-fold"<?php echo $scanned ? ' open' : ''; ?>>
+        <summary><h2><?php esc_html_e('Try a message', 'redaksi-id'); ?></h2></summary>
+        <form class="rid-demo" method="post" action="<?php echo esc_url(admin_url('options-general.php?page=redaksi-id').'#scan'); ?>">
             <?php wp_nonce_field('redaksi_id_scan'); ?>
             <input type="hidden" name="redaksi_id_scan" value="1">
             <div class="rid-side">
@@ -317,24 +417,39 @@ function dashboard(): void {
             <p><?php esc_html_e('Redaksi-ID recognizes 19 data types.', 'redaksi-id'); ?> <?php echo esc_html(ucfirst(implode(', ', array_diff_key(type_names(), ['KUSTOM' => 1])))); ?>.</p>
             <p><?php esc_html_e('Most are found after a label, as in "Alamat: …". Phone numbers, emails, NIK, NPWP and card numbers need no label. Bank accounts, street addresses, vehicle plates and names are also found from the words around them.', 'redaksi-id'); ?></p>
             <p><?php esc_html_e('Messages with a one-time code, PIN, CVV, password or API key are held back completely. No filter catches everything, so data without a label can be missed.', 'redaksi-id'); ?></p>
-            <p><?php esc_html_e('It works with chatbots that send messages through WordPress, such as AI Engine and AI Puffer.', 'redaksi-id'); ?></p>
+            <p><?php esc_html_e('It works with chatbots that send messages through WordPress, such as AI Engine. AI Puffer chatbots are not protected, because they send messages directly.', 'redaksi-id'); ?></p>
         </details>
-    </section>
-
-    <form class="rid-panel rid-settings" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
+    </details>
+    <?php // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only pagination of the log table. ?>
+    <details id="log" class="rid-fold"<?php echo isset($_GET['logpage']) ? ' open' : ''; ?>>
+    <summary><h2><?php esc_html_e('Recent activity','redaksi-id'); ?></h2></summary>
+    <div class="rid-fold-body">
+    <p class="rid-lead"><?php esc_html_e('Message text is never saved here, only the time, the AI service and the kind of data.','redaksi-id'); ?>
+    <?php echo esc_html(sprintf(
+        /* translators: %d: number of days */
+        __('Entries older than %d days are deleted automatically.', 'redaksi-id'), Plugin::log_days())); ?></p>
+    <table class="widefat rid-log"><thead><tr>
+    <?php foreach ([__('What happened','redaksi-id'),__('AI service','redaksi-id'),__('Time','redaksi-id')] as $label): ?>
+      <th scope="col"><?php echo esc_html($label); ?></th>
+    <?php endforeach; ?></tr></thead><tbody>
+    <?php if (!$rows): ?><tr><td colspan="3"><?php esc_html_e('Nothing yet. Send a test message in your chatbot, then reload this page.','redaksi-id'); ?></td></tr><?php endif; ?>
+    <?php foreach (array_slice($rows,0,$per_page) as $row): [$tone, $what, $detail] = activity_text($row); ?><tr>
+        <td><span class="rid-what rid-what-<?php echo esc_attr($tone); ?>"><?php echo esc_html($what); ?></span><?php if ($detail !== ''): ?> <span class="rid-detail"><?php echo esc_html($detail); ?></span><?php endif; ?></td>
+        <td title="<?php echo esc_attr($row->host); ?>"><?php echo esc_html($row->host === '' ? '' : ($services[$row->host] ?? $row->host)); ?></td>
+        <td><?php echo esc_html(get_date_from_gmt($row->waktu, get_option('date_format') . ' ' . get_option('time_format'))); ?></td>
+    </tr><?php endforeach; ?>
+    </tbody></table>
+    <p><?php foreach ([-1=>__('Newer','redaksi-id'),1=>__('Older','redaksi-id')] as $dir=>$label):
+        if (($dir<0 && $page===1) || ($dir>0 && count($rows)<=$per_page)) continue;
+        ?><a class="button" href="<?php echo esc_url(add_query_arg('logpage',$page+$dir,admin_url('options-general.php?page=redaksi-id')).'#log'); ?>"><?php echo esc_html($label); ?></a> <?php endforeach; ?></p>
+    </div>
+    </details>
+    <details id="rid-settings" class="rid-fold"<?php echo $unlisted ? ' open' : ''; ?>>
+    <summary><h2><?php esc_html_e('Other settings', 'redaksi-id'); ?></h2></summary>
+    <form class="rid-settings" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
         <input type="hidden" name="action" value="redaksi_id_save">
         <?php wp_nonce_field('redaksi_id_save'); ?>
         <input type="hidden" name="settings_rev" value="<?php echo esc_attr(Plugin::settings_rev()); ?>">
-        <h2><?php esc_html_e('Settings','redaksi-id'); ?></h2>
-        <fieldset class="rid-modes">
-            <legend><?php esc_html_e('What should happen to personal data?','redaksi-id'); ?></legend>
-            <label><input type="radio" name="mode" value="redaksi" <?php checked($settings['mode'],'redaksi'); ?>>
-                <span><strong><?php esc_html_e('Hide it (recommended)','redaksi-id'); ?></strong>
-                <span class="description"><?php esc_html_e('Redaction mode. Data is replaced with a tag such as [NAMA_1]. A message that cannot be checked is not sent.','redaksi-id'); ?></span></span></label>
-            <label><input type="radio" name="mode" value="monitor" <?php checked($settings['mode'],'monitor'); ?>>
-                <span><strong><?php esc_html_e('Only count it','redaksi-id'); ?></strong>
-                <span class="description"><?php esc_html_e('Monitor mode, for testing. Nothing is hidden or held back, so do not use it for a public chatbot.','redaksi-id'); ?></span></span></label>
-        </fieldset>
         <div class="rid-row">
             <div><label for="rid-names"><?php esc_html_e('Hide names without a label','redaksi-id'); ?></label>
             <p class="description" id="rid-names-help"><?php esc_html_e('For example after Pak, Ibu, a.n. or "saya". Turn this off if visitors often ask about public figures.', 'redaksi-id'); ?></p></div>
@@ -378,30 +493,12 @@ function dashboard(): void {
             <p class="description" id="rid-fields-help"><?php esc_html_e('For developers. The whole value of the field is hidden. Use 2 to 40 letters a to z or digits; request settings such as model or messages cannot be added.', 'redaksi-id'); ?></p>
             <p><label for="rid-selector"><?php esc_html_e('Chat field for the visitor note (CSS selector)','redaksi-id'); ?></label></p>
             <input id="rid-selector" class="large-text code" type="text" name="preview_selector" maxlength="300" value="<?php echo esc_attr($settings['preview_selector']===Plugin::PREVIEW_SELECTOR ? '' : $settings['preview_selector']); ?>" aria-describedby="rid-selector-help">
-            <p class="description" id="rid-selector-help"><?php esc_html_e('Leave empty for AI Engine, AI Puffer and fields with the data-redaksi-preview attribute.', 'redaksi-id'); ?></p>
+            <p class="description" id="rid-selector-help"><?php esc_html_e('Leave empty for AI Engine and fields with the data-redaksi-preview attribute.', 'redaksi-id'); ?></p>
         </details>
         <?php submit_button(__('Save settings','redaksi-id')); ?>
     </form>
-
-    <h2 id="log"><?php esc_html_e('Recent activity','redaksi-id'); ?></h2>
-    <p class="rid-lead"><?php esc_html_e('Message text is never saved here, only the time, the AI service and the kind of data.','redaksi-id'); ?>
-    <?php echo esc_html(sprintf(
-        /* translators: %d: number of days */
-        __('Entries older than %d days are deleted automatically.', 'redaksi-id'), Plugin::log_days())); ?></p>
-    <table class="widefat rid-log"><thead><tr>
-    <?php foreach ([__('What happened','redaksi-id'),__('AI service','redaksi-id'),__('Time','redaksi-id')] as $label): ?>
-      <th scope="col"><?php echo esc_html($label); ?></th>
-    <?php endforeach; ?></tr></thead><tbody>
-    <?php if (!$rows): ?><tr><td colspan="3"><?php esc_html_e('Nothing yet. Send a test message in your chatbot, then reload this page.','redaksi-id'); ?></td></tr><?php endif; ?>
-    <?php foreach (array_slice($rows,0,$per_page) as $row): [$tone, $what, $detail] = activity_text($row); ?><tr>
-        <td><span class="rid-what rid-what-<?php echo esc_attr($tone); ?>"><?php echo esc_html($what); ?></span><?php if ($detail !== ''): ?> <span class="rid-detail"><?php echo esc_html($detail); ?></span><?php endif; ?></td>
-        <td title="<?php echo esc_attr($row->host); ?>"><?php echo esc_html($row->host === '' ? '' : ($services[$row->host] ?? $row->host)); ?></td>
-        <td><?php echo esc_html(get_date_from_gmt($row->waktu, get_option('date_format') . ' ' . get_option('time_format'))); ?></td>
-    </tr><?php endforeach; ?>
-    </tbody></table>
-    <p><?php foreach ([-1=>__('Newer','redaksi-id'),1=>__('Older','redaksi-id')] as $dir=>$label):
-        if (($dir<0 && $page===1) || ($dir>0 && count($rows)<=$per_page)) continue;
-        ?><a class="button" href="<?php echo esc_url(add_query_arg('logpage',$page+$dir,admin_url('options-general.php?page=redaksi-id')).'#log'); ?>"><?php echo esc_html($label); ?></a> <?php endforeach; ?></p>
+    </details>
+    </div>
     </div>
     <?php
 }
