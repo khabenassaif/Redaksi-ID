@@ -19,6 +19,7 @@ async function open(tab,frameId,selected=''){
     const best=here||frames.find(f=>f.result.text)||frames.find(f=>f.result.password)||frames.find(f=>f.frameId===0)||frames[0];
     if(!best)throw Error('No readable frame');
     const {text,password}=best.result;
+    selected=text;
     const result=password?{status:'password',reason:'',parts:[]}:contextPrivacy.review(text);
     await chrome.scripting.executeScript({target:{tabId:tab.id,frameIds:[best.frameId]},func:(...args)=>globalThis.redaksiBar.show(...args),args:[text,result]});
   }catch{

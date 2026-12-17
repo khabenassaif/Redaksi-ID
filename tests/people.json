@@ -113,5 +113,7 @@
  ["Saya Juni Ardiansyah, mau daftar", "Saya [NAMA_1], mau daftar"],
  ["Hari Santoso: 0812-3456-7890", "[NAMA_1]: [HP_1]"],
  ["Hari Senin: 0812-3456-7890", "Hari Senin: [HP_1]"],
- ["kartu ucapan untuk Hari Ibu", "kartu ucapan untuk Hari Ibu"]
+ ["kartu ucapan untuk Hari Ibu", "kartu ucapan untuk Hari Ibu"],
+ ["Saya Juni Ardi.", "Saya [NAMA_1]."],
+ ["Saya April Ardian, mau tanya", "Saya [NAMA_1], mau tanya"]
 ]

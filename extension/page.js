@@ -297,14 +297,14 @@ globalThis.redaksiBar??=(()=>{
     let wanted=before,changed=false;
     // The last word first, so earlier positions stay valid.
     for(const [a,b,token] of spots.reverse()){
-      const {nodes,flat}=read(),stop=changed?'partial':'changed';
-      if(flat.slice(a,b)!==before.slice(a,b))return stop;
+      const {nodes}=read(),stop=changed?'partial':'changed',same=()=>plain(read().flat)===plain(wanted);
+      if(!same())return stop;
       const point=(pos,last)=>{const [node,start]=nodes.findLast(([,n])=>last?n<pos:n<=pos);return [node,pos-start];};
       const r=document.createRange();r.setStart(...point(a));r.setEnd(...point(b,true));
       aim(r);
       // Editors such as ProseMirror read the new selection a moment later.
       await tick();
-      if(!aimed(a,b))return stop;
+      if(!aimed(a,b)||!same())return stop;
       if(!insert(token))return changed?'partial':false;
       changed=true;wanted=wanted.slice(0,a)+token+wanted.slice(b);
       await tick();

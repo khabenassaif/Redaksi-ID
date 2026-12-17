@@ -148,7 +148,7 @@ royal = r'(?!(?:Raja|Ratu|Sultan)(?![\p{L}]))'
 abstract = r"(?!(?:"+word+r"[ \t]+){0,5}(?:(?:Pe|Ke)\p{Ll}{3,}an|(?:Ter|Ber)\p{Ll}{3,}|Me[mn]\p{Ll}{4,})(?![\p{L}]))"
 # Common Indonesian name words. Not a register of people: they only make a weak cue, such as lower case, count.
 # Everyday words that are also names (intan, bulan, setia) are left out.
-common = """adi adit aditya agus ahmad aisyah akbar alfian ali amalia amelia amin amir andi andika andini andre andri anggi anggun anisa annisa anton arief arif
+common = """adi adit aditya agus ahmad aisyah akbar alfian ali amalia amelia amin amir andi andika andini andre andri anggi anggun anisa annisa anton ardi ardian arief arif
  arifin aris arya asep asih astuti ayu bagas bambang bayu budi budiman candra chandra citra cahyo danang dani darma deni denny desi dewi dian dika dimas dina dinda
  djoko doni eka eko elsa endang erik erna erwin fadil fadli fahmi faisal fajar fani farhan farida fatimah febri ferdi ferry firman fitri fitriani galih gilang
  gita gunawan hadi halim hana handayani hanif hartono hasan hendra hendri heni heri herman hesti hidayat ika ilham iman imam indra ira irfan irma iwan jaka

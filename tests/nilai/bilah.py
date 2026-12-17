@@ -264,6 +264,11 @@ def _(p, sw, c):
 def _(p, sw, c):
     html = '<p>Saya <b>Budi Santoso</b>.</p><p>Tolong balas.</p>'; bar = go(p, SITE); rich(p, html); call(bar)
     p.evaluate('h=>e.addEventListener("input",()=>{setTimeout(()=>{const n=e.cloneNode();n.innerHTML=h;e.replaceWith(n)},80)})', html); bar.press('Ganti di sini'); time.sleep(.7); assert bar.text('h2') != 'Teks sudah diganti' and 'Budi Santoso' in p.locator('#e').inner_text()
+@check(50, 'Tambahan: halaman mengubah teks tepat sebelum diganti')
+def _(p, sw, c):
+    bar = go(p, SITE); rich(p, '<p>Halo, saya <b>Budi Santoso</b>.</p><p>Tolong balas.</p>'); call(bar)
+    p.evaluate('()=>document.addEventListener("selectionchange",()=>{const n=e.querySelector("b").firstChild;if(String(getSelection())==="Budi Santoso")n.replaceData(0,4,"Tuti")})'); bar.press('Ganti di sini'); time.sleep(.6)
+    assert 'Tuti Santoso' in p.evaluate('e.textContent') and bar.text('h2') != 'Teks sudah diganti', p.evaluate('e.innerHTML')
 
 only = [int(x) for x in os.environ.get('ONLY', '').split(',') if x]; passed, failed = [], []
 profile = tempfile.mkdtemp()
