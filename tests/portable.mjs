@@ -144,6 +144,7 @@ test('Text for the popup goes only to the tab it came from, once, and expires',a
     await import(pathToFileURL(join(tmp,'background.mjs')));
     const pick=async(id,text)=>{on.menu({menuItemId:'samarkan',frameId:0,selectionText:text},{id});for(let i=0;i<9;i++)await null;};
     await pick(1,'teks tab satu');assert.equal(ask(2),undefined);assert.equal(ask(1),'teks tab satu');assert.equal(ask(1),undefined);
+    await pick(1,'satu');await pick(2,'dua');assert.equal(ask(1),'satu');assert.equal(ask(2),'dua');
     await pick(1,'teks lama');t.mock.timers.tick(60001);assert.equal(ask(1),undefined);
     on.message({ask:'waiting',tabId:1},{id:'lain'},()=>assert.fail('other extensions get nothing'));
   }finally{delete globalThis.chrome;}

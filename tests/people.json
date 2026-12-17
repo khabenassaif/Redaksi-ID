@@ -108,5 +108,10 @@
  ["surat izin untuk Abu Bakar", "surat izin untuk [NAMA_1]"],
  ["oleh-oleh dari Abu Dhabi", "oleh-oleh dari Abu Dhabi"],
  ["tiket untuk Raja Ampat", "tiket untuk Raja Ampat"],
- ["Raja Ampat: 0812-3456-7890", "Raja Ampat: [HP_1]"]
+ ["Raja Ampat: 0812-3456-7890", "Raja Ampat: [HP_1]"],
+ ["Saya Hari Santoso.", "Saya [NAMA_1]."],
+ ["Saya Juni Ardiansyah, mau daftar", "Saya [NAMA_1], mau daftar"],
+ ["Hari Santoso: 0812-3456-7890", "[NAMA_1]: [HP_1]"],
+ ["Hari Senin: 0812-3456-7890", "Hari Senin: [HP_1]"],
+ ["kartu ucapan untuk Hari Ibu", "kartu ucapan untuk Hari Ibu"]
 ]

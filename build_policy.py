@@ -168,9 +168,11 @@ family = listed("""Siregar Nasution Simanjuntak Sihombing Simatupang Sitompul Si
  Kusuma Laksono Laksana Nugraha Wardana Wardhana Wirawan Made Wayan Nyoman Ketut Kadek Komang Putu Gede Luh Ni Gusti Dewa Ngurah Cokorda Anak Ida
  Abdul Abdullah Muhamad Mohammad Mohamad Muhamad Ibrahim Ismail Yohanes Yosef Yosua Daniel David Michael Kevin Jessica Stefani Stephanie Clara Maria Christian
  Kristian Andreas Antonius Fransiskus Theresia Agustinus Robert Hendrik Martin Felix Vincent Jason Jennifer Angela Monica Monika Natalia Veronica Cindy Vanessa Malik Yudha Herlambang Mochtar Jamal Hakim Basuki Effendi Harsono Sukarno Iskandar Zulkifli Syarif Syamsul Baharuddin Hamzah Yahya Rosyid Anwar Haryanto Soleh Saleh Mustofa Mustafa Bakri Sanusi Kosasih Koswara Suherman Sudrajat Sutisna Setiadi Wirya""")
-ending = r"\p{Lu}\p{Ll}{1,16}(?:wati|yanti|janti|santi|astuti|asih|ingsih|ngsih|tyas|wan|yanto|janto|anto|ianto|ono|yadi|iadi|jadi|nadi|udin|uddin|ullah|iyah|iani|yani|iana|yana|wijaya|nata|saputr[ao]|putr[ai]|subroto|joyo|kusum[ao]|ayu|sari|lestari|maharani|anggraini|aeni|aini)"
+ending = r"\p{Lu}\p{Ll}{1,16}(?:wati|syah|yanti|janti|santi|astuti|asih|ingsih|ngsih|tyas|wan|yanto|janto|anto|ianto|ono|yadi|iadi|jadi|nadi|udin|uddin|ullah|iyah|iani|yani|iana|yana|wijaya|nata|saputr[ao]|putr[ai]|subroto|joyo|kusum[ao]|ayu|sari|lestari|maharani|anggraini|aeni|aini)"
 first_caps = '(?:'+'|'.join(w.capitalize() for w in common.split())+')'
 namelike = r"(?=(?:"+initials+r")(?:"+word+r"[ \t]+){0,5}(?:"+first_caps+'|'+family+'|'+ending+r")(?![\p{L}]))"
+# "Hari Santoso" and "Juni Ardi" are people, "Hari Raya" and "Juni Depan" are not. Only for direct cues.
+direct = (r"(?:(?=(?:Hari|Bulan|April|Mei|Juni|Juli|Natal|Maulid|Raya)[ \t]+(?!(?:"+word+r"[ \t]+){0,4}"+thing+r"(?![\p{L}])))"+namelike+'|'+person_only+')')
 start = r"(?:^|[\n.!?;:,(\x22“–-][ \t]*|(?<![\p{L}\p{N}_])(?:[Hh]al+o|[Hh]a?i|[Pp]ermisi|[Pp]agi|[Ss]iang|[Ss]ore|[Mm]alam|[Pp]erkenalkan|[Kk]enalkan|[Kk]ak|[Mm]in|[Gg]an|[Mm]aaf|[Dd]engan|[Ii]ni|[Nn]ama)[ \t]+)"
 # The speaker, not an owner: "HP saya Samsung" and "kota saya Bandung" name a thing.
 speaker = r"(?:"+start+r"(?:[Ss]aya|[Aa]ku|[Gg]ue|[Gg]w)|(?<![\p{L}\p{N}_])(?:Saya|Aku))(?:[ \t]+(?:adalah|ialah))?[ \t]+"
@@ -192,13 +194,13 @@ people = [
  r'((?<![\p{L}\p{N}_])(?:'+relation+r'(?:[ \t]+(?:saya|aku|kami|kita)|ku)|[Pp]erkenalkan,?[ \t]+(?:saya|aku))[ \t]+)'+notname+'('+name+')',
  r'((?<![\p{L}\p{N}_])'+associate+r'(?:[ \t]+(?:saya|aku|kami|kita)|ku)[ \t]+)'+notname+person_only+'('+name+')',
  # 2. "Saya Budi Santoso" at the end of a clause or before a word that continues the introduction.
- '('+speaker+')'+notname+person_only+'('+name+')'+after,
+ '('+speaker+')'+notname+direct+'('+name+')'+after,
  # 3. The same in lower case, only when it starts with a common name word.
  '('+speaker+')('+lower+r'(?:[ \t]+'+lower_any+r'){0,3})(?![\p{L}\p{N}_@-])'+after,
  # 4. A full name right before personal data: "Putri Ayu, NIM [NIM_1]".
- r"((?:^|[\n.,;:!?()\x22“–-][ \t]*|(?<![\p{L}\p{N}_])\p{Ll}[\p{L}'-]*[ \t]+|"+plate+')'+greeting+')'+notname+person_only+'('+full_name+r")(?=(?:[ \t]*[,;:(–-])?[ \t]*(?:(?:[Nn]o(?:mor)?\.?|[Nn]mr\.?)[ \t]*)?(?:[\p{L}]{2,10}\.?(?:[ \t]*[:=])?[ \t]*)?"+tokens+')',
+ r"((?:^|[\n.,;:!?()\x22“–-][ \t]*|(?<![\p{L}\p{N}_])\p{Ll}[\p{L}'-]*[ \t]+|"+plate+')'+greeting+')'+notname+direct+'('+full_name+r")(?=(?:[ \t]*[,;:(–-])?[ \t]*(?:(?:[Nn]o(?:mor)?\.?|[Nn]mr\.?)[ \t]*)?(?:[\p{L}]{2,10}\.?(?:[ \t]*[:=])?[ \t]*)?"+tokens+')',
  # 5. The name under a closing line.
- '('+closing+r"(?:[ \t]*[,.])?[ \t]*(?:\r?\n[ \t]*){1,4})"+notname+person_only+'('+name+r')(?=[ \t]*(?:\r?\n|$))',
+ '('+closing+r"(?:[ \t]*[,.])?[ \t]*(?:\r?\n[ \t]*){1,4})"+notname+direct+'('+name+r')(?=[ \t]*(?:\r?\n|$))',
  # 6. Weak cues need a full name: "surat izin untuk Siti Rahma". After a direction or an agent, as in "dari Los Angeles",
  # one of the words must also look like an Indonesian name.
  r'((?<![\p{L}\p{N}_])(?:[Uu]ntuk|[Bb]uat|[Mm]ilik|[Pp]unya|[Ss]ama|[Bb]areng|[Kk]epada|[Tt]emui|[Mm]enemui|[Hh]ubungi|[Mm]enghubungi)[ \t]+)'+notname+person_only+royal+abstract+'('+full_name+')',

@@ -257,6 +257,13 @@ def _(p, sw, c):
     assert p.evaluate('m1.textContent+"|"+m2.textContent') == 'Saya [NAMA_1].|Saya Budi Santoso.', p.evaluate('m1.textContent+"|"+m2.textContent')
 @check(47, 'Tambahan: pintasan ditekan dua kali di kolom isian')
 def _(p, sw, c): bar = go(p, SITE); fill(p, '#t', TEXT); call(bar); key('alt+shift+s'); time.sleep(.6); assert bar.text('.text') == SAFE and p.locator('redaksi-id-bar').count() == 1; bar.press('Ganti di sini'); time.sleep(.3); assert p.input_value('#t') == SAFE
+@check(48, 'Tambahan: kolom berubah jenis, bilah tidak macet')
+def _(p, sw, c):
+    bar = go(p, SITE); fill(p, '#i', '081234567890'); call(bar); p.evaluate('i.type="number"'); bar.press('Ganti di sini'); time.sleep(.6); assert bar.text('h2') != 'Teks sudah diganti' and note(bar); key('esc'); time.sleep(.3); assert p.locator('redaksi-id-bar').count() == 0
+@check(49, 'Tambahan: editor dibangun ulang dari isi lama')
+def _(p, sw, c):
+    html = '<p>Saya <b>Budi Santoso</b>.</p><p>Tolong balas.</p>'; bar = go(p, SITE); rich(p, html); call(bar)
+    p.evaluate('h=>e.addEventListener("input",()=>{setTimeout(()=>{const n=e.cloneNode();n.innerHTML=h;e.replaceWith(n)},80)})', html); bar.press('Ganti di sini'); time.sleep(.7); assert bar.text('h2') != 'Teks sudah diganti' and 'Budi Santoso' in p.locator('#e').inner_text()
 
 only = [int(x) for x in os.environ.get('ONLY', '').split(',') if x]; passed, failed = [], []
 profile = tempfile.mkdtemp()

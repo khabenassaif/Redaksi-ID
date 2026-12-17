@@ -174,11 +174,17 @@ globalThis.redaksiBar??=(()=>{
       if(busy)return;
       busy=true;stop=false;
       const value=output();
-      const ok=await (spot.field?inField(spot,value):inEditor(spot,value,runs(),items,()=>stop||!host.isConnected));
-      busy=false;
+      let ok='partial';
+      try{ok=await (spot.field?inField(spot,value):inEditor(spot,value,runs(),items,()=>stop||!host.isConnected));}
+      catch{/* The page changed the field while it was being edited. */}
+      finally{busy=false;}
       if(ok===true){last=null;actions.hidden=true;preview.hidden=true;hint.hidden=true;title.textContent='Teks sudah diganti';say('Tekan Ctrl+Z di kolom itu untuk mengembalikannya. Ulangi jika baru sebagian yang kembali.');shut.focus();}
-      else say(ok==='partial'?'Penggantian tidak tuntas. Periksa kolom itu, tekan Ctrl+Z bila perlu, lalu pakai Salin versi samaran.':
+      else{
+        say(ok==='partial'?'Penggantian tidak tuntas. Periksa kolom itu, tekan Ctrl+Z bila perlu, lalu pakai Salin versi samaran.':
         ok==='changed'?'Teks di halaman sudah berubah. Blok lagi, lalu ulangi.':'Kolom ini menolak diganti. Pakai Salin versi samaran.');
+        // Back to the bar, unless the user went elsewhere.
+        if(!stop)copy.focus();
+      }
     });
     on(shut,()=>leave(true));
     host.addEventListener('keydown',event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();leave(true);}});
@@ -215,16 +221,20 @@ globalThis.redaksiBar??=(()=>{
   }
 
   function focusBack(spot){
-    if(spot.field?.isConnected){spot.field.focus();spot.field.setSelectionRange(spot.start,Math.min(spot.end,spot.field.value.length));}
+    if(spot.field?.isConnected){
+      spot.field.focus();
+      try{spot.field.setSelectionRange(spot.start,Math.min(spot.end,spot.field.value.length));}catch{/* The field changed its type. */}
+    }
     else if(spot.range){spot.editor?.focus();spot.selection.removeAllRanges();spot.selection.addRange(spot.range);}
   }
   // Text goes in through the browser's own editing command: the page sees a normal edit and Ctrl+Z works.
   const insert=value=>document.execCommand('insertText',false,value);
   const tick=(ms=0)=>new Promise(done=>setTimeout(done,ms));
-  // The page may refuse, shorten or undo an edit. true: the content is as intended. false: nothing changed.
-  async function outcome(now,before,wanted){
-    let seen;
-    for(const ms of [60,90,150]){await tick(ms);seen=now();if(seen===wanted)return true;}
+  // The page may refuse, shorten or undo an edit, also a moment later or by drawing a new field.
+  // true: the content is as intended twice in a row. false: nothing changed.
+  async function outcome(place,now,before,wanted){
+    let seen,good=0;
+    for(const ms of [60,90,90,90]){await tick(ms);seen=place.isConnected?now():null;good=seen===wanted?good+1:0;if(good===2)return true;}
     return seen===before?false:'partial';
   }
   async function inField({root,field,start,end,text},value){
@@ -233,7 +243,7 @@ globalThis.redaksiBar??=(()=>{
     field.focus();field.setSelectionRange(start,end);
     if(root.activeElement!==field||field.value!==before||field.selectionStart!==start||field.selectionEnd!==end)return 'changed';
     insert(value);
-    return outcome(()=>field.value,before,before.slice(0,start)+value+before.slice(end));
+    return outcome(field,()=>field.value,before,before.slice(0,start)+value+before.slice(end));
   }
   // Characters that a selection and the text nodes behind it may hold differently.
   const loose=/[\s\u200B\u2060\uFEFF]/;
@@ -269,7 +279,7 @@ globalThis.redaksiBar??=(()=>{
       return editor.contains(r.startContainer)&&editor.contains(r.endContainer)&&offset(r.startContainer,r.startOffset)===from&&offset(r.endContainer,r.endOffset)===to;
     };
     const before=read().flat,from=offset(range.startContainer,range.startOffset),to=offset(range.endContainer,range.endOffset);
-    const finish=wanted=>outcome(()=>plain(read().flat),plain(before),plain(wanted));
+    const finish=wanted=>outcome(editor,()=>plain(read().flat),plain(before),plain(wanted));
     if(!text.includes('\n')&&!range.cloneContents().querySelector(':not(br,div,p,span),[style],[class]')){
       if(!aimed(from,to))return 'changed';
       insert(value);

@@ -28,10 +28,11 @@ async function open(tab,frameId,selected=''){
 }
 
 // Text for the popup waits in memory for a minute, until the popup on the same tab asks for it, once.
-let waiting=null;
+const waiting=new Map();
 async function popup(tabId,text){
-  const mine=waiting={tabId,text};
-  setTimeout(()=>{if(waiting===mine)waiting=null;},60000);
+  const mine={text};
+  waiting.set(tabId,mine);
+  setTimeout(()=>{if(waiting.get(tabId)===mine)waiting.delete(tabId);},60000);
   try{await chrome.action.openPopup();}
   catch{
     await chrome.action.setBadgeText({tabId,text:'!'});
@@ -41,6 +42,6 @@ async function popup(tabId,text){
 chrome.runtime.onMessage.addListener((message,sender,reply)=>{
   if(sender.id!==chrome.runtime.id||message?.ask!=='waiting')return;
   const {tabId}=message;
-  if(waiting?.tabId===tabId){reply(waiting);waiting=null;}else reply(null);
+  reply(waiting.get(tabId)??null);waiting.delete(tabId);
   chrome.action.setBadgeText({tabId,text:''});chrome.action.setTitle({tabId,title:'Redaksi-ID'});
 });
