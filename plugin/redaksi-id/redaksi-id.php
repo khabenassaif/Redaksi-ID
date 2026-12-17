@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Redaksi-ID
  * Description: Masks personal data in AI requests sent through the WordPress HTTP API, before they leave the site.
- * Version: 0.6.0
+ * Version: 0.7.0
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * License: GPL v2 or later
@@ -23,11 +23,11 @@ final class Plugin {
     /** Fixed words only, so the log never holds message content. */
     public const REASONS = ['stream','tools','secret','policy','active','format','size','error'];
     public const LOG_DAYS = 90;
-    public const VERSION = '0.6.0';
+    public const VERSION = '0.7.0';
     /** Request controls and message structure: masking them would change what the request does, not hide data. */
     public const PROTOCOL_FIELDS = ['stream','streamoptions','tools','toolchoice','functions','functioncall','paralleltoolcalls','model','messages','role','type','content','contents','parts','input','system','n','temperature','topp','topk','maxtokens','maxoutputtokens','maxcompletiontokens','stop','stopsequences','responseformat','generationconfig','presencepenalty','frequencypenalty','seed','logprobs','toplogprobs','logitbias','user','metadata','store','reasoning','reasoningeffort','thinking','modalities','audio','prediction','servicetier','candidatecount','safetysettings','systeminstruction','instructions','previousresponseid','truncation','include','toolconfig','cachedcontent'];
-    /** Chat fields of AI Engine and AI Puffer, plus any field the site owner marks with data-redaksi-preview. */
-    public const PREVIEW_SELECTOR = '.mwai-input textarea, .mwai-input-text textarea, textarea.aipkit_chat_input_field, [data-redaksi-preview]';
+    /** Chat fields of AI Engine, plus any field the site owner marks with data-redaksi-preview. Not AI Puffer: see direct_chatbot(). */
+    public const PREVIEW_SELECTOR = '.mwai-input textarea, .mwai-input-text textarea, [data-redaksi-preview]';
     /** Request paths that look like a chat or generation API, used only to warn about unlisted hosts. */
     private const AI_PATH = '~(?:/chat/completions|/v1/completions|/v1/messages|/v1/responses|:(?:stream)?generatecontent)(?:/|$)~i';
     private static array $maps = [];
@@ -107,12 +107,68 @@ final class Plugin {
         arsort($seen);
         update_option('redaksi_id_unlisted', array_slice($seen, 0, 10, true), false);
     }
-    /** Requests refused in the last 24 hours because the AI plugin streams or declares functions. */
-    public static function blocked_recent(): int {
+    /**
+     * Requests refused in the last 24 hours because the AI plugin streams or declares functions.
+     * Refused streaming from before the button turned streaming off is solved and no longer counts.
+     * With $tools_only, refused streaming is left out altogether.
+     */
+    public static function blocked_recent(bool $tools_only = false): int {
         global $wpdb;
+        $table = $wpdb->prefix.'redaksi_id_log';
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the count changes with every logged request; a cached value would hide new refusals.
-        return (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE event = 'input_guard' AND reason IN ('stream','tools') AND waktu > %s",
-            $wpdb->prefix.'redaksi_id_log', gmdate('Y-m-d H:i:s', time() - DAY_IN_SECONDS)));
+        return (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE event = 'input_guard' AND waktu > %s
+            AND (reason = 'tools' OR (%d = 0 AND reason = 'stream' AND id > COALESCE((SELECT MAX(id) FROM %i WHERE event = 'stream_off'), 0)))",
+            $table, gmdate('Y-m-d H:i:s', time() - DAY_IN_SECONDS), (int) $tools_only, $table));
+    }
+    /**
+     * Whether Redaction has hidden something in a request since the oldest log row. Until then nothing shows that a
+     * chatbot is covered: requests without personal data can also come from other features of the AI plugin.
+     */
+    public static function seen(): bool {
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's own log, shown as it is now.
+        return (bool) $wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE event = 'request' AND mode = 'redaksi' AND counts NOT IN ('{}', '[]', '') LIMIT 1", $wpdb->prefix.'redaksi_id_log'));
+    }
+    /** AI Engine's streaming setting, or null when AI Engine is not active. AI Engine starts with it on. */
+    public static function ai_engine_streaming(): ?bool {
+        $core = $GLOBALS['mwai_core'] ?? null;
+        if (!is_object($core) || !is_callable([$core, 'get_option'])) return null;
+        return (bool) $core->get_option('ai_streaming', true);
+    }
+    /** Turn streaming off through AI Engine's own settings API; returns whether AI Engine now reports it off. */
+    public static function stop_ai_engine_streaming(): bool {
+        if (self::ai_engine_streaming()) {
+            $core = $GLOBALS['mwai_core'];
+            // patch_options() saves one key on top of what is stored; older versions only have update_option().
+            if (is_callable([$core, 'patch_options'])) $core->patch_options(['ai_streaming' => false]);
+            elseif (is_callable([$core, 'update_option'])) $core->update_option('ai_streaming', false);
+        }
+        return self::ai_engine_streaming() === false;
+    }
+    /**
+     * AI Puffer's chatbot opens its own cURL connection (checked with 2.5.39), so its messages never reach this
+     * plugin. Its requests that use the WordPress HTTP API are still filtered.
+     */
+    public static function direct_chatbot(): bool {
+        return shortcode_exists('aipkit_chatbot') && function_exists('curl_init');
+    }
+    /** Totals for the status line: messages checked, items hidden in them, and messages or replies held back for any reason. */
+    public static function activity(): array {
+        global $wpdb;
+        $days = min(30, self::log_days());
+        $total = ['requests' => 0, 'hidden' => 0, 'held' => 0, 'days' => $days];
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's own log, shown as it is now.
+        $rows = $wpdb->get_results($wpdb->prepare("SELECT event, counts, COUNT(*) AS n FROM %i WHERE mode = 'redaksi' AND event IN ('request','input_guard','output_guard','filter_error','transport') AND waktu > %s GROUP BY event, counts",
+            $wpdb->prefix.'redaksi_id_log', gmdate('Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS)));
+        foreach ((array) $rows as $row) {
+            if ($row->event !== 'request') {
+                $total['held'] += (int) $row->n;
+                continue;
+            }
+            $total['requests'] += (int) $row->n;
+            $total['hidden'] += (int) $row->n * array_sum(array_filter((array) json_decode((string) $row->counts, true), 'is_int'));
+        }
+        return $total;
     }
     /** Unlisted hosts seen in the last 30 days that are still not registered. host => timestamp */
     public static function unlisted_hosts(array $settings): array {
@@ -239,11 +295,11 @@ final class Plugin {
             'selector' => $s['preview_selector'],
             'names' => $s['names'],
             'labels' => $s['custom_labels'],
-            'one' => __('1 personal data item found in your message.', 'redaksi-id'),
+            'one' => __('1 personal detail found. Hidden version:', 'redaksi-id'),
             /* translators: %d: number of items, more than one */
-            'other' => __('%d personal data items found in your message.', 'redaksi-id'),
+            'other' => __('%d personal details found. Hidden version:', 'redaksi-id'),
             // The browser cannot see where this chat sends the message or the current mode, so it promises nothing.
-            'note' => __('Checked in your browser only. The site masks recognized data before it reaches the AI services it covers, but this preview cannot confirm that for this chat. Leave out what you do not need to share.', 'redaksi-id'),
+            'note' => __('This is only a preview and cannot confirm how this chat sends your message. Leave out what you do not need to share.', 'redaksi-id'),
         ]) . ';', 'before');
     }
     public static function rest_routes(): void {
@@ -307,7 +363,7 @@ final class Plugin {
     public static function log(string $host, string $mode, string $event, array $counts = [], string $reason = ''): bool {
         global $wpdb;
         // Constrain all fields at the database boundary, including external calls.
-        if (!in_array($event, ['mode','request','filter_error','response_error','transport','input_guard','output_guard','contact_policy','name_policy','custom_rules'], true)
+        if (!in_array($event, ['mode','request','filter_error','response_error','transport','input_guard','output_guard','contact_policy','name_policy','custom_rules','stream_off'], true)
             || !in_array($mode, ['monitor','redaksi'], true)) return false;
         if ($host !== '' && (!filter_var($host,FILTER_VALIDATE_DOMAIN,FILTER_FLAG_HOSTNAME)
             || !in_array($host, array_merge(self::HOSTS,self::settings()['hosts']), true))) return false;
@@ -390,7 +446,8 @@ final class Plugin {
                     }
                 }
             }
-            self::log($host,$mode,'request',$filter->counts());
+            // A request without a body, such as fetching the list of models, carries no message to report.
+            if ($body!==null && $body!=='' && $body!==[]) self::log($host,$mode,'request',$filter->counts());
         } catch (\Throwable $error) {
             unset(self::$maps[$args['_redaksi_id'] ?? ''], $args['_redaksi_id']);
             $reason = self::reason($error);

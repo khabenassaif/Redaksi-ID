@@ -3,6 +3,8 @@ const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/st
 const {JSDOM}=require('jsdom');
 const dir=__dirname+'/../plugin/redaksi-id/assets/';
 const engine=fs.readFileSync(dir+'engine.js','utf8'),preview=fs.readFileSync(dir+'preview.js','utf8');
+// The chat fields the plugin itself hands to the page.
+const SELECTOR=fs.readFileSync(dir+'../redaksi-id.php','utf8').match(/const PREVIEW_SELECTOR = '([^']+)';/)[1];
 
 // 1. The bundled engine gives the same answers as the shared test cases (no drift from dist/).
 const ctx=vm.createContext({window:{}});
@@ -22,7 +24,7 @@ const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function page(config,html){
   const dom=new JSDOM(`<!doctype html><body>${html}</body>`,{runScripts:'outside-only'});
   const w=dom.window;
-  w.redaksiIdPreview=Object.assign({selector:'.mwai-input textarea, textarea.aipkit_chat_input_field, [data-redaksi-preview]',names:true,labels:[],
+  w.redaksiIdPreview=Object.assign({selector:SELECTOR,names:true,labels:[],
     one:'1 personal data item will be masked before sending.',other:'%d personal data items will be masked before sending.',note:'Preview only.'},config);
   w.eval(engine);w.eval(preview);
   const type=async(el,text)=>{el.value=text;el.dispatchEvent(new w.Event('input',{bubbles:true}));await sleep(320);return el.nextElementSibling;};
@@ -40,6 +42,13 @@ async function page(config,html){
   assert.ok(panel.textContent.includes('Saya [NAMA_1], HP [HP_1]'),panel.textContent);
   assert.ok(panel.textContent.includes('2 personal data items will be masked before sending.'));
   assert.ok(!panel.hidden);
+  // Tokens the preview made are marked so they stand out; tokens the visitor typed are plain text.
+  const chips=p=>[...p.querySelectorAll('.redaksi-id-preview-token')].map(n=>n.textContent);
+  assert.deepEqual(chips(panel),['[NAMA_1]','[HP_1]']);
+  panel=await type(a,'[EMAIL_9] dan HP 0812-3456-7890');
+  assert.deepEqual(chips(panel),['[HP_1]'],'typed token is not marked');
+  assert.ok(panel.textContent.includes('[EMAIL_9] dan HP [HP_1]'));
+  panel=await type(a,'Saya Budi Santoso, HP 0812-3456-7890');
   // The field itself is never changed; the server does the real masking.
   assert.equal(a.value,'Saya Budi Santoso, HP 0812-3456-7890');
   panel=await type(a,'HP 0812-3456-7890');
@@ -57,10 +66,14 @@ async function page(config,html){
   await type(plain,'HP 0812-3456-7890');
   assert.ok(!plain.nextElementSibling || !plain.nextElementSibling.classList.contains('redaksi-id-preview'));
 
-  // 4. Settings: names off, custom labels, AI Puffer field, data attribute.
-  ({w,type}=await page({names:false,labels:['Nomor anggota']},'<textarea class="aipkit_chat_input_field" id="b"></textarea><textarea data-redaksi-preview id="c"></textarea>'));
+  // 4. Settings: names off, custom labels, the two AI Engine fields, data attribute.
+  ({w,type}=await page({names:false,labels:['Nomor anggota']},'<div class="mwai-input"><textarea id="b"></textarea></div><textarea class="aipkit_chat_input_field" id="p"></textarea><textarea data-redaksi-preview id="c"></textarea>'));
   panel=await type(w.document.getElementById('b'),'Saya Budi Santoso, Nomor anggota: A-12345; HP 0812-3456-7890');
   assert.ok(panel.textContent.includes('Saya Budi Santoso, Nomor anggota: [KUSTOM_1]; HP [HP_1]'),panel.textContent);
+  // AI Puffer's chatbot is not protected (its messages bypass WordPress), so no "hidden version" is shown there.
+  const puffer=w.document.getElementById('p');
+  await type(puffer,'HP 0812-3456-7890');
+  assert.ok(!puffer.nextElementSibling?.classList.contains('redaksi-id-preview'));
   panel=await type(w.document.getElementById('c'),'email budi@contoh.test');
   assert.ok(panel.textContent.includes('email [EMAIL_1]'));
 
@@ -110,6 +123,20 @@ async function page(config,html){
   assert.ok(panel && panel.classList.contains('redaksi-id-preview') && panel.parentElement.id==='col','panel stays inside a column');
   panel=await type(w.document.getElementById('e'),'email budi@contoh.test');
   assert.equal(w.document.querySelectorAll('.redaksi-id-preview').length,2,'still one panel per field');
+
+  // 5b. The panel follows the chat behind it: light by default, dark on a dark chat, and again after a theme switch.
+  ({w,type}=await page({},'<div id="dark" style="background-color:rgb(32,33,36)"><div style="background-color:rgba(0,0,0,0)"><textarea data-redaksi-preview id="h"></textarea></div></div><div style="background-color:rgb(255,255,255)"><textarea data-redaksi-preview id="i"></textarea></div>'));
+  const h=w.document.getElementById('h');
+  panel=await type(h,'HP 0812-3456-7890');
+  assert.ok(panel.classList.contains('redaksi-id-preview-dark'),'dark chat');
+  assert.ok(!(await type(w.document.getElementById('i'),'HP 0812-3456-7890')).classList.contains('redaksi-id-preview-dark'),'light chat');
+  w.document.getElementById('dark').style.backgroundColor='rgb(250,250,250)';
+  panel=await type(h,'email budi@contoh.test');
+  assert.ok(!panel.classList.contains('redaksi-id-preview-dark'),'switched to light');
+  // A theme switch alone, without typing, is followed too.
+  w.document.getElementById('dark').style.backgroundColor='rgb(32,33,36)';
+  await sleep(700);
+  assert.ok(!panel.hidden && panel.classList.contains('redaksi-id-preview-dark'),'theme switch without typing');
 
   // 6. A broken selector from the settings does not throw.
   ({w,type}=await page({selector:'textarea[[['},'<textarea data-redaksi-preview id="d"></textarea>'));

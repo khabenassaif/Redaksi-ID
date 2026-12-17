@@ -27,6 +27,11 @@ $page = static function () { ob_start(); RedaksiID\dashboard(); return ob_get_cl
 try {
     update_option('redaksi_id_settings', ['mode' => 'redaksi', 'hosts' => [], 'notice' => 'Uji']);
     delete_option('redaksi_id_unlisted');
+    $wpdb->query("DELETE FROM $table");
+    // A message that passed, so the page is past its setup checklist (tests/lab/setup.php covers that).
+    $wpdb->insert($table, ['waktu' => gmdate('Y-m-d H:i:s'), 'host' => 'api.openai.com', 'mode' => 'redaksi', 'event' => 'request', 'counts' => '{"HP":1}', 'reason' => '']);
+    unset($GLOBALS['mwai_core']);
+    remove_shortcode('aipkit_chatbot');
     wp_set_current_user(1);
     // Check the source strings; the en_US translation would otherwise change the admin text.
     add_filter('override_load_textdomain', static fn($skip, $domain) => $domain === 'redaksi-id' ? true : $skip, 10, 2);
@@ -63,7 +68,9 @@ try {
     };
     ok('admin.no_global_notice', !str_contains($global(), 'redaksi-id'));
     ok('admin.menu_badge', str_contains($badge(), 'awaiting-mod'));
-    ok('admin.reason_column', str_contains($html, 'Reason') && str_contains($html, 'Streaming') && str_contains($html, 'Access secret'));
+    // The activity list says what happened and why in plain words; the status asks for attention.
+    ok('admin.reason_shown', str_contains($html, 'Message held back') && str_contains($html, 'uses streaming') && str_contains($html, 'a code, PIN, password or API key'));
+    ok('admin.status_attention', str_contains($html, 'rid-status-attention') && str_contains($html, 'needs your attention'));
     // A reply refused after the provider got the request is not a configuration problem of the request.
     $wpdb->query($wpdb->prepare("UPDATE $table SET waktu=%s WHERE reason IN ('stream','tools')", gmdate('Y-m-d H:i:s', time() - 2 * DAY_IN_SECONDS)));
     $wpdb->insert($table, ['waktu' => gmdate('Y-m-d H:i:s'), 'host' => 'api.openai.com', 'mode' => 'redaksi', 'event' => 'output_guard', 'counts' => '{}', 'reason' => 'tools']);
@@ -74,6 +81,7 @@ try {
     $wpdb->insert($table, ['waktu' => gmdate('Y-m-d H:i:s'), 'host' => 'api.openai.com', 'mode' => 'redaksi', 'event' => 'input_guard', 'counts' => '{}', 'reason' => 'stream']);
     ok('admin.singular_warning', str_contains($page(), '1 request in the last 24 hours was refused'));
     $wpdb->query("DELETE FROM $table WHERE id = " . (int) $wpdb->insert_id);
+    ok('admin.status_on', str_contains($page(), 'rid-status-on') && !str_contains($page(), 'needs your attention'));
     ok('admin.menu_badge_quiet', !str_contains($badge(), 'awaiting-mod'));
 
     // 2. AI-looking requests to unlisted hosts are still forwarded unchanged, but the host is reported to the admin.
@@ -86,14 +94,15 @@ try {
     ok('unlisted.recorded', array_keys($seen) === ['api.groq.com']);
     ok('unlisted.no_content', !str_contains(wp_json_encode($seen), 'Budi') && !str_contains(wp_json_encode($seen), '0812'));
     ok('unlisted.admin_notice', str_contains($page(), 'api.groq.com'));
-    // A rejected save (empty notice) must not erase the observation.
+    ok('unlisted.advanced_open', str_contains($page(), '<details id="rid-advanced" open>'));
+    // A rejected save (no mode) must not erase the observation.
     add_filter('wp_die_handler', static fn() => static function () { throw new DomainException('die'); });
     add_filter('wp_redirect', static function () { throw new DomainException('redirect'); });
-    $_POST = ['mode' => 'redaksi', 'notice' => '   ', 'hosts' => 'api.groq.com'];
+    $_POST = ['mode' => '', 'notice' => 'Uji', 'hosts' => 'api.groq.com'];
     $_REQUEST = $_POST + ['_wpnonce' => wp_create_nonce('redaksi_id_save')];
     try { do_action('admin_post_redaksi_id_save'); } catch (DomainException $e) { }
     ok('unlisted.kept_on_rejected_save', isset(get_option('redaksi_id_unlisted', [])['api.groq.com']));
-    $_POST['notice'] = 'Uji';
+    $_POST['mode'] = 'redaksi';
     $_REQUEST = $_POST + ['_wpnonce' => wp_create_nonce('redaksi_id_save')];
     try { do_action('admin_post_redaksi_id_save'); } catch (DomainException $e) { }
     ok('unlisted.removed_on_saved', !isset(get_option('redaksi_id_unlisted', [])['api.groq.com']));
@@ -205,8 +214,55 @@ try {
     $_REQUEST = $_POST + ['_wpnonce' => wp_create_nonce('redaksi_id_save')];
     try { do_action('admin_post_redaksi_id_save'); } catch (DomainException $e) { }
     ok('save.own_notice_kept', Plugin::settings()['notice'] === 'Jangan tulis data pribadi di sini.');
+    // An emptied notice means the standard text again, not an error page.
+    $_POST['notice'] = '  ';
+    $_REQUEST = $_POST + ['_wpnonce' => wp_create_nonce('redaksi_id_save')];
+    try { do_action('admin_post_redaksi_id_save'); } catch (DomainException $e) { }
+    ok('save.empty_notice_is_standard', Plugin::settings()['notice'] === Plugin::notice());
     $_POST = $_REQUEST = [];
     update_option('redaksi_id_settings', $saved);
+
+    // 7. Status totals: only Redaction rows of the last 30 days, items added up, held messages and replies counted.
+    $wpdb->query("DELETE FROM $table");
+    // Until a request has been seen, the page neither claims protection nor diagnoses a bypass.
+    $html = $page();
+    ok('activity.empty', Plugin::activity()['requests'] === 0 && !str_contains($html, 'rid-status-on') && str_contains($html, 'Send a test message in your chatbot') && str_contains($html, 'may not be protected') && str_contains($html, 'Nothing yet.'));
+    ok('status.waiting_is_not_on', !str_contains($html, 'Protection is on') && str_contains($html, 'What the AI service would receive'));
+    $add = static fn($event, $counts, $mode = 'redaksi', $days = 0, $reason = '') => $wpdb->insert($table, ['waktu' => gmdate('Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS), 'host' => 'generativelanguage.googleapis.com', 'mode' => $mode, 'event' => $event, 'counts' => wp_json_encode($counts), 'reason' => $reason]);
+    $add('request', ['HP' => 1, 'EMAIL' => 2]);
+    $add('request', ['HP' => 1, 'EMAIL' => 2]);
+    $add('request', []);
+    $add('request', ['NIK' => 5], 'monitor');
+    $add('request', ['NIK' => 7], 'redaksi', 40);
+    $add('input_guard', [], 'redaksi', 0, 'secret');
+    $add('output_guard', [], 'redaksi', 0, 'active');
+    // Failed checks and refused connections stop the request in Redaction, but not in Monitor.
+    $add('filter_error', [], 'redaksi', 0, 'size');
+    $add('transport', []);
+    $add('filter_error', [], 'monitor', 0, 'size');
+    $sum = Plugin::activity();
+    ok('activity.totals', $sum['requests'] === 3 && $sum['hidden'] === 6 && $sum['held'] === 4);
+    $html = $page();
+    ok('activity.sentence', str_contains($html, 'Personal data was hidden 6 times and 4 messages were held back in the last'));
+    ok('activity.no_delivery_claim', !str_contains($html, 'Message sent'));
+    ok('activity.plain_words', str_contains($html, '>AI reply held back<') && str_contains($html, 'Google Gemini'));
+    $html = (static function () use ($page) { $_GET['logpage'] = 2; $h = $page(); unset($_GET['logpage']); return $h; })();
+    ok('activity.next_page', str_contains($html, 'phone number, email × 2') && str_contains($html, 'Message checked, no personal data recognized') && str_contains($html, '>Newer<'));
+    // Monitor never looks like protection.
+    update_option('redaksi_id_settings', ['mode' => 'monitor', 'confirm_monitor' => true, 'hosts' => [], 'notice' => 'Uji']);
+    $_GET['logpage'] = 2;
+    $html = $page();
+    unset($_GET['logpage']);
+    ok('status.monitor_is_off', str_contains($html, 'Protection is off') && !str_contains($html, 'Protection is on') && str_contains($html, '5 items found but not hidden') && str_contains($html, 'with protection on'));
+    update_option('redaksi_id_settings', $saved);
+    // The example is checked on load, and the result is escaped around its marked tokens.
+    ok('demo.on_load', str_contains($page(), '<mark class="rid-token">[HP_1]</mark>') && !str_contains(explode('rid-result', $page())[1], '0812-3456-7890'));
+    $_POST = ['redaksi_id_scan' => '1', 'redaksi_id_scan_text' => '<b onclick=x>HP: 0812-3456-7890</b>', '_wpnonce' => wp_create_nonce('redaksi_id_scan')];
+    $_REQUEST = $_POST;
+    ok('demo.escaped', str_contains($page(), '&lt;b onclick=x&gt;HP: <mark class="rid-token">[HP_1]</mark>&lt;/b&gt;') && !str_contains($page(), '<b onclick'));
+    $_POST = $_REQUEST = [];
+    $links = apply_filters('plugin_action_links_redaksi-id/redaksi-id.php', ['deactivate' => 'x']);
+    ok('plugins.settings_link', count($links) === 2 && str_contains((string) reset($links), 'options-general.php?page=redaksi-id'));
 
     remove_all_filters('override_load_textdomain');
     add_filter('plugin_locale', static fn() => 'id_ID');
@@ -215,7 +271,7 @@ try {
     add_filter('determine_locale', static fn() => 'id_ID');
     unload_textdomain('redaksi-id', true);
     ok('i18n.indonesian_site', str_contains(Plugin::message('secret'), 'Hapus bagian itu') && str_contains(Plugin::message('stream'), 'pengelola situs'));
-    ok('i18n.scanner', str_contains($page(), 'Uji mandiri'));
+    ok('i18n.page', str_contains($page(), 'Yang ditulis pengunjung') && str_contains($page(), 'Yang akan diterima layanan AI') && str_contains($page(), 'nomor HP'));
     echo json_encode(['scope' => 'local-mock', 'wordpress' => get_bloginfo('version'), 'checks' => count($checks), 'passed' => $checks], JSON_PRETTY_PRINT), "\n";
 } finally {
     update_option('redaksi_id_settings', $previous);

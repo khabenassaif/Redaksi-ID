@@ -1,22 +1,67 @@
+/* Note under a chat field. It sits inside other plugins' chats, so every rule is scoped to its own classes. */
 .redaksi-id-preview {
-	margin: 6px 0;
-	padding: 8px 10px;
-	border-left: 3px solid #2271b1;
-	background: #f6f7f7;
-	color: #1d2327;
-	font-size: 13px;
+	box-sizing: border-box;
+	margin: 8px 12px 12px;
+	padding: 12px 14px;
+	border-radius: 8px;
+	background: #f2f6ff;
+	color: #101d36;
+	font-size: 14px;
 	line-height: 1.5;
-	text-align: left;
+	text-align: start;
 }
 .redaksi-id-preview[hidden] {
 	display: none;
 }
-.redaksi-id-preview-text {
-	margin: 4px 0;
-	font-family: Consolas, Monaco, monospace;
-	white-space: pre-wrap;
-	word-break: break-word;
+.redaksi-id-preview .redaksi-id-preview-summary {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	color: inherit;
+	font-size: inherit;
+	font-weight: 600;
 }
-.redaksi-id-preview small {
-	color: #50575e;
+.redaksi-id-preview .redaksi-id-preview-summary::before {
+	content: "";
+	flex: none;
+	width: 16px;
+	height: 16px;
+	background: #1856ee;
+	-webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 .8 2 3v4.6c0 3.5 2.5 6.4 6 7.6 3.5-1.2 6-4.1 6-7.6V3L8 .8Zm-.9 10L4.4 8.100l1.1-1.100 1.600 1.600 3.500-3.500 1.100 1.100-4.600 4.600Z'/%3E%3C/svg%3E") center / contain no-repeat;
+	mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M8 .8 2 3v4.6c0 3.5 2.5 6.4 6 7.6 3.5-1.2 6-4.1 6-7.6V3L8 .8Zm-.9 10L4.4 8.100l1.1-1.100 1.600 1.600 3.500-3.500 1.100 1.100-4.600 4.600Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.redaksi-id-preview .redaksi-id-preview-text {
+	max-height: 9.6em;
+	margin: 4px 0 6px;
+	overflow: auto;
+	line-height: 1.7;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+.redaksi-id-preview .redaksi-id-preview-token {
+	padding: 1px 5px;
+	border-radius: 4px;
+	background: #d9e5ff;
+	color: #0f3fb0;
+	font-weight: 600;
+	white-space: nowrap;
+}
+.redaksi-id-preview .redaksi-id-preview-note {
+	display: block;
+	color: #495b74;
+	font-size: 12px;
+}
+.redaksi-id-preview-dark {
+	background: #23304a;
+	color: #f3f6fc;
+}
+.redaksi-id-preview-dark .redaksi-id-preview-summary::before {
+	background: #9dbbff;
+}
+.redaksi-id-preview-dark .redaksi-id-preview-token {
+	background: #3a4f7a;
+	color: #dbe6ff;
+}
+.redaksi-id-preview-dark .redaksi-id-preview-note {
+	color: #b9c5da;
 }
