@@ -58,6 +58,8 @@ Penyetelan aturan memakai `tests/people.json`, bukan berkas ini.
 - Popup ekstensi tidak termasuk 40 uji ini. Petunjuk baru sempat mendorong tombol "Masukkan ke chat" ke bawah batas 600 px, dan itu baru terlihat dari gambar. Pilihan yang jarang dipakai sekarang dilipat.
 - Putaran pertama aturan nama lulus 60/60, tetapi tes lama menangkap salah samar pada label seperti "Nomor Induk Mahasiswa: ...". Kalimat sejenis masuk ke `tests/people.json`.
 
+- Ulasan CodeRabbit menemukan cacat yang tidak tertangkap 40 uji ini. Yang terberat: bila kata yang sama muncul dua kali di teks berformat, "Ganti di sini" bisa mengganti kata yang salah. Semua temuan dibuktikan dulu dengan uji yang gagal, lalu diperbaiki. Ujinya bernomor 41 sampai 47 di `bilah.py` dan tidak dihitung dalam skor.
+
 ## Hasil 17 Desember 2026
 | Bagian | Lulus |
 |---|---|
@@ -65,13 +67,15 @@ Penyetelan aturan memakai `tests/people.json`, bukan berkas ini.
 | B. Bilah di Chrome | 40/40 |
 | Skor | 10 dari 10 |
 
+Uji tambahan dari ulasan, di luar skor: 7/7.
+
 Skor itu memakai soal buatan sendiri. Ukuran yang lebih keras memakai data berlabel dari pihak lain (NERGrit lewat IndoNLU, tidak disertakan di sini):
 
 | Ukuran | Sebelum | Sesudah |
 |---|---|---|
-| 855 nama orang dalam pola perkenalan ("Saya ... mau pesan") | 24,9% tersamar | 98,2% |
-| Nama sebelum NIM atau HP, dan di bawah salam penutup | 0% | 98,2% |
-| Nama setelah "untuk", "buat", "milik" | 0% | 98,0% |
+| 855 nama orang dalam pola perkenalan ("Saya ... mau pesan") | 24,9% tersamar | 98,7% |
+| Nama sebelum NIM atau HP, dan di bawah salam penutup | 0% | 98,7% |
+| Nama setelah "untuk", "buat", "milik" | 0% | 98,1% |
 | Nama setelah "dari" dan "dengan" | 0% | 23,5% |
 | 1.308 tempat dan organisasi setelah "untuk", "buat", "milik" dibiarkan terbaca | 100% | 76,2% |
 | Teks berita yang belum pernah dipakai (209 kalimat): salah samar | 11 | 12 |

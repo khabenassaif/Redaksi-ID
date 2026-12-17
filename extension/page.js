@@ -1,24 +1,31 @@
 // Runs in the page, isolated from its scripts, only after the user asks. Shows the bar next to the selected text.
 globalThis.redaksiBar??=(()=>{
   const inputs=/^(?:text|search|url|tel)$/;
-  let close=()=>{};
+  let close=()=>{},last=null;
 
   // The selection: plain page text, a text field or a rich editor, also inside open shadow roots.
   function find(){
     let root=document,active=document.activeElement;
     while(active?.shadowRoot?.activeElement){root=active.shadowRoot;active=root.activeElement;}
+    // Asked again while the bar is open: the same selection.
+    if(last&&active?.localName==='redaksi-id-bar')return last;
     if(active?.tagName==='INPUT'&&active.type==='password')return {password:true,text:''};
     if(active?.tagName==='TEXTAREA'||(active?.tagName==='INPUT'&&inputs.test(active.type))){
       const start=active.selectionStart,end=active.selectionEnd;
-      if(start!==end)return {field:active,start,end,text:active.value.slice(start,end),editable:!active.readOnly&&!active.disabled};
+      if(start!==end)return {root,field:active,start,end,text:active.value.slice(start,end),editable:!active.readOnly&&!active.disabled};
     }
     const selection=root.getSelection?.()??document.getSelection();
     if(!selection?.rangeCount||selection.isCollapsed)return {text:selection?.toString()||''};
     const range=selection.getRangeAt(0).cloneRange(),box=range.commonAncestorContainer;
     const editor=(box.nodeType===1?box:box.parentElement)?.closest('[contenteditable]');
-    return {range,selection,editor,text:selection.toString(),editable:!!editor?.isContentEditable};
+    return {root,range,selection,editor,text:selection.toString(),editable:!!editor?.isContentEditable};
   }
-  const read=()=>{const {text,password}=find();return {text,password:!!password};};
+  // The bar keeps the place read here, even if the page moves the selection before the bar opens.
+  function read(){
+    last=find();
+    const focus=document.hasFocus()?/^I?FRAME$/.test(document.activeElement?.tagName)?'inner':'here':'';
+    return {text:last.text,password:!!last.password,focus};
+  }
 
   const css=`
     :host{color-scheme:light dark}
@@ -55,7 +62,7 @@ globalThis.redaksiBar??=(()=>{
 
   function show(text,result){
     close();
-    const spot=find(),same=spot.text===text;
+    const spot=last?.text===text?last:find(),same=spot.text===text;
     const host=document.createElement('redaksi-id-bar');
     // Inline !important keeps page styles such as "* {display:none!important}" away from the bar.
     for(const [name,value] of Object.entries({all:'initial',position:'fixed',display:'block',inset:'auto',margin:'0',padding:'0',border:'0',background:'transparent',overflow:'visible',width:'auto',height:'auto','max-width':'none','max-height':'none',opacity:'1',visibility:'visible','pointer-events':'auto','z-index':'2147483647'}))host.style.setProperty(name,value,'important');
@@ -160,14 +167,21 @@ globalThis.redaksiBar??=(()=>{
       if(done){copy.textContent='Tersalin';say('Versi samaran ada di papan klip. Periksa lagi sebelum mengirim.');}
       else say('Browser menolak menyalin. Blok hasilnya, lalu salin dengan Ctrl+C.');
     });
+    let busy=false,stop=false;
+    // Closing while words are being replaced stops the rest; the bar stays to say how far it got.
+    const leave=back=>{if(busy)stop=true;else close(back);};
     on(replace,async()=>{
+      if(busy)return;
+      busy=true;stop=false;
       const value=output();
-      const ok=spot.field?inField(spot,value):await inEditor(spot,value,runs(),items);
-      if(ok===true){actions.hidden=true;preview.hidden=true;hint.hidden=true;title.textContent='Teks sudah diganti';say('Tekan Ctrl+Z di kolom itu untuk mengembalikannya. Ulangi jika baru sebagian yang kembali.');shut.focus();}
-      else say(ok==='changed'?'Teks di halaman sudah berubah. Blok lagi, lalu ulangi.':'Kolom ini menolak diganti. Pakai Salin versi samaran.');
+      const ok=await (spot.field?inField(spot,value):inEditor(spot,value,runs(),items,()=>stop||!host.isConnected));
+      busy=false;
+      if(ok===true){last=null;actions.hidden=true;preview.hidden=true;hint.hidden=true;title.textContent='Teks sudah diganti';say('Tekan Ctrl+Z di kolom itu untuk mengembalikannya. Ulangi jika baru sebagian yang kembali.');shut.focus();}
+      else say(ok==='partial'?'Penggantian tidak tuntas. Periksa kolom itu, tekan Ctrl+Z bila perlu, lalu pakai Salin versi samaran.':
+        ok==='changed'?'Teks di halaman sudah berubah. Blok lagi, lalu ulangi.':'Kolom ini menolak diganti. Pakai Salin versi samaran.');
     });
-    on(shut,()=>close(true));
-    host.addEventListener('keydown',event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();close(true);}});
+    on(shut,()=>leave(true));
+    host.addEventListener('keydown',event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();leave(true);}});
     for(const type of ['keyup','keypress','input','mousedown','mouseup','click','pointerdown','pointerup'])host.addEventListener(type,event=>event.stopPropagation());
 
     function place(){
@@ -182,7 +196,7 @@ globalThis.redaksiBar??=(()=>{
       host.style.setProperty('left',Math.max(gap,Math.min(left,w-box.width-gap))+'px','important');
       host.style.setProperty('top',Math.max(gap,Math.min(top,h-box.height-gap))+'px','important');
     }
-    const outside=event=>{if(event.isTrusted&&!event.composedPath().includes(host))close();};
+    const outside=event=>{if(event.isTrusted&&!event.composedPath().includes(host))leave();};
     const follow=()=>requestAnimationFrame(place);
     close=back=>{
       close=()=>{};
@@ -206,47 +220,86 @@ globalThis.redaksiBar??=(()=>{
   }
   // Text goes in through the browser's own editing command: the page sees a normal edit and Ctrl+Z works.
   const insert=value=>document.execCommand('insertText',false,value);
-  function inField({field,start,end,text},value){
-    if(!field.isConnected||field.value.slice(start,end)!==text)return 'changed';
-    field.focus();field.setSelectionRange(start,end);
-    return insert(value)&&field.value.slice(start,start+value.length)===value;
+  const tick=(ms=0)=>new Promise(done=>setTimeout(done,ms));
+  // The page may refuse, shorten or undo an edit. true: the content is as intended. false: nothing changed.
+  async function outcome(now,before,wanted){
+    let seen;
+    for(const ms of [60,90,150]){await tick(ms);seen=now();if(seen===wanted)return true;}
+    return seen===before?false:'partial';
   }
-  async function inEditor({editor,range,selection,text},value,runs,items){
+  async function inField({root,field,start,end,text},value){
+    const before=field.value;
+    if(!field.isConnected||before.slice(start,end)!==text)return 'changed';
+    field.focus();field.setSelectionRange(start,end);
+    if(root.activeElement!==field||field.value!==before||field.selectionStart!==start||field.selectionEnd!==end)return 'changed';
+    insert(value);
+    return outcome(()=>field.value,before,before.slice(0,start)+value+before.slice(end));
+  }
+  // Characters that a selection and the text nodes behind it may hold differently.
+  const loose=/[\s\u200B\u2060\uFEFF]/;
+  const plain=text=>text.replace(/[\u200B\u2060\uFEFF]/g,'').replace(/\s+/g,' ').trim();
+  // The place of every character of the selected text in the text nodes. Breaks between blocks have no text node.
+  function align(text,flat,from,to){
+    const place=[];let at=from;
+    for(let i=0;i<text.length;i++){
+      if(loose.test(text[i]))continue;
+      while(at<to&&flat[at]!==text[i]&&loose.test(flat[at]))at++;
+      if(at>=to||flat[at]!==text[i])return null;
+      place[i]=at++;
+    }
+    return place;
+  }
+  async function inEditor({root,editor,range,selection,text},value,runs,items,stopped){
     if(!editor.isConnected)return 'changed';
-    editor.focus();selection.removeAllRanges();selection.addRange(range);
-    if(selection.toString()!==text)return 'changed';
-    const shape=range.cloneContents();
-    if(!text.includes('\n')&&!shape.querySelector(':not(br,div,p,span),[style],[class]'))return insert(value);
-    // Several paragraphs or formatted text: change only the hidden words, so paragraphs, bold text, links and lists stay.
+    const aim=r=>{selection.removeAllRanges();selection.addRange(r.cloneRange());};
+    editor.focus();aim(range);
+    const host=root.activeElement;
+    if(selection.toString()!==text||!host?.contains(editor))return 'changed';
     // Positions count characters in the whole editor, because an editor may rebuild its nodes after every change.
     const read=()=>{
       const nodes=[],walk=document.createTreeWalker(editor,NodeFilter.SHOW_TEXT);let flat='';
       for(let node=walk.nextNode();node;node=walk.nextNode()){nodes.push([node,flat.length]);flat+=node.data;}
       return {nodes,flat};
     };
-    const now=read(),first=now.nodes.find(([node])=>range.intersectsNode(node));
-    if(!first)return false;
-    let from=first[1]+(first[0]===range.startContainer?range.startOffset:0);
-    const spots=[];
+    const offset=(node,at)=>{const r=document.createRange();r.setStart(editor,0);r.setEnd(node,at);return r.toString().length;};
+    // The edit goes to the browser's current selection, so that must still be the reviewed place.
+    const aimed=(from,to)=>{
+      if(stopped()||root.activeElement!==host||!selection.rangeCount)return false;
+      const r=selection.getRangeAt(0);
+      return editor.contains(r.startContainer)&&editor.contains(r.endContainer)&&offset(r.startContainer,r.startOffset)===from&&offset(r.endContainer,r.endOffset)===to;
+    };
+    const before=read().flat,from=offset(range.startContainer,range.startOffset),to=offset(range.endContainer,range.endOffset);
+    const finish=wanted=>outcome(()=>plain(read().flat),plain(before),plain(wanted));
+    if(!text.includes('\n')&&!range.cloneContents().querySelector(':not(br,div,p,span),[style],[class]')){
+      if(!aimed(from,to))return 'changed';
+      insert(value);
+      return finish(before.slice(0,from)+value+before.slice(to));
+    }
+    // Several paragraphs or formatted text: change only the hidden words, so paragraphs, bold text, links and lists stay.
+    const places=align(text,before,from,to),spots=[];
+    if(!places||items.map(x=>x.text).join('')!==text)return false;
+    let end=0;const ends=items.map(x=>end+=x.text.length);
     for(const run of runs){
       if(!run.item.hidden)continue;
-      const original=items.slice(run.from,run.to+1).map(x=>x.text).join(''),i=now.flat.indexOf(original,from);
-      if(i<0)return false;
-      spots.push([i,original,run.text]);from=i+original.length;
+      const own=places.slice(ends[run.from]-items[run.from].text.length,ends[run.to]).filter(x=>x!==undefined);
+      if(own.length)spots.push([own[0],own.at(-1)+1,run.text]);
     }
+    let wanted=before,changed=false;
     // The last word first, so earlier positions stay valid.
-    for(const [i,original,token] of spots.reverse()){
-      const {nodes,flat}=read();
-      if(flat.slice(i,i+original.length)!==original)return 'changed';
-      const point=(pos,end)=>{const [node,start]=nodes.findLast(([,n])=>end?n<pos:n<=pos);return [node,pos-start];};
-      const r=document.createRange();r.setStart(...point(i));r.setEnd(...point(i+original.length,true));
-      selection.removeAllRanges();selection.addRange(r);
-      await new Promise(done=>setTimeout(done));
-      if(!insert(token))return false;
-      await new Promise(done=>setTimeout(done));
+    for(const [a,b,token] of spots.reverse()){
+      const {nodes,flat}=read(),stop=changed?'partial':'changed';
+      if(flat.slice(a,b)!==before.slice(a,b))return stop;
+      const point=(pos,last)=>{const [node,start]=nodes.findLast(([,n])=>last?n<pos:n<=pos);return [node,pos-start];};
+      const r=document.createRange();r.setStart(...point(a));r.setEnd(...point(b,true));
+      aim(r);
+      // Editors such as ProseMirror read the new selection a moment later.
+      await tick();
+      if(!aimed(a,b))return stop;
+      if(!insert(token))return changed?'partial':false;
+      changed=true;wanted=wanted.slice(0,a)+token+wanted.slice(b);
+      await tick();
     }
-    const after=read().flat;
-    return spots.every(([,,token])=>after.includes(token));
+    return finish(wanted);
   }
   return {read,show};
 })();

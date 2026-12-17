@@ -101,14 +101,18 @@ name = initials+word+r"(?:[ \t]+"+word+r"){0,5}"+name_end
 full_name = initials+word+r"(?:[ \t]+"+word+r"){1,5}"+name_end
 def listed(words):
     return '(?:'+'|'.join(words.split())+')'
-# Words after a cue that are a role, a faith, a people, a place, a day, a verb or another title, not a person.
-notname = r'(?!'+listed("""Kota Negara Pertiwi Presiden Wakil Menteri Gubernur Bupati Walikota Wali Rektor Dekan Direktur Kepala Ketua Dosen Guru
- Dokter Bidan Camat Lurah RT RW Kawin Rumah Kos Kost Mahasiswa Mahasiswi Siswa Siswi Pegawai Karyawan Pasien Warga Pengguna Admin Tim Ingin Mau Sedang
- Sudah Belum Akan Bisa Tidak Juga Hanya Masih Baru Yang Dan Atau Di Ke Dari Untuk Pada Sebagai Seorang Orang Anda Kamu Saya Aku Bapak Ibu Pak Bu Sdr
- Sdri Saudara Saudari Mas Mbak Kak Tante Dr Prof Hj H Yth Ir Drs Dra Drg KH Ust Ustadz Ustadzah Satpam Sopir Supir Kurir Petugas Polisi Perawat Hakim
- Muslim Muslimah Islam Kristen Kristiani Nasrani Katolik Protestan Hindu Buddha Budha Buddhis Konghucu Jawa Sunda Batak Minang Betawi Bugis Melayu
- Dayak Tionghoa Papua Madura Aceh Indonesia WNI WNA TKI PMI PNS ASN TNI Polri CPNS HRD CEO CTO UMKM Senin Selasa Rabu Kamis Jumat Sabtu Minggu
- Pelajar Alumni Lulusan Peserta Anggota Pemilik Penjual Pembeli Pelanggan Pelamar Freelancer Setuju Paham Butuh Perlu Mohon Minta Sangat Sakit""")+r'(?![\p{L}]))'
+# Words after a cue that are a role, a place, a verb or another title, not a person.
+roles = listed("""Kota Negara Pertiwi Presiden Wakil Menteri Gubernur Bupati Walikota Wali Rektor Dekan Direktur Kepala Ketua Dosen Guru Dokter Bidan Camat Lurah
+ RT RW Kawin Rumah Kos Kost Mahasiswa Siswa Pegawai Karyawan Pasien Warga Pengguna Admin Tim Ingin Mau Sedang Sudah Belum Akan Bisa Tidak Juga
+ Hanya Masih Baru Yang Dan Atau Di Ke Dari Untuk Pada Sebagai Seorang Orang Anda Kamu Saya Aku Bapak Ibu Pak Bu Sdr Sdri Saudara Saudari Mas Mbak
+ Kak Tante Dr Prof Hj H Yth Ir Drs Dra Drg KH Ust Ustadz Ustadzah Satpam Sopir Supir Kurir Petugas Polisi Perawat Hakim Mahasiswi Siswi WNI WNA
+ TKI PMI PNS ASN TNI Polri CPNS HRD CEO CTO UMKM Pelajar Alumni Lulusan Peserta Anggota Pemilik Penjual Pembeli Pelanggan Pelamar Freelancer
+ Setuju Paham Butuh Perlu Mohon Minta Sangat Sakit""")
+# These describe the speaker in "Saya Muslim", but are a name in "Panggil saya Muslim" or "Pak Jumat".
+traits = listed("""Muslim Muslimah Islam Kristen Kristiani Nasrani Katolik Protestan Hindu Buddha Budha Buddhis Konghucu Jawa Sunda Batak Minang Betawi Bugis Melayu
+ Dayak Tionghoa Papua Madura Aceh Indonesia Senin Selasa Rabu Kamis Jumat Sabtu Minggu""")
+role_only = r'(?!'+roles+r'(?![\p{L}]))'
+notname = role_only+r'(?!'+traits+r'(?![\p{L}]))'
 # A phrase with one of these words names an organization, a place, a product, an event or a document.
 thing = listed("""Universitas University Institut Institute Politeknik Sekolah School College Kampus Fakultas Jurusan Prodi Program Kelas Akademi Pesantren Madrasah SD
  SMP SMA SMK MTs TK PAUD Dinas Kementerian Badan Lembaga Komisi Kantor Kecamatan Kelurahan Kabupaten Provinsi Kota Kampung Negara Republik Pemerintah
@@ -135,9 +139,11 @@ thing = listed("""Universitas University Institut Institute Politeknik Sekolah S
  Induk Mahasiswa Siswa Rekening Virtual Account Rekam Medis Medical Record Keluarga Telepon Telp Handphone Ponsel Mobile Phone Contact Kontak Darurat Alamat Nama Name Tanggal Lahir Paspor Passport Number Pokok Wajib
  Pajak Penduduk Kependudukan Identitas Identity Pelajar Student Card Kredit Debit Saldo Tagihan Faktur Invoice Nota Kode Order Booking Tiket Resi Plat Kendaraan Polisi HP WA NIK NIM NISN NIP NIDN NUPTK KTM EMAIL RM VA TTL DOB JKN KIS STNK BPKB ATM IMEI ID URL PDF API Nopol TNKB Plate License Licence Rek Norek No Lantai Blok Kamar""")
 # These only name a thing when they come first: "Tanjung Priok" is a port, "Rizal Tanjung" is a person.
-leading = listed("""Air Bandar Bukit Candi Claude Danau Desa Dusun East Gunung Kedung Laut Line Los Merdeka New North Nusa Pantai Pulau Puncak Pura Raja Ratu Real Saint
- San Santa South Sultan Tanjung Teluk Tim Waduk West Kuala Labuan Gili Banda Hong Abu Tana Srilanka Pangkal""")
+leading = listed("""Air Bandar Bukit Candi Claude Danau Desa Dusun East Gunung Kedung Laut Line Los Merdeka New North Nusa Pantai Pulau Puncak Pura Real Saint
+ San Santa South Tanjung Teluk Tim Waduk West Kuala Labuan Gili Banda Hong Tana Srilanka Pangkal""")
 person_only = r'(?!'+leading+r'(?![\p{L}])|(?:'+word+r'[ \t]+){0,5}'+thing+r'(?![\p{L}]))'
+# First names that also start a place, as in "untuk Raja Ampat", need a more direct cue than "untuk".
+royal = r'(?!(?:Raja|Ratu|Sultan)(?![\p{L}]))'
 # Nominal forms such as "Percepatan Pendidikan" and "Terbaik" in a heading.
 abstract = r"(?!(?:"+word+r"[ \t]+){0,5}(?:(?:Pe|Ke)\p{Ll}{3,}an|(?:Ter|Ber)\p{Ll}{3,}|Me[mn]\p{Ll}{4,})(?![\p{L}]))"
 # Common Indonesian name words. Not a register of people: they only make a weak cue, such as lower case, count.
@@ -182,20 +188,21 @@ greeting = r"(?:(?:Halo|Hai|Hi|Dear|Salam|Selamat|Pagi|Siang|Sore|Malam|Terima|K
 plate = r"\[PLAT_\d+\][ \t]+|(?<![\p{L}\p{N}_])(?<![Bb]lok )(?<![Gg]edung )\p{Lu}[ \t]+|(?<![\p{L}\p{N}_])[Pp]late?[ \t]+\p{Lu}{1,2}[ \t]\d{1,4}[ \t]+"
 people = [
  # 1. Strong cues: introductions, relations, honorifics and "a.n."
- r'((?<![\p{L}\p{N}_])(?:[Ss]aya dipanggil|[Pp]anggil (?:saya|aku)|[Mm]ereka memanggil saya|[Bb]ernama|'+relation+r'(?:[ \t]+(?:saya|aku|kami|kita)|ku)|[Pp]erkenalkan,?[ \t]+(?:saya|aku|nama saya)|[Aa]tas nama|a\.[ \t]?n\.|a/n|Yth\.?|[Bb]apak|[Ii]bu|[Pp]ak|[Bb]u|[Ss]dr[ai]?\.|[Ss]audar[ai]|[Mm]as|[Mm]bak|[Kk]ak|[Tt]ante|dr\.|Dr\.|Drs\.|Dra\.|drg\.|Ir\.|Prof\.|Hj?\.|KH\.|Ust(?:adz|adzah)?\.?)[ \t]+)'+notname+'('+name+')',
+ r'((?<![\p{L}\p{N}_])(?:[Ss]aya dipanggil|[Pp]anggil (?:saya|aku)|[Mm]ereka memanggil saya|[Bb]ernama|[Pp]erkenalkan,?[ \t]+nama saya|[Aa]tas nama|a\.[ \t]?n\.|a/n|Yth\.?|[Bb]apak|[Ii]bu|[Pp]ak|[Bb]u|[Ss]dr[ai]?\.|[Ss]audar[ai]|[Mm]as|[Mm]bak|[Kk]ak|[Tt]ante|dr\.|Dr\.|Drs\.|Dra\.|drg\.|Ir\.|Prof\.|Hj?\.|KH\.|Ust(?:adz|adzah)?\.?)[ \t]+)'+role_only+'('+name+')',
+ r'((?<![\p{L}\p{N}_])(?:'+relation+r'(?:[ \t]+(?:saya|aku|kami|kita)|ku)|[Pp]erkenalkan,?[ \t]+(?:saya|aku))[ \t]+)'+notname+'('+name+')',
  r'((?<![\p{L}\p{N}_])'+associate+r'(?:[ \t]+(?:saya|aku|kami|kita)|ku)[ \t]+)'+notname+person_only+'('+name+')',
  # 2. "Saya Budi Santoso" at the end of a clause or before a word that continues the introduction.
  '('+speaker+')'+notname+person_only+'('+name+')'+after,
  # 3. The same in lower case, only when it starts with a common name word.
  '('+speaker+')('+lower+r'(?:[ \t]+'+lower_any+r'){0,3})(?![\p{L}\p{N}_@-])'+after,
  # 4. A full name right before personal data: "Putri Ayu, NIM [NIM_1]".
- r"((?:^|[\n.,;:!?()\x22“–-][ \t]*|(?<![\p{L}\p{N}_])\p{Ll}[\p{L}'-]*[ \t]+|"+plate+')'+greeting+')'+notname+person_only+'('+full_name+r")(?=[ \t]*[,;:(–-]?[ \t]*(?:(?:[Nn]o(?:mor)?\.?|[Nn]mr\.?)[ \t]*)?(?:[\p{L}]{2,10}\.?[ \t]*[:=]?[ \t]*)?"+tokens+')',
+ r"((?:^|[\n.,;:!?()\x22“–-][ \t]*|(?<![\p{L}\p{N}_])\p{Ll}[\p{L}'-]*[ \t]+|"+plate+')'+greeting+')'+notname+person_only+'('+full_name+r")(?=(?:[ \t]*[,;:(–-])?[ \t]*(?:(?:[Nn]o(?:mor)?\.?|[Nn]mr\.?)[ \t]*)?(?:[\p{L}]{2,10}\.?(?:[ \t]*[:=])?[ \t]*)?"+tokens+')',
  # 5. The name under a closing line.
- '('+closing+r"[ \t]*[,.]?[ \t]*(?:\r?\n[ \t]*){1,4})"+notname+person_only+'('+name+r')(?=[ \t]*(?:\r?\n|$))',
+ '('+closing+r"(?:[ \t]*[,.])?[ \t]*(?:\r?\n[ \t]*){1,4})"+notname+person_only+'('+name+r')(?=[ \t]*(?:\r?\n|$))',
  # 6. Weak cues need a full name: "surat izin untuk Siti Rahma". After a direction or an agent, as in "dari Los Angeles",
  # one of the words must also look like an Indonesian name.
- r'((?<![\p{L}\p{N}_])(?:[Uu]ntuk|[Bb]uat|[Mm]ilik|[Pp]unya|[Ss]ama|[Bb]areng|[Kk]epada|[Tt]emui|[Mm]enemui|[Hh]ubungi|[Mm]enghubungi)[ \t]+)'+notname+person_only+abstract+'('+full_name+')',
- r'((?<![\p{L}\p{N}_])(?:[Dd]engan|[Bb]ersama|[Dd]ari|[Oo]leh|[Kk]e|[Ll]awan)[ \t]+)'+notname+person_only+namelike+'('+full_name+')',
+ r'((?<![\p{L}\p{N}_])(?:[Uu]ntuk|[Bb]uat|[Mm]ilik|[Pp]unya|[Ss]ama|[Bb]areng|[Kk]epada|[Tt]emui|[Mm]enemui|[Hh]ubungi|[Mm]enghubungi)[ \t]+)'+notname+person_only+royal+abstract+'('+full_name+')',
+ r'((?<![\p{L}\p{N}_])(?:[Dd]engan|[Bb]ersama|[Dd]ari|[Oo]leh|[Kk]e|[Ll]awan)[ \t]+)'+notname+person_only+royal+namelike+'('+full_name+')',
 ]
 def name_model():
     import re

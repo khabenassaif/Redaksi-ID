@@ -99,5 +99,14 @@
  ["WA Budi Santoso: 0812-3456-7890", "WA [NAMA_1]: [HP_1]"],
  ["RS Harapan Kita: 0812-3456-7890", "RS Harapan Kita: [HP_1]"],
  ["Jalan Melati Blok B Kebayoran Baru, HP 0812-3456-7890", "Jalan Melati Blok B Kebayoran Baru, HP [HP_1]"],
- ["Gedung C Lantai Dua: 0812-3456-7890", "Gedung C Lantai Dua: [HP_1]"]
+ ["Gedung C Lantai Dua: 0812-3456-7890", "Gedung C Lantai Dua: [HP_1]"],
+ ["Panggil saya Muslim", "Panggil saya [NAMA_1]"],
+ ["Saya Muslim.", "Saya Muslim."],
+ ["Saya Abu Bakar.", "Saya [NAMA_1]."],
+ ["Saya Raja Pratama, mau tanya", "Saya [NAMA_1], mau tanya"],
+ ["Sultan Hakim: 0812-3456-7890", "[NAMA_1]: [HP_1]"],
+ ["surat izin untuk Abu Bakar", "surat izin untuk [NAMA_1]"],
+ ["oleh-oleh dari Abu Dhabi", "oleh-oleh dari Abu Dhabi"],
+ ["tiket untuk Raja Ampat", "tiket untuk Raja Ampat"],
+ ["Raja Ampat: 0812-3456-7890", "Raja Ampat: [HP_1]"]
 ]

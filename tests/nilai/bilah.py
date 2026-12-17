@@ -1,4 +1,4 @@
-"""The 40 checks of the selection bar in README.md, in real Chrome with native mouse, menu and keyboard.
+"""The 40 checks of the selection bar in README.md (1-40) and those added after the review (41 and up), in real Chrome with native mouse, menu and keyboard.
 Needs Linux, Xvfb, Chrome for Testing or Chromium, and: pip install playwright python-xlib pillow
 Run: xvfb-run -a -s "-screen 0 1280x900x24" python3 tests/nilai/bilah.py <folder of the unpacked extension> [screenshot folder]
 """
@@ -205,7 +205,7 @@ def _(p, sw, c): bar = go(p, SITE + '/iframe'); p.frames[1].evaluate('()=>{windo
 @check(34, 'Halaman yang dikunci Chrome')
 def _(p, sw, c):
     p.goto('chrome://version'); p.bring_to_front(); focus_window(); time.sleep(.2); key('alt+shift+s'); time.sleep(1.2)
-    views = [v for v in sw.evaluate('chrome.runtime.getContexts({contextTypes:["POPUP"]}).then(v=>v.map(x=>x.documentUrl))')]; badge = sw.evaluate('chrome.action.getBadgeText({})'); assert views or badge == '!', (views, badge); key('esc'); time.sleep(.3)
+    views = [v for v in sw.evaluate('chrome.runtime.getContexts({contextTypes:["POPUP"]}).then(v=>v.map(x=>x.documentUrl))')]; badge = sw.evaluate('chrome.tabs.query({active:true,lastFocusedWindow:true}).then(([t])=>chrome.action.getBadgeText({tabId:t.id}))'); assert views or badge == '!', (views, badge); key('esc'); time.sleep(.3)
 @check(35, 'Hanya satu bilah')
 def _(p, sw, c): bar = ready(p); select(p, '#lines'); call(bar, 'return q(".text")?.textContent.startsWith("Nama")'); call(bar); assert p.locator('redaksi-id-bar').count() == 1
 @check(36, 'Teks berubah sebelum Ganti')
@@ -226,6 +226,37 @@ def _(p, sw, c):
     for _ in range(3):
         p.evaluate('()=>{window.seen=0;new MutationObserver((l,o)=>{if(document.querySelector("redaksi-id-bar")){requestAnimationFrame(()=>{seen=Date.now()});o.disconnect()}}).observe(document.documentElement,{childList:true})}'); start = time.time() * 1000; key('alt+shift+s'); bar.wait(); time.sleep(.3); times.append(p.evaluate('seen') - start); key('esc'); time.sleep(.2)
     print('   waktu muncul (ms):', [round(t) for t in times]); assert 0 < max(times) < 500, times
+
+# Added after the code review. They are not part of the 40 scored checks.
+def rich(p, html, s='#e'): p.evaluate('([h,s])=>{e.innerHTML=h;e.focus();getSelection().selectAllChildren(document.querySelector(s))}', [html, s]); time.sleep(.1)
+def note(bar): return bar.js('return [...this.querySelectorAll("p")].at(-1).textContent')
+@check(41, 'Tambahan: kata kembar, yang dipilih yang diganti')
+def _(p, sw, c):
+    bar = go(p, SITE); rich(p, '<b>alpha alpha</b> beta <i>alpha</i>'); call(bar); bar.click('[...this.querySelectorAll(".text button")].filter(b=>b.textContent==="alpha")[1]'); bar.press('Ganti di sini'); time.sleep(.4)
+    assert p.evaluate('e.innerHTML') == '<b>alpha [DATA_1]</b> beta <i>alpha</i>', p.evaluate('e.innerHTML')
+@check(42, 'Tambahan: fokus pindah di tengah penggantian')
+def _(p, sw, c):
+    bar = go(p, SITE); rich(p, '<p>Halo, saya Budi Santoso.</p><p>HP saya 0812-3456-7890, tolong balas.</p>'); call(bar)
+    p.evaluate('()=>{t.value="catatan";document.addEventListener("selectionchange",()=>{if(String(getSelection())==="Budi Santoso")t.focus()})}'); bar.press('Ganti di sini'); time.sleep(.5)
+    assert p.input_value('#t') == 'catatan', p.input_value('#t'); assert bar.text('h2') != 'Teks sudah diganti' and 'tidak tuntas' in note(bar), (bar.text('h2'), note(bar))
+@check(43, 'Tambahan: editor yang mengembalikan isi lama')
+def _(p, sw, c):
+    for html in ('Saya Budi Santoso, mau tanya', '<p>Saya <b>Budi Santoso</b>.</p><p>HP 0812-3456-7890, tolong balas.</p>'):
+        bar = go(p, SITE); rich(p, html); call(bar); p.evaluate('h=>e.addEventListener("input",()=>{setTimeout(()=>{e.innerHTML=h})})', html); bar.press('Ganti di sini'); time.sleep(.6); assert bar.text('h2') != 'Teks sudah diganti', html
+    bar = go(p, SITE); fill(p, '#t', TEXT); call(bar); p.evaluate('v=>t.addEventListener("input",()=>{t.value=v})', TEXT); bar.press('Ganti di sini'); time.sleep(.6); assert bar.text('h2') != 'Teks sudah diganti'
+@check(44, 'Tambahan: hasil terpotong batas panjang kolom')
+def _(p, sw, c): bar = go(p, SITE); p.evaluate('i.maxLength=12'); fill(p, '#i', 'pak Ani 1234'); call(bar); bar.click('[...this.querySelectorAll(".text button")].find(b=>b.textContent==="1234")'); bar.press('Ganti di sini'); time.sleep(.6); assert bar.text('h2') != 'Teks sudah diganti' and 'tidak tuntas' in note(bar), (p.input_value('#i'), note(bar))
+@check(45, 'Tambahan: pintasan memakai bingkai yang sedang dipakai')
+def _(p, sw, c):
+    bar = go(p, SITE + '/iframe'); p.evaluate('()=>{document.body.append("pilihan lama di halaman utama");getSelection().selectAllChildren(document.body)}'); p.frames[1].evaluate('()=>{window.focus();getSelection().selectAllChildren(document.querySelector("#a"))}'); time.sleep(.15); call(bar); assert bar.text('.text') == SAFE, bar.text('.text')
+@check(46, 'Tambahan: pilihan pindah ke teks kembar')
+def _(p, sw, c):
+    bar = go(p, SITE); rich(p, '<div id=m1>Saya Budi Santoso.</div><div id=m2>Saya Budi Santoso.</div>', '#m1'); call(bar); key('esc'); time.sleep(.2); rich(p, '<div id=m1>Saya Budi Santoso.</div><div id=m2>Saya Budi Santoso.</div>', '#m1')
+    run = 'async f=>{const [t]=await chrome.tabs.query({active:true,lastFocusedWindow:true});return (await chrome.scripting.executeScript({target:{tabId:t.id},func:f==="read"?()=>redaksiBar.read().text:()=>redaksiBar.show("Saya Budi Santoso.",{status:"masked",reason:"",parts:[{text:"Saya "},{text:"Budi Santoso",token:"[NAMA_1]"},{text:"."}]})}))[0].result}'
+    assert sw.evaluate(run, 'read') == 'Saya Budi Santoso.'; p.evaluate('getSelection().selectAllChildren(m2)'); sw.evaluate(run, 'show'); bar.wait(); bar.press('Ganti di sini'); time.sleep(.5)
+    assert p.evaluate('m1.textContent+"|"+m2.textContent') == 'Saya [NAMA_1].|Saya Budi Santoso.', p.evaluate('m1.textContent+"|"+m2.textContent')
+@check(47, 'Tambahan: pintasan ditekan dua kali di kolom isian')
+def _(p, sw, c): bar = go(p, SITE); fill(p, '#t', TEXT); call(bar); key('alt+shift+s'); time.sleep(.6); assert bar.text('.text') == SAFE and p.locator('redaksi-id-bar').count() == 1; bar.press('Ganti di sini'); time.sleep(.3); assert p.input_value('#t') == SAFE
 
 only = [int(x) for x in os.environ.get('ONLY', '').split(',') if x]; passed, failed = [], []
 profile = tempfile.mkdtemp()
