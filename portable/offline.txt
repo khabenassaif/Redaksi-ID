@@ -1,4 +1,4 @@
-Redaksi-ID • Ruang tulis offline 0.8.0
+Redaksi-ID • Ruang tulis offline 0.9.0
 
 Redaksi-ID membantu menyamarkan data pribadi dalam pesan sebelum Anda menempelkannya ke aplikasi lain. Anda menentukan sendiri teks yang akan dikirim.
 

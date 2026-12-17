@@ -1,4 +1,4 @@
-# Redaksi-ID • Draf privat 0.8.0
+# Redaksi-ID • Draf privat 0.9.0
 
 Ekstrak ZIP ke folder tetap. Buka chrome://extensions di Chrome atau edge://extensions di Edge pada komputer, aktifkan Mode pengembang, pilih Muat yang belum dipaketkan (Load unpacked) lalu pilih folder yang memuat manifest.json. Sematkan ikon Redaksi-ID.
 

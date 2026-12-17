@@ -155,7 +155,7 @@ async function exercise(){
   act('Unduh 48 hasil CSV');assert.equal((await blob.text()).split('\r\n').length,49);
   nav('privasi/laporan');act('Unduh JSON');
   const report=JSON.parse(await blob.text());assert.equal(report.egress.length,3);assert.equal(report.names[2].fn,8);
-  assert.equal(report.version,'0.8.0');assert(!JSON.stringify(report).includes('Ari Biru'));
+  assert.equal(report.version,'0.9.0');assert(!JSON.stringify(report).includes('Ari Biru'));
   nav('privasi/kebijakan');act('Tahan data kesehatan');
   nav('privasi/agen');act('Unduh profil JSON');
   assert.deepEqual(JSON.parse(await blob.text()).hold,['BPJS','DIAGNOSIS','RM']);

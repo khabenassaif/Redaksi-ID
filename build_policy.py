@@ -93,12 +93,105 @@ secrets = [
 pattern='|'.join([r'\b'+label+(personal if value==text else between)+'(?<'+key+'>'+value+')' for key,(label,value) in rules.items()]
   +[r'\b(?<'+key+'>'+value+')' for key,value in extra.items()])
 secret='|'.join(secrets)
-name = r"\p{Lu}[\p{L}’'-]{1,34}(?:[ \t]+\p{Lu}[\p{L}’'-]{1,34}){0,3}(?![\p{L}\d@])"
-# Words after a cue that are a role, a place, a verb or another title, not a person.
-notname = (r'(?!(?:Kota|Negara|Pertiwi|Presiden|Wakil|Menteri|Gubernur|Bupati|Walikota|Wali|Rektor|Dekan|Direktur|Kepala|Ketua|Dosen|Guru|Dokter|Bidan|Camat|Lurah|RT|RW|Kawin|Rumah|Kos|Kost|Mahasiswa|Siswa|Pegawai|Karyawan|Pasien|Warga|Pengguna|Admin|Tim|Ingin|Mau|Sedang|Sudah|Belum|Akan|Bisa|Tidak|Juga|Hanya|Masih|Baru|Yang|Dan|Atau|Di|Ke|Dari|Untuk|Pada|Sebagai|Seorang|Orang|Anda|Kamu|Saya|Aku|Bapak|Ibu|Pak|Bu|Sdr|Sdri|Saudara|Saudari|Mas|Mbak|Kak|Tante|Dr|Prof|Hj|H|Yth|Ir|Drs|Dra|Drg|KH|Ust|Ustadz|Ustadzah|Satpam|Sopir|Supir|Kurir|Petugas|Polisi|Perawat|Hakim)(?![\p{L}]))')
+# --- Names in ordinary sentences. Case-sensitive, so every rule spells out both cases where needed. ---
+word = r"\p{Lu}[\p{L}’'-]{1,34}"
+initials = r"(?:(?:\p{Lu}|Muh|Moh|Mhd|Md|St)\.[ \t]?){0,2}"  # "M. Rizky", "Moh. Iqbal"
+name_end = r"(?![\p{L}\d@])"
+name = initials+word+r"(?:[ \t]+"+word+r"){0,5}"+name_end
+full_name = initials+word+r"(?:[ \t]+"+word+r"){1,5}"+name_end
+def listed(words):
+    return '(?:'+'|'.join(words.split())+')'
+# Words after a cue that are a role, a faith, a people, a place, a day, a verb or another title, not a person.
+notname = r'(?!'+listed("""Kota Negara Pertiwi Presiden Wakil Menteri Gubernur Bupati Walikota Wali Rektor Dekan Direktur Kepala Ketua Dosen Guru
+ Dokter Bidan Camat Lurah RT RW Kawin Rumah Kos Kost Mahasiswa Mahasiswi Siswa Siswi Pegawai Karyawan Pasien Warga Pengguna Admin Tim Ingin Mau Sedang
+ Sudah Belum Akan Bisa Tidak Juga Hanya Masih Baru Yang Dan Atau Di Ke Dari Untuk Pada Sebagai Seorang Orang Anda Kamu Saya Aku Bapak Ibu Pak Bu Sdr
+ Sdri Saudara Saudari Mas Mbak Kak Tante Dr Prof Hj H Yth Ir Drs Dra Drg KH Ust Ustadz Ustadzah Satpam Sopir Supir Kurir Petugas Polisi Perawat Hakim
+ Muslim Muslimah Islam Kristen Kristiani Nasrani Katolik Protestan Hindu Buddha Budha Buddhis Konghucu Jawa Sunda Batak Minang Betawi Bugis Melayu
+ Dayak Tionghoa Papua Madura Aceh Indonesia WNI WNA TKI PMI PNS ASN TNI Polri CPNS HRD CEO CTO UMKM Senin Selasa Rabu Kamis Jumat Sabtu Minggu
+ Pelajar Alumni Lulusan Peserta Anggota Pemilik Penjual Pembeli Pelanggan Pelamar Freelancer Setuju Paham Butuh Perlu Mohon Minta Sangat Sakit""")+r'(?![\p{L}]))'
+# A phrase with one of these words names an organization, a place, a product, an event or a document.
+thing = listed("""Universitas University Institut Institute Politeknik Sekolah School College Kampus Fakultas Jurusan Prodi Program Kelas Akademi Pesantren Madrasah SD
+ SMP SMA SMK MTs TK PAUD Dinas Kementerian Badan Lembaga Komisi Kantor Kecamatan Kelurahan Kabupaten Provinsi Kota Kampung Negara Republik Pemerintah
+ Polda Polres Polsek Pengadilan Mahkamah Bank Koperasi Asuransi PT CV UD Tbk Toko Warung Kedai Restoran Rumah Cafe Kafe Hotel Villa Apotek Klinik
+ Puskesmas RS RSUD Hospital Clinic Pasar Mall Plaza Gedung Ruang Aula Stadion Stasiun Terminal Bandara Pelabuhan Jembatan Jalan Tol Taman Museum Masjid
+ Gereja Vihara Sungai Hutan Kebun Lembah Barat Timur Utara Selatan Tengah Tenggara Raya Pusat Cabang Wilayah Team Panitia Divisi Departemen Bagian Unit
+ Komunitas Organisasi Himpunan Ikatan Yayasan Partai Serikat Klub Club Band Grup Group Layanan Service Customer Pelanggan Admin Penjualan Pemasaran
+ Keuangan Redaksi Hari Bulan Tahun Minggu Senin Selasa Rabu Kamis Jumat Sabtu Januari Februari Maret April Mei Juni Juli Agustus September Oktober
+ November Desember Natal Lebaran Ramadan Idul Maulid Festival Acara Seminar Workshop Lomba Kompetisi Olimpiade Konferensi Pameran Konser Rapat Meeting
+ Ujian Tugas Kuliah Praktikum Skripsi Proyek Project Proposal Laporan Jurnal Journal Buku Bab Pasal Undang Undang-Undang UUD UU Peraturan Surat
+ Formulir Dokumen Data Berita Majalah Koran Bahasa Matematika Fisika Kimia Biologi Sejarah Ekonomi Hukum Teknik Teknologi Ilmu Sains Seni Agama Perang
+ Kerajaan Piala Liga Google Microsoft Apple Samsung Xiaomi Oppo Vivo Realme Asus Acer Lenovo Dell Sony Canon Nikon Honda Yamaha Suzuki Toyota Daihatsu
+ Mitsubishi Nissan Hyundai Wuling Visual Studio Code Word Excel Docs Drive Classroom Photoshop Illustrator Premiere Facebook Instagram Twitter YouTube
+ Youtube TikTok Tiktok WhatsApp Whatsapp Telegram Zoom Netflix Spotify Shopee Tokopedia Lazada Bukalapak Gojek Grab Traveloka Windows Android Linux
+ Python Java JavaScript Machine Deep Learning Artificial Intelligence ChatGPT Gemini Copilot Wi-Fi WiFi Amerika Inggris Jepang Korea Malaysia Singapura
+ Thailand Australia Belanda Jerman Prancis Arab Saudi India Rusia Cina China Tiongkok Eropa Asia Afrika Jakarta Bandung Surabaya Semarang Yogyakarta
+ Jogja Solo Malang Medan Makassar Denpasar Bali Lombok Palembang Padang Bogor Depok Tangerang Bekasi Cirebon Sumatra Sumatera Kalimantan Sulawesi Papua
+ Maluku Jawa Sunda Indonesia Nusantara The And Of Direktorat Sekretaris Jenderal Panglima Komando Angkatan Tentara Pangkalan Udara Pesawat Kereta Kapal
+ Istana Bendungan Penghargaan Award Awards Aktor Aktris Pemeran Penyanyi Terbaik Keputusan Kurikulum Nomor Nasional Internasional International
+ National Televisi Television TV Radio News Network Records Entertainment Pictures Album Lagu Film Seri Tour Cup FC FK PSS Manchester United River Lake
+ Street Avenue Road War World Resep Menu Paket Promo Diskon Produk Jasa Aplikasi Sistem Website Web Server Email Password Akun Profil Kartu KTP SIM KK
+ NPWP BPJS PIN Umum Khusus Kedua Ketiga Semua Setiap Para Kami Kita Mereka Ayah Bunda Ibu Bapak Gua Goa Kepulauan Telaga Selat Tugu Benteng Perguruan
+ Abbey County Bridge Park Beach Island Kong Lumpur Dhabi Lanka Penida Bajo Ampat Trawangan Toraja Priok Pinang Baru""")
+# These only name a thing when they come first: "Tanjung Priok" is a port, "Rizal Tanjung" is a person.
+leading = listed("""Air Bandar Bukit Candi Claude Danau Desa Dusun East Gunung Kedung Laut Line Los Merdeka New North Nusa Pantai Pulau Puncak Pura Raja Ratu Real Saint
+ San Santa South Sultan Tanjung Teluk Tim Waduk West Kuala Labuan Gili Banda Hong Abu Tana Srilanka Pangkal""")
+person_only = r'(?!'+leading+r'(?![\p{L}])|(?:'+word+r'[ \t]+){0,5}'+thing+r'(?![\p{L}]))'
+# Nominal forms such as "Percepatan Pendidikan" and "Terbaik" in a heading.
+abstract = r"(?!(?:"+word+r"[ \t]+){0,5}(?:(?:Pe|Ke)\p{Ll}{3,}an|(?:Ter|Ber)\p{Ll}{3,}|Me[mn]\p{Ll}{4,})(?![\p{L}]))"
+# Common Indonesian name words. Not a register of people: they only make a weak cue, such as lower case, count.
+# Everyday words that are also names (intan, bulan, setia) are left out.
+common = """adi adit aditya agus ahmad aisyah akbar alfian ali amalia amelia amin amir andi andika andini andre andri anggi anggun anisa annisa anton arief arif
+ arifin aris arya asep asih astuti ayu bagas bambang bayu budi budiman candra chandra citra cahyo danang dani darma deni denny desi dewi dian dika dimas dina dinda
+ djoko doni eka eko elsa endang erik erna erwin fadil fadli fahmi faisal fajar fani farhan farida fatimah febri ferdi ferry firman fitri fitriani galih gilang
+ gita gunawan hadi halim hana handayani hanif hartono hasan hendra hendri heni heri herman hesti hidayat ika ilham iman imam indra ira irfan irma iwan jaka
+ joko kartika kevin khairul kurnia kurniawan laila lestari lia lilis lina linda lukman maharani mahendra maria mariana maulana maya mega melati mira
+ muhammad mukhlis mulyadi mulyono nabila nadia nanda nia nina nisa novi novita nugroho nur nurhaliza nurul oktavia permana prabowo prasetyo pratama pratiwi
+ purnama putri rachmat rafi rahayu rahma rahman rahmat raka ramadhan rangga rani ratna reni reza ria rian rifki rina rini riska rizal rizki rizky robi rudi
+ ryan safitri saputra saputri santoso sari satria septian setiawan siti slamet sri subagyo sugeng suharto sukma sulis sumarni supriyadi surya susanti susanto
+ susilo sutrisno syahrul taufik teguh tia tika tono tri triyono tuti udin umar utami vina wahyu wahyudi wati wawan widodo widya wijaya wulan wulandari yani
+ yanti yanto yoga yudi yuli yuliana yulianti yuni yusuf zahra zainal"""
+plain = {'ali','ayu','citra','darma','iman','imam','ira','kartika','maya','mega','melati','nanda','nur','permana','pratama','purnama','putri','rahmat','ramadhan','sari','surya','utami','satria','kurnia','hana','amin','tri','eka','adi','fajar','tika'}
+lower = '(?:'+'|'.join(w for w in common.split() if w not in plain)+')'
+lower_any = '(?:'+'|'.join(common.split())+')'
+# Family names and endings that are typical of Indonesian names: -wati, -wan, -yanto, -ningsih, -adi, Siregar.
+family = listed("""Siregar Nasution Simanjuntak Sihombing Simatupang Sitompul Situmorang Hutapea Hutagalung Panjaitan Pangaribuan Manurung Marpaung Silalahi
+ Sinaga Sitorus Tampubolon Lubis Harahap Pasaribu Ginting Sembiring Tarigan Karo Purba Saragih Damanik Batubara Daulay Rangkuti Tanjung Chaniago Koto
+ Sikumbang Wambrauw Rumbiak Wenda Kogoya Latuconsina Pattimura Tuasikal Lumbantoruan Mandagi Mokoginta Sondakh Rumengan Lasut Tan Lim Halim Salim Tanoto Wijaya
+ Kusuma Laksono Laksana Nugraha Wardana Wardhana Wirawan Made Wayan Nyoman Ketut Kadek Komang Putu Gede Luh Ni Gusti Dewa Ngurah Cokorda Anak Ida
+ Abdul Abdullah Muhamad Mohammad Mohamad Muhamad Ibrahim Ismail Yohanes Yosef Yosua Daniel David Michael Kevin Jessica Stefani Stephanie Clara Maria Christian
+ Kristian Andreas Antonius Fransiskus Theresia Agustinus Robert Hendrik Martin Felix Vincent Jason Jennifer Angela Monica Monika Natalia Veronica Cindy Vanessa Malik Yudha Herlambang Mochtar Jamal Hakim Basuki Effendi Harsono Sukarno Iskandar Zulkifli Syarif Syamsul Baharuddin Hamzah Yahya Rosyid Anwar Haryanto Soleh Saleh Mustofa Mustafa Bakri Sanusi Kosasih Koswara Suherman Sudrajat Sutisna Setiadi Wirya""")
+ending = r"\p{Lu}\p{Ll}{1,16}(?:wati|yanti|janti|santi|astuti|asih|ingsih|ngsih|tyas|wan|yanto|janto|anto|ianto|ono|yadi|iadi|jadi|nadi|udin|uddin|ullah|iyah|iani|yani|iana|yana|wijaya|nata|saputr[ao]|putr[ai]|subroto|joyo|kusum[ao]|ayu|sari|lestari|maharani|anggraini|aeni|aini)"
+first_caps = '(?:'+'|'.join(w.capitalize() for w in common.split())+')'
+namelike = r"(?=(?:"+initials+r")(?:"+word+r"[ \t]+){0,5}(?:"+first_caps+'|'+family+'|'+ending+r")(?![\p{L}]))"
+start = r"(?:^|[\n.!?;:,(\x22“–-][ \t]*|(?<![\p{L}\p{N}_])(?:[Hh]al+o|[Hh]a?i|[Pp]ermisi|[Pp]agi|[Ss]iang|[Ss]ore|[Mm]alam|[Pp]erkenalkan|[Kk]enalkan|[Kk]ak|[Mm]in|[Gg]an|[Mm]aaf|[Dd]engan|[Ii]ni|[Nn]ama)[ \t]+)"
+# The speaker, not an owner: "HP saya Samsung" and "kota saya Bandung" name a thing.
+speaker = r"(?:"+start+r"(?:[Ss]aya|[Aa]ku|[Gg]ue|[Gg]w)|(?<![\p{L}\p{N}_])(?:Saya|Aku))(?:[ \t]+(?:adalah|ialah))?[ \t]+"
+after = (r"(?=[ \t]*(?:[,;:()!?–]|\.(?![\p{L}\p{N}])|-[ \t]|\r?\n|$|\[)|[ \t]+(?:dari|asal|selaku|sebagai|dengan|mahasisw[ai]|sisw[ai]|pelajar|umur|usia|berumur|berusia|kelas|jurusan|prodi|angkatan|"
+  r"dan|ingin|pengen|pengin|mau|akan|sedang|lagi|hendak|mohon|minta|izin|ijin|butuh|perlu|bisa|tinggal|berasal|lahir|bekerja|kerja|pemilik|perwakilan|belum|sudah|udah|tidak|nggak|ga|gak|"
+  r"baru|tadi|kemarin|yang|di|no|nomor|hp|wa|email|nim|nik|istri|suami|anak|ibu|ayah|bapak|orang|wali)(?![\p{L}]))")
+relation = (r"(?:[Tt]eman|[Ss]ahabat|[Aa]dik|[Kk]akak|[Aa]yah|[Ii]bu|[Bb]apak|[Ss]uami|[Ii]stri|[Aa]nak|[Pp]acar|[Ss]epupu|[Tt]etangga|[Rr]ekan|[Aa]tasan)")
+# These can also be followed by an organization: "klien kami Bank Mandiri".
+associate = (r"(?:[Bb]os|[Dd]osen|[Gg]uru|[Pp]embimbing|"
+  r"[Mm]urid|[Kk]lien|[Pp]asien|[Nn]enek|[Kk]akek|[Pp]aman|[Bb]ibi|[Kk]eponakan|[Mm]ertua|[Ii]par|[Cc]ucu|[Ss]audara|[Mm]anajer|[Aa]sisten|[Kk]aryawan|[Pp]elanggan)")
+closing = r"(?:[Hh]ormat (?:saya|kami)|[Ss]alam(?: hormat| hangat| kenal)?|[Tt]erima ?kasih|[Mm]akasih|[Tt]ertanda|[Tt]td\.?|(?:[Bb]est |[Kk]ind |[Ww]arm )?[Rr]egards|[Ss]incerely)"
+tokens = r"\[(?:NIM|NISN|NIK|KK|HP|EMAIL|LAHIR|SIM|PASPOR|BPJS|RM|REKENING|VA|NPWP)_\d+\]"
+greeting = r"(?:(?:Halo|Hai|Hi|Dear|Salam|Selamat|Pagi|Siang|Sore|Malam|Terima|Kasih|Kontak|Hubungi|Telepon|Telp|Email|Kirim|Kepada|Nomor|Atas|Untuk|Dari|Peserta|Penerima|Pengirim|Pemesan|Ketua|Wakil|Bendahara|Sekretaris|Koordinator|Info|Data|Catatan|Mohon|Tolong)[ \t]+){0,3}"
 people = [
- r'((?<![\p{L}\p{N}_])(?:[Ss]aya dipanggil|[Pp]anggil (?:saya|aku)|[Mm]ereka memanggil saya|[Bb]ernama|(?:[Tt]eman|[Ss]ahabat|[Aa]dik|[Kk]akak|[Aa]yah|[Ii]bu|[Bb]apak|[Ss]uami|[Ii]stri|[Aa]nak|[Pp]acar|[Ss]epupu|[Tt]etangga|[Rr]ekan|[Aa]tasan)(?:[ \t]+(?:saya|aku|kami)|ku)|[Pp]erkenalkan,?[ \t]+(?:saya|aku|nama saya)|[Aa]tas nama|a\.[ \t]?n\.|a/n|Yth\.?|[Bb]apak|[Ii]bu|[Pp]ak|[Bb]u|[Ss]dr[ai]?\.|[Ss]audar[ai]|[Mm]as|[Mm]bak|[Kk]ak|[Tt]ante|dr\.|Dr\.|Drs\.|Dra\.|drg\.|Ir\.|Prof\.|Hj?\.|KH\.|Ust(?:adz|adzah)?\.?)[ \t]+)'+notname+'('+name+')',
- r'((?<![\p{L}\p{N}_])(?:[Ss]aya|[Aa]ku)[ \t]+)'+notname+'('+name+r')(?=[ \t]*(?:,|\(|dari(?![\p{L}])|asal(?![\p{L}])|selaku(?![\p{L}])|mahasiswa|siswa|dengan(?![\p{L}])|[.!?]?[ \t]*$))'
+ # 1. Strong cues: introductions, relations, honorifics and "a.n."
+ r'((?<![\p{L}\p{N}_])(?:[Ss]aya dipanggil|[Pp]anggil (?:saya|aku)|[Mm]ereka memanggil saya|[Bb]ernama|'+relation+r'(?:[ \t]+(?:saya|aku|kami|kita)|ku)|[Pp]erkenalkan,?[ \t]+(?:saya|aku|nama saya)|[Aa]tas nama|a\.[ \t]?n\.|a/n|Yth\.?|[Bb]apak|[Ii]bu|[Pp]ak|[Bb]u|[Ss]dr[ai]?\.|[Ss]audar[ai]|[Mm]as|[Mm]bak|[Kk]ak|[Tt]ante|dr\.|Dr\.|Drs\.|Dra\.|drg\.|Ir\.|Prof\.|Hj?\.|KH\.|Ust(?:adz|adzah)?\.?)[ \t]+)'+notname+'('+name+')',
+ r'((?<![\p{L}\p{N}_])'+associate+r'(?:[ \t]+(?:saya|aku|kami|kita)|ku)[ \t]+)'+notname+person_only+'('+name+')',
+ # 2. "Saya Budi Santoso" at the end of a clause or before a word that continues the introduction.
+ '('+speaker+')'+notname+person_only+'('+name+')'+after,
+ # 3. The same in lower case, only when it starts with a common name word.
+ '('+speaker+')('+lower+r'(?:[ \t]+'+lower_any+r'){0,3})(?![\p{L}\p{N}_@-])'+after,
+ # 4. A full name right before personal data: "Putri Ayu, NIM [NIM_1]".
+ r"((?:^|[\n.,;:!?()\x22“–-][ \t]*|(?<![\p{L}\p{N}_])\p{Ll}[\p{L}'-]*[ \t]+)"+greeting+')'+notname+person_only+'('+full_name+r")(?=[ \t]*[,;:(–-]?[ \t]*(?:(?:[Nn]o(?:mor)?\.?|[Nn]mr\.?)[ \t]*)?(?:[\p{L}]{2,10}\.?[ \t]*[:=]?[ \t]*)?"+tokens+')',
+ # 5. The name under a closing line.
+ '('+closing+r"[ \t]*[,.]?[ \t]*(?:\r?\n[ \t]*){1,4})"+notname+person_only+'('+name+r')(?=[ \t]*(?:\r?\n|$))',
+ # 6. Weak cues need a full name: "surat izin untuk Siti Rahma". After a direction or an agent, as in "dari Los Angeles",
+ # one of the words must also look like an Indonesian name.
+ r'((?<![\p{L}\p{N}_])(?:[Uu]ntuk|[Bb]uat|[Mm]ilik|[Pp]unya|[Ss]ama|[Bb]areng|[Kk]epada|[Tt]emui|[Mm]enemui|[Hh]ubungi|[Mm]enghubungi)[ \t]+)'+notname+person_only+abstract+'('+full_name+')',
+ r'((?<![\p{L}\p{N}_])(?:[Dd]engan|[Bb]ersama|[Dd]ari|[Oo]leh|[Kk]e|[Ll]awan)[ \t]+)'+notname+person_only+namelike+'('+full_name+')',
 ]
 def name_model():
     import re

@@ -3,7 +3,7 @@ Tags: privacy, redaction, indonesia, ai, personal data
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 0.7.0
+Stable tag: 0.7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -156,6 +156,10 @@ District codes are derived from cahyadsn/wilayah (MIT licence). See wilayah-LICE
 
 == Upgrade Notice ==
 
+= 0.7.1 =
+* Names are recognized in more everyday sentences: "Saya Budi Santoso. HP saya ...", "surat izin untuk Siti Rahma", a name right before a phone number or NIM, and a name under a closing line.
+* Fewer things are mistaken for a name, such as "HP saya Samsung" or "kota saya Bandung".
+
 = 0.7.0 =
 A simpler settings page with a setup checklist, and a clearer note for visitors. If you use an AI Puffer chatbot: it is not protected, see the changelog. Detection, stored settings and the API do not change.
 
@@ -172,6 +176,9 @@ Requires WordPress 6.8 or later. The admin screen is now in English with an Indo
 Adds detection of unlabelled accounts, addresses and names, refusal reasons, warnings for unregistered AI hosts and 90-day log retention.
 
 == Changelog ==
+
+= 0.7.1 =
+Recognizes names in more everyday sentences. Stored settings and the API do not change.
 
 = 0.7.0 =
 * Settings page: opens with the steps that are left and ticks them by itself, then shows only the protection status ("on" only after personal data has been hidden in a message) and what was hidden in the last 30 days. Everything else is folded. Works on phones.

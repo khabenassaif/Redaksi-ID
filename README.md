@@ -87,4 +87,4 @@ Jejak percakapan mencatat jenis petunjuk, jumlah pesan dan batas waktu di tab in
 | Memahami pengujian dan batasannya | [Protokol penelitian](research/README.md) dan [dokumentasi teknis](TEKNIS.md) |
 | Menjalankan proyek dari kode sumber | [Menjalankan versi web](TEKNIS.md#menjalankan-versi-web) |
 
-Web, ekstensi dan paket pengembang v0.8.0 · Plugin WordPress v0.2.0 · [Sumber dan lisensi](TEKNIS.md#sumber-dan-lisensi)
+Web, ekstensi dan paket pengembang v0.9.0 · Plugin WordPress v0.2.0 · [Sumber dan lisensi](TEKNIS.md#sumber-dan-lisensi)
