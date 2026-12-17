@@ -21,5 +21,5 @@ def release(name,folder,files,extras):
     with ZipFile(dist/name) as z:assert z.testzip() is None
     print(name,sha256((dist/name).read_bytes()).hexdigest())
 extras={'engine.mjs':app/'engine.mjs','wilayah-LICENSE.txt':dist/'wilayah-LICENSE.txt'}
-release('redaksi-extension.zip',root/'extension',['manifest.json','popup.html','popup.css','popup.mjs','insert.mjs','README.md'],{**extras,'mark.svg':dist/'mark.svg'})
+release('redaksi-extension.zip',root/'extension',['manifest.json','background.mjs','page.js','popup.html','popup.css','popup.mjs','insert.mjs','README.md',*(f'icon-{n}.png' for n in (16,32,48,128))],{**extras,'mark.svg':dist/'mark.svg'})
 release('redaksi-kit.zip',app,['package.json','middleware.mjs','access.mjs','setup.mjs','provider.mjs','gateway.mjs','server.mjs','client.mjs','mcp.mjs','smoke.mjs','README.md','Dockerfile','mcp.example.json'],extras)

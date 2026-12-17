@@ -78,6 +78,42 @@ const contextPrivacy=(()=>{
       generalized:changed?simplified.types:[],changes:changed?simplified.count:0,
       ...(adaptive?{task,kept:exact.filter(k=>details.includes(k)),omitted}:{} )};
   }
+  // For the author's own screen only: the text in pieces, with the original next to each token, so a missed word
+  // can still be hidden by hand. Adapters keep using accessPolicy.screen(), which never returns an original.
+  function review(value){
+    const stop=(status,reason='')=>({status,reason,parts:[]});
+    if(typeof value!=='string'||!value.trim())return stop('empty');
+    if(value.length>8192)return stop('blocked','long');
+    const text=normalizeSensitive(value.normalize('NFKC')).replace(/\p{Cf}/gu,'');
+    if(accessPolicy.screen(value).status==='blocked')return stop('blocked',credentialRule.test(text)?'secret':'format');
+    const {masked,values}=hybridRedact(text),pieces=masked.split(/(\[[A-Z]+_\d+\])/).filter(Boolean);
+    if(pieces.map(p=>values.get(p)??p).join('')!==text)return stop('blocked','format');
+    // Detection reads a normalized copy. Show and keep what was written, so emoji and typography survive.
+    let source=value,starts=null;
+    if(text!==value){
+      const units=[...new Intl.Segmenter('id',{granularity:'grapheme'}).segment(value)];
+      const sizes=units.map(u=>normalizeSensitive(u.segment.normalize('NFKC')).replace(/\p{Cf}/gu,''));
+      if(sizes.join('')===text){
+        starts=[];let n=0;
+        units.forEach((u,i)=>{starts.push([n,u.index]);n+=sizes[i].length;});
+        starts.push([n,value.length]);
+      }else source=text;
+    }
+    const at=(n,up)=>{
+      if(!starts)return n;
+      const i=starts.findIndex(([pos])=>pos>=n);
+      return starts[i][0]===n||up?starts[i][1]:starts[i-1][1];
+    };
+    const parts=[];let pos=0,from=0;
+    pieces.forEach((piece,i)=>{
+      const hidden=values.has(piece);
+      pos+=(hidden?values.get(piece):piece).length;
+      const to=i===pieces.length-1?source.length:at(pos,hidden);
+      parts.push(hidden?{text:source.slice(from,to),token:piece}:{text:source.slice(from,to)});
+      from=to;
+    });
+    return {status:values.size?'masked':'unmatched',reason:'',parts};
+  }
   // One local display only. The sender sees a random, single-draft placeholder.
   // There is no reverse lookup API for incoming tokens or for credentials.
   function prepareLocalReply(value,options={}){
@@ -143,5 +179,5 @@ const contextPrivacy=(()=>{
     }
     return Object.freeze({preview,commit,reset,state});
   }
-  return Object.freeze({labels,threshold,ttl,createSession,inspect,prepareLocalReply});
+  return Object.freeze({labels,threshold,ttl,createSession,inspect,review,prepareLocalReply});
 })();

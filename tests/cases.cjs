@@ -4,7 +4,7 @@ const set=process.argv[2]||'unlabeled';
 const files=['regions','policy','filter','benchmark','context-model','name-model','names','context'];
 const ctx=vm.createContext({});
 vm.runInContext(files.map(s=>fs.readFileSync(__dirname+'/../dist/'+s+'.js','utf8')).join('\n'),ctx);
-const run=vm.runInContext(set==='people'?'t=>hybridRedact(t)':'t=>redact(t)',ctx);
+const run=vm.runInContext(set==='unlabeled'?'t=>redact(t)':'t=>hybridRedact(t)',ctx);
 const cases=JSON.parse(fs.readFileSync(__dirname+'/'+set+'.json','utf8'));
 let failed=0;
 for(const [input,want] of cases){

@@ -1,23 +1,23 @@
 'use strict';
 (()=>{
   const el=id=>document.getElementById(id);
-  const kit='redaksi-kit.zip',download='Unduh kit Node.js',version='Node.js 22+ · Kit v0.8.0';
+  const kit='redaksi-kit.zip',download='Unduh kit Node.js',version='Node.js 22+ · Kit v0.9.0';
   const platforms={
-    tulis:{title:'Tulis sekali, pakai di mana saja',version:'Browser HP dan komputer · v0.8.0',file:'redaksi-portabel.zip',download:'Unduh versi offline',
+    tulis:{title:'Tulis sekali, pakai di mana saja',version:'Browser HP dan komputer · v0.9.0',file:'redaksi-portabel.zip',download:'Unduh versi offline',
       what:'Coba tiga pesan untuk melihat jejak identitas. Perumum detail sebelum menyalin hasil ke ChatGPT, Gemini, Claude, atau email. Tanpa akun dan kunci API.',
       steps:['Buka ruang tulis. Untuk bekerja offline, ekstrak ZIP dan buka Redaksi-ID.html di browser komputer.','Tulis pesan atau buka berkas TXT atau MD. Blok bagian yang luput, lalu pilih Samarkan pilihan.','Periksa hasil dan centang kotak persetujuan. Salin hasil ke aplikasi tujuan atau unduh sebagai TXT.'],
       hint:'Coba pesan fiktif atau lihat apa yang terjadi saat pesan memuat kode akses.',
       limit:'Hanya teks di ruang tulis yang disaring. Aplikasi tujuan dan papan klip bisa menyimpan hasil yang Anda salin.'},
-    sdk:{title:'Penyaring untuk aplikasi Anda',version:'JavaScript · Python 3.9+ dengan Node.js 22+ · v0.8.0',file:'redaksi-sdk.zip',download:'Unduh SDK',
+    sdk:{title:'Penyaring untuk aplikasi Anda',version:'JavaScript · Python 3.9+ dengan Node.js 22+ · v0.9.0',file:'redaksi-sdk.zip',download:'Unduh SDK',
       what:'Tambahkan penyaringan lokal ke formulir website, backend JavaScript, atau program Python. Tanpa WordPress atau API key.',
       steps:['Ekstrak ZIP. Buka README.md untuk menjalankan contoh formulir.','Pilih contoh bahasa di bawah. Jalankan penyaring sebelum pesan masuk ke log, riwayat atau model.','Hentikan pengiriman saat status blocked atau terjadi kesalahan. Tinjau teks hasil sebelum menggunakannya.'],
       hint:'Ubah pesan untuk melihat struktur hasil penyaringan. Pesan yang ditahan menghasilkan teks kosong.',
       limit:'Penyaringan di browser dapat dilewati oleh klien. Periksa kembali di backend. Jangan simpan kunci penyedia di halaman web.'},
-    web:{title:'Draf privat di browser',version:'Chrome dan Edge desktop · v0.8.0',file:'redaksi-extension.zip',download:'Unduh ekstensi ZIP',
-      what:'Tulis di jendela ekstensi dan pilih aturan. Masukkan hasil ke ChatGPT atau Gemini Web, atau salin ke aplikasi lain.',
-      steps:['Ekstrak ZIP, lalu buka halaman Ekstensi di browser.','Aktifkan Mode pengembang dan pilih Load unpacked. Pilih folder yang berisi manifest.json.','Buka chatgpt.com atau gemini.google.com. Klik ikon Redaksi-ID dan pilih Isi contoh.'],
-      hint:'Ubah contoh untuk melihat teks yang bisa Anda masukkan ke kolom chat.',
-      limit:'Teks yang langsung diketik di situs, lampiran, dan balasan berada di luar jangkauan ekstensi. Periksa hasil sebelum menyalin.'},
+    web:{title:'Blok teks, klik kanan, samarkan',version:'Chrome dan Edge desktop · v0.9.0',file:'redaksi-extension.zip',download:'Unduh ekstensi ZIP',
+      what:'Blok teks di halaman mana pun, lalu salin versi samarannya atau ganti langsung di kolom yang sedang diketik.',
+      steps:['Ekstrak ZIP, lalu buka halaman Ekstensi di browser.','Aktifkan Mode pengembang dan pilih Load unpacked. Pilih folder yang berisi manifest.json.','Blok teks fiktif di sebuah halaman, klik kanan, lalu pilih Samarkan data pribadi. Pintasannya Alt+Shift+S.'],
+      hint:'Ubah contoh untuk melihat hasil samarannya.',
+      limit:'Hanya teks yang Anda blok yang diperiksa. Lampiran dan balasan berada di luar jangkauan ekstensi. Periksa hasil sebelum menyalin.'},
     agent:{title:'Middleware dan MCP',version,file:kit,download,
       what:'Gunakan middleware sebelum model membaca pesan. Alat MCP dapat menyaring teks lokal atau mengirim hasil melalui gateway yang memiliki izin.',
       steps:['Ekstrak kit dan jalankan node smoke.mjs di terminal.','Salin entri mcp.example.json ke klien MCP. Sesuaikan jalur absolut menuju mcp.mjs.','Mulai dengan redact_text. Untuk send_protected, konfigurasikan token klien dan penyedia sesuai README.md.'],

@@ -9,6 +9,7 @@ import {spawnSync} from 'node:child_process';
 import {unzipSync} from 'fflate';
 import {JSDOM} from 'jsdom';
 import {screen,screenReply} from '../platform/middleware.mjs';
+import {accessPolicy} from '../platform/engine.mjs';
 const read=path=>readFileSync(path,'utf8');
 const tmp=mkdtempSync(join(tmpdir(),'redaksi06-'));
 after(()=>rmSync(tmp,{recursive:true,force:true}));
@@ -116,7 +117,9 @@ test('CLI stdin and exit status distinguish held text, malformed data and safe o
 });
 test('Extension ZIP uses the same detector and does not expand site permissions',async()=>{
   const manifest=JSON.parse(read(join(tmp,'manifest.json')));
-  assert.deepEqual(manifest.permissions,['activeTab','scripting']);assert(!manifest.host_permissions);
+  assert.deepEqual(manifest.permissions,['activeTab','contextMenus','scripting']);
+  assert(!manifest.host_permissions&&!manifest.optional_host_permissions&&!manifest.content_scripts);
+  for(const file of [manifest.background.service_worker,...Object.values(manifest.icons)])assert(extension[file]?.length>100,file);
   assert.deepEqual(Buffer.from(extension['engine.mjs']),readFileSync('platform/engine.mjs'));
   const w=new JSDOM(read(join(tmp,'popup.html'))).window;
   globalThis.document=w.document;
@@ -130,6 +133,40 @@ test('Extension ZIP uses the same detector and does not expand site permissions'
     q('policy').value='contact';q('policy').onchange();assert(q('copy').disabled&&q('insert').disabled);
     q('clear').click();assert.equal(q('input').value,'');
   }finally{delete globalThis.document;w.close();}
+});
+test('Text for the popup goes only to the tab it came from, once, and expires',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  const on={},hear=name=>({addListener:fn=>{on[name]=fn;}}),done=async()=>{};
+  globalThis.chrome={runtime:{id:'kami',onInstalled:hear('installed'),onMessage:hear('message')},contextMenus:{onClicked:hear('menu')},commands:{onCommand:hear('command')},
+    scripting:{executeScript:async()=>{throw Error('locked page');}},action:{openPopup:done,setBadgeText:done,setTitle:done}};
+  const ask=tabId=>{let got;on.message({ask:'waiting',tabId},{id:'kami'},x=>{got=x;});return got?.text;};
+  try{
+    await import(pathToFileURL(join(tmp,'background.mjs')));
+    const pick=async(id,text)=>{on.menu({menuItemId:'samarkan',frameId:0,selectionText:text},{id});for(let i=0;i<9;i++)await null;};
+    await pick(1,'teks tab satu');assert.equal(ask(2),undefined);assert.equal(ask(1),'teks tab satu');assert.equal(ask(1),undefined);
+    await pick(1,'satu');await pick(2,'dua');assert.equal(ask(1),'satu');assert.equal(ask(2),'dua');
+    await pick(1,'teks lama');t.mock.timers.tick(60001);assert.equal(ask(1),undefined);
+    on.message({ask:'waiting',tabId:1},{id:'lain'},()=>assert.fail('other extensions get nothing'));
+  }finally{delete globalThis.chrome;}
+});
+test('A late reply never replaces what the user already typed in the popup',async()=>{
+  const w=new JSDOM(read(join(tmp,'popup.html'))).window;let answer;
+  globalThis.document=w.document;globalThis.chrome={runtime:{sendMessage:()=>new Promise(done=>{answer=done;})},tabs:{query:async()=>[{id:1}]}};
+  try{
+    await import(pathToFileURL(join(tmp,'popup.mjs'))+'?late');await new Promise(setImmediate);
+    const input=w.document.getElementById('input');input.value='tulisan baru';input.dispatchEvent(new w.Event('input'));
+    answer({text:'teks dari halaman'});await new Promise(setImmediate);assert.equal(input.value,'tulisan baru');
+  }finally{delete globalThis.document;delete globalThis.chrome;w.close();}
+});
+test('Review pieces keep the original text and never return an original for held text',async()=>{
+  const {contextPrivacy}=await import('../platform/engine.mjs'),join=r=>r.parts.map(p=>p.text).join('');
+  for(const text of ['Halo, saya Budi Santoso. HP 0812-3456-7890 ya','Saya Rani Biru 👨‍👩‍👧 ½ porsi… \r\nHP 0812\u200b-3456-7890','ﬁle milik Siti Rahma','Besok kita belajar']){
+    const r=contextPrivacy.review(text);
+    assert.equal(join(r),text);assert.equal(r.status,r.parts.some(p=>p.token)?'masked':'unmatched');
+    assert.equal(r.parts.map(p=>p.token??p.text.normalize('NFKC').replace(/\p{Cf}/gu,'')).join(''),accessPolicy.screen(text).text);
+  }
+  for(const [text,status,reason] of [['Kode OTP: 000000','blocked','secret'],['{"nama":"Budi"}','blocked','format'],['a '.repeat(5000),'blocked','long'],[' ','empty',''],[null,'empty','']])
+    assert.deepEqual(contextPrivacy.review(text),{status,reason,parts:[]});
 });
 test('Integration links and web SDK examples switch with the selected platform',()=>{
   const w=new JSDOM(read('dist/index.html'),{url:'https://example.test/#integrasi',runScripts:'outside-only'}).window;

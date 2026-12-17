@@ -2,7 +2,7 @@
 
 [Kembali ke panduan pemula](README.md) · [Panduan interaktif](https://redaksi-id.windynarwhal128.chatgpt.site/#panduan)
 
-## Web, ekstensi dan SDK v0.8.0
+## Web, ekstensi dan SDK v0.9.0
 
 [Buka Ruang tulis](https://redaksi-id.windynarwhal128.chatgpt.site/tulis.html) di HP atau laptop. Ketik draf atau buka TXT atau Markdown. Gunakan **Samarkan pilihan** untuk menutupi bagian yang terlewat, periksa hasil, kemudian salin atau unduh sebagai TXT. Perubahan teks atau aturan membatalkan persetujuan sebelumnya. Draf tidak dikirim ke AI. Papan klip dan unduhan dapat menyimpan hasil.
 
@@ -12,7 +12,7 @@
 | Menulis tanpa koneksi | [Unduh ZIP offline](dist/redaksi-portabel.zip), ekstrak dan buka Redaksi-ID.html | Satu file HTML di browser, tanpa server |
 | Memasang di website atau aplikasi | [Contoh dan petunjuk SDK](portable/README.md) dan [ZIP SDK](dist/redaksi-sdk.zip) | ES module di browser atau Node.js 22+ |
 | Mengolah teks dari skrip | redaksi.py atau redaksi-cli.mjs di ZIP SDK | Python 3.9+ dengan Node.js 22+ atau CLI Node.js |
-| Mengisi editor ChatGPT atau Gemini Web | [Ekstensi](extension/README.md) | Chrome atau Edge desktop, melalui tindakan pengguna |
+| Menyamarkan teks yang diblok di halaman web | [Ekstensi](extension/README.md) | Chrome atau Edge desktop, melalui tindakan pengguna |
 
 Ruang tulis, ekstensi, SDK, dan kit Node.js memakai mesin hibrida yang sama. Aturan tambahan pada ruang tulis dan ekstensi menahan kontak (email dan nomor HP) atau data kesehatan (BPJS, nomor rekam medis dan diagnosis) jika terdeteksi. Pesan dengan pola rahasia akses tertentu ditahan pada semua pilihan. Teks yang diketik langsung ke aplikasi lain tetap di luar cakupan. Selalu periksa kembali nama dan format yang tidak diberi label.
 
@@ -39,7 +39,7 @@ Di [Ruang tulis](https://redaksi-id.windynarwhal128.chatgpt.site/tulis), pilih *
 
 ### Bukti eksperimen v0.7
 
-[Lab nama](https://redaksi-id.windynarwhal128.chatgpt.site/#privasi/nama) menampilkan 48 kalimat sintetis terpisah dari data latih. Masing-masing bahasa memuat 12 contoh nama dan 12 kontrol. Pembanding v0.6 tidak mendeteksi satu pun dari 24 nama tanpa label di set ini. Pada v0.7, model mengidentifikasi 16 nama dengan rentang tepat, melewatkan delapan, dan salah menandai dua nama layanan. Presisi 88,89%, recall 66,67%, F1 76,19%. Model regresi logistik biner dilatih memakai 576 contoh dari 72 pola dengan ciri konteks dan bentuk frasa. Tidak ada pelatihan dari draf pengguna. Uji terpisah ini memakai contoh buatan pengembang dan belum divalidasi secara eksternal.
+[Lab nama](https://redaksi-id.windynarwhal128.chatgpt.site/#privasi/nama) menampilkan 48 kalimat sintetis terpisah dari data latih. Masing-masing bahasa memuat 12 contoh nama dan 12 kontrol. Pembanding v0.6 tidak mendeteksi satu pun dari 24 nama tanpa label di set ini. Pada v0.7, model mengidentifikasi 16 nama dengan rentang tepat, melewatkan delapan, dan salah menandai dua nama layanan. Presisi 88,89%, recall 66,67%, F1 76,19%. Dengan aturan nama v0.9 di depan model yang sama, hasilnya 17 nama tepat, tujuh terlewat, dan dua salah tanda (presisi 89,47%, recall 70,83%, F1 79,07%). Model regresi logistik biner dilatih memakai 576 contoh dari 72 pola dengan ciri konteks dan bentuk frasa. Tidak ada pelatihan dari draf pengguna. Uji terpisah ini memakai contoh buatan pengembang dan belum divalidasi secara eksternal.
 
 Uji regresi 192 pesan yang sama dengan versi sebelumnya menghasilkan 192/192 kecocokan di setiap kebijakan. Delapan kesalahan lama berasal dari satu pola kalimat berulang. Jangan menyamakan skor uji regresi itu dengan akurasi dunia nyata. Lihat [hasil v0.7](research/results/context-070.json). Jalankan `node research/train_names.cjs --check` untuk memeriksa reproduksibilitas, `node tests/flow.mjs` untuk aliran pesan dan `node --test tests/session.mjs` untuk sesi dan deteksi nama setelah build.
 
@@ -100,19 +100,19 @@ Jalankan `npm run train` untuk membangun kembali model regresi logistik tiga kel
 
 Uji memakai kecocokan label dan rentang. Sebagian data dipakai selama pengembangan. Satu label perangkat dalam korpus konteks masih salah dan dua nomor pada korpus variasi masih menjadi positif palsu. Pertahankan hasil skripsi secara terpisah. Simulasi agen tidak memberikan otorisasi ke layanan nyata. Rahasia asli harus tetap di sisi server.
 
-## Redaksi-ID • Kit v0.8.0, ekstensi v0.8.0 dan plugin WordPress v0.2.0
+## Redaksi-ID • Kit v0.9.0, ekstensi v0.9.0 dan plugin WordPress v0.2.0
 
 [Buka halaman Integrasi](https://redaksi-id.windynarwhal128.chatgpt.site/#integrasi) untuk mencoba penyaringan dan simulasi izin dengan contoh fiktif. Pengujian di situs berlangsung lokal. Situs unduhan tidak menyimpan kunci dan tidak menyediakan API publik.
 
 | Pemakaian | Sumber dan panduan | Paket |
 |---|---|---|
 | WordPress | [Pengaturan dan cakupan](plugin/redaksi-id/readme.txt) | [Plugin v0.2.0](dist/redaksi-id.zip) |
-| ChatGPT dan Gemini Web | [Draf privat untuk Chrome dan Edge](extension/README.md) | [Ekstensi MV3](dist/redaksi-extension.zip) |
+| Halaman web apa pun, termasuk ChatGPT dan Gemini | [Bilah untuk Chrome dan Edge](extension/README.md) | [Ekstensi MV3](dist/redaksi-extension.zip) |
 | Agen AI | [Middleware dan MCP stdio](platform/README.md#mcp-melalui-stdio) | [Kit Node.js](dist/redaksi-kit.zip) |
 | Aplikasi lokal | [Proxy aplikasi di loopback](platform/README.md#mulai-dari-penyaringan-lokal) | [Kit Node.js](dist/redaksi-kit.zip) |
 | Backend web | [Gateway HTTPS dengan token klien](platform/README.md#api-gateway-untuk-backend-website) | [Kit Node.js](dist/redaksi-kit.zip) |
 
-Plugin WordPress tetap independen. Ekstensi hanya memproses teks yang ditulis di pop-up. Middleware menyaring teks sebelum model menerimanya. Alat MCP tidak dapat membatalkan paparan prompt yang sudah lebih dahulu dibaca model. Integrasi baru menerima teks biasa hingga 8.192 unit UTF-16, satu pesan per permintaan. Lampiran, riwayat, streaming, serta penerusan pemanggilan fungsi berada di luar cakupan. Filter berbasis pola bisa luput atau menahan teks biasa.
+Plugin WordPress tetap independen. Ekstensi hanya memproses teks yang diblok saat pengguna memanggil bilah (klik kanan atau pintasan) dan teks yang ditulis di pop-up. Middleware menyaring teks sebelum model menerimanya. Alat MCP tidak dapat membatalkan paparan prompt yang sudah lebih dahulu dibaca model. Integrasi baru menerima teks biasa hingga 8.192 unit UTF-16, satu pesan per permintaan. Lampiran, riwayat, streaming, serta penerusan pemanggilan fungsi berada di luar cakupan. Filter berbasis pola bisa luput atau menahan teks biasa.
 
 ### Keputusan akses agen
 

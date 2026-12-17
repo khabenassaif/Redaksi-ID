@@ -16,6 +16,12 @@ for(const [set,run] of [['unlabeled',t=>E.redact(t).masked],['people',t=>E.hybri
   for(const [input,want] of JSON.parse(fs.readFileSync(__dirname+'/'+set+'.json','utf8')))
     assert.equal(run(input),want,`engine ${set}: ${input}`);
 
+// Long runs of spaces are matched in linear time, up to the longest text the preview accepts.
+for(const start of ['Budi Santoso','Budi Santoso no','Budi Santoso WA','Salam','Saya Budi','untuk Budi','Nopol B 1234 Budi Santoso']){
+  const text=start+' '.repeat(19000)+'x',began=process.hrtime.bigint();E.hybridRedact(text);
+  const ms=Number(process.hrtime.bigint()-began)/1e6;assert.ok(ms<250,`"${start}" and 19,000 spaces took ${ms.toFixed(0)} ms`);
+}
+
 // 2. The field script never talks to the network.
 for(const api of ['fetch(','XMLHttpRequest','sendBeacon','WebSocket','EventSource','.src=','innerHTML'])
   assert.ok(!preview.includes(api),'preview.js must not use '+api);

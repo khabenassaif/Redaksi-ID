@@ -48,3 +48,21 @@ insert.onclick=async()=>{
   }catch{note.textContent='Tab tidak tersedia. Gunakan Salin hasil.';}
 };
 draw();
+// Opened by the menu or the shortcut on a page that does not accept the bar: take over the selected text, once.
+let touched=false;
+for(const type of ['input','click'])document.addEventListener(type,()=>{touched=true;},{capture:true,once:true});
+takeOver().catch(()=>{});
+async function takeOver(){
+  const [tab]=await globalThis.chrome?.tabs?.query({active:true,currentWindow:true})||[];
+  const waiting=tab&&await chrome.runtime.sendMessage({ask:'waiting',tabId:tab.id});
+  if(!waiting||touched)return;
+  get('tip').textContent=waiting.text?'Bilah tidak bisa tampil di halaman ini, jadi teksnya dibuka di sini.':'Bilah tidak bisa tampil di halaman ini. Tempel teksnya di bawah.';
+  if(waiting.text){input.value=waiting.text;draw();}
+  input.focus();
+}
+showShortcut();
+async function showShortcut(){
+  const command=(await globalThis.chrome?.commands?.getAll?.().catch(()=>[]))?.find(c=>c.name==='samarkan');
+  const key=document.querySelector('#tip kbd');
+  if(command&&key)key.textContent=command.shortcut||'pintasan di chrome://extensions/shortcuts';
+}

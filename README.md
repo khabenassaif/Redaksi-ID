@@ -72,7 +72,7 @@ Ruang tulis memproses draf di tab browser Anda. Alat ini tidak membaca percakapa
 
 Jangan masukkan kata sandi, kode masuk sekali pakai, kunci API, atau data pribadi asli untuk mencoba. Penyaring masih bisa melewatkan nama dan petunjuk yang membuat seseorang mudah dikenali, atau menyamarkan kata yang sebenarnya boleh terlihat.
 
-Dalam [uji nama pada 48 kalimat buatan](https://redaksi-id.windynarwhal128.chatgpt.site/#privasi/nama), alat ini menemukan 16 dari 24 nama. Delapan nama terlewat dan dua nama layanan ikut tersamarkan. Hasil uji ini belum menggambarkan semua percakapan nyata.
+Dalam [uji nama pada 48 kalimat buatan](https://redaksi-id.windynarwhal128.chatgpt.site/#privasi/nama), alat ini menemukan 17 dari 24 nama. Tujuh nama terlewat dan dua nama layanan ikut tersamarkan. Hasil uji ini belum menggambarkan semua percakapan nyata.
 
 Jejak percakapan mencatat jenis petunjuk, jumlah pesan dan batas waktu di tab ini. Jejak dihapus setelah 15 menit sejak pencatatan terakhir, ketika halaman ditinggalkan, atau saat Anda mereset sesi. Peringatan tiga jenis petunjuk hanya membantu Anda meninjau ulang pesan.
 
@@ -80,11 +80,11 @@ Jejak percakapan mencatat jenis petunjuk, jumlah pesan dan batas waktu di tab in
 
 | Kebutuhan | Panduan |
 | --- | --- |
-| Mengisi kolom ChatGPT atau Gemini Web lewat tambahan browser | [Ekstensi Chrome dan Edge](extension/README.md) |
+| Menyamarkan teks yang diblok di halaman web mana pun, termasuk ChatGPT dan Gemini | [Ekstensi Chrome dan Edge](extension/README.md) |
 | Memasang di situs WordPress | [Petunjuk pemasangan](https://redaksi-id.windynarwhal128.chatgpt.site/#instalasi) dan [cakupan plugin](TEKNIS.md#cakupan-v020) |
 | Menambahkan penyaringan ke aplikasi | [Contoh JavaScript, Python dan baris perintah](portable/README.md) |
 | Menghubungkan agen AI atau server aplikasi | [Kit Node.js, gateway dan MCP](platform/README.md) |
 | Memahami pengujian dan batasannya | [Protokol penelitian](research/README.md) dan [dokumentasi teknis](TEKNIS.md) |
 | Menjalankan proyek dari kode sumber | [Menjalankan versi web](TEKNIS.md#menjalankan-versi-web) |
 
-Web, ekstensi dan paket pengembang v0.8.0 · Plugin WordPress v0.2.0 · [Sumber dan lisensi](TEKNIS.md#sumber-dan-lisensi)
+Web, ekstensi dan paket pengembang v0.9.0 · Plugin WordPress v0.2.0 · [Sumber dan lisensi](TEKNIS.md#sumber-dan-lisensi)
