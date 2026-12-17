@@ -1,9 +1,42 @@
 {
   "manifest_version": 3,
-  "name": "Redaksi-ID — Draf privat",
-  "description": "Saring draf lokal dan salin hasil ke aplikasi lain. Pengisian kolom tersedia di ChatGPT dan Gemini Web tanpa pengiriman otomatis.",
+  "name": "Redaksi-ID: samarkan data pribadi",
+  "description": "Blok teks di halaman mana pun, klik kanan, lalu samarkan nama, NIK, HP, dan data pribadi Indonesia lain. Diproses di perangkat Anda.",
   "version": "0.9.0",
-  "permissions": ["activeTab", "scripting"],
-  "action": {"default_title": "Redaksi-ID", "default_popup": "popup.html"},
-  "content_security_policy": {"extension_pages": "default-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"}
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "activeTab",
+    "contextMenus",
+    "scripting"
+  ],
+  "icons": {
+    "16": "icon-16.png",
+    "32": "icon-32.png",
+    "48": "icon-48.png",
+    "128": "icon-128.png"
+  },
+  "background": {
+    "service_worker": "background.mjs",
+    "type": "module"
+  },
+  "commands": {
+    "samarkan": {
+      "suggested_key": {
+        "default": "Alt+Shift+S"
+      },
+      "description": "Samarkan teks yang diblok"
+    }
+  },
+  "action": {
+    "default_title": "Redaksi-ID",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icon-16.png",
+      "32": "icon-32.png",
+      "48": "icon-48.png"
+    }
+  },
+  "content_security_policy": {
+    "extension_pages": "default-src 'self'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
+  }
 }

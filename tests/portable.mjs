@@ -9,6 +9,7 @@ import {spawnSync} from 'node:child_process';
 import {unzipSync} from 'fflate';
 import {JSDOM} from 'jsdom';
 import {screen,screenReply} from '../platform/middleware.mjs';
+import {accessPolicy} from '../platform/engine.mjs';
 const read=path=>readFileSync(path,'utf8');
 const tmp=mkdtempSync(join(tmpdir(),'redaksi06-'));
 after(()=>rmSync(tmp,{recursive:true,force:true}));
@@ -116,7 +117,9 @@ test('CLI stdin and exit status distinguish held text, malformed data and safe o
 });
 test('Extension ZIP uses the same detector and does not expand site permissions',async()=>{
   const manifest=JSON.parse(read(join(tmp,'manifest.json')));
-  assert.deepEqual(manifest.permissions,['activeTab','scripting']);assert(!manifest.host_permissions);
+  assert.deepEqual(manifest.permissions,['activeTab','contextMenus','scripting']);
+  assert(!manifest.host_permissions&&!manifest.optional_host_permissions&&!manifest.content_scripts);
+  for(const file of [manifest.background.service_worker,...Object.values(manifest.icons)])assert(extension[file]?.length>100,file);
   assert.deepEqual(Buffer.from(extension['engine.mjs']),readFileSync('platform/engine.mjs'));
   const w=new JSDOM(read(join(tmp,'popup.html'))).window;
   globalThis.document=w.document;
@@ -130,6 +133,16 @@ test('Extension ZIP uses the same detector and does not expand site permissions'
     q('policy').value='contact';q('policy').onchange();assert(q('copy').disabled&&q('insert').disabled);
     q('clear').click();assert.equal(q('input').value,'');
   }finally{delete globalThis.document;w.close();}
+});
+test('Review pieces keep the original text and never return an original for held text',async()=>{
+  const {contextPrivacy}=await import('../platform/engine.mjs'),join=r=>r.parts.map(p=>p.text).join('');
+  for(const text of ['Halo, saya Budi Santoso. HP 0812-3456-7890 ya','Saya Rani Biru 👨‍👩‍👧 ½ porsi… \r\nHP 0812\u200b-3456-7890','ﬁle milik Siti Rahma','Besok kita belajar']){
+    const r=contextPrivacy.review(text);
+    assert.equal(join(r),text);assert.equal(r.status,r.parts.some(p=>p.token)?'masked':'unmatched');
+    assert.equal(r.parts.map(p=>p.token??p.text.normalize('NFKC').replace(/\p{Cf}/gu,'')).join(''),accessPolicy.screen(text).text);
+  }
+  for(const [text,status,reason] of [['Kode OTP: 000000','blocked','secret'],['{"nama":"Budi"}','blocked','format'],['a '.repeat(5000),'blocked','long'],[' ','empty',''],[null,'empty','']])
+    assert.deepEqual(contextPrivacy.review(text),{status,reason,parts:[]});
 });
 test('Integration links and web SDK examples switch with the selected platform',()=>{
   const w=new JSDOM(read('dist/index.html'),{url:'https://example.test/#integrasi',runScripts:'outside-only'}).window;

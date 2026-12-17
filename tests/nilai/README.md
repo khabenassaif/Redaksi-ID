@@ -52,4 +52,29 @@ Penyetelan aturan memakai `tests/people.json`, bukan berkas ini.
 40. Bilah muncul kurang dari 500 ms untuk teks 8.000 karakter.
 
 ## Catatan perubahan soal
-Belum ada.
+- Nomor 11 diperketat. Dua paragraf di editor seperti ProseMirror (dipakai ChatGPT) dan Quill (dipakai Gemini) mendapat baris kosong tambahan setelah diganti, dan 40 uji awal tidak menangkapnya. Sekarang ikut diuji.
+- Nomor 24: skrip ujinya diperbaiki supaya murni memakai keyboard. Kriterianya tetap.
+
+- Popup ekstensi tidak termasuk 40 uji ini. Petunjuk baru sempat mendorong tombol "Masukkan ke chat" ke bawah batas 600 px, dan itu baru terlihat dari gambar. Pilihan yang jarang dipakai sekarang dilipat.
+- Putaran pertama aturan nama lulus 60/60, tetapi tes lama menangkap salah samar pada label seperti "Nomor Induk Mahasiswa: ...". Kalimat sejenis masuk ke `tests/people.json`.
+
+## Hasil 17 Desember 2026
+| Bagian | Lulus |
+|---|---|
+| A. Nama dalam kalimat | 60/60 (sebelum perubahan: 37/60) |
+| B. Bilah di Chrome | 40/40 |
+| Skor | 10 dari 10 |
+
+Skor itu memakai soal buatan sendiri. Ukuran yang lebih keras memakai data berlabel dari pihak lain (NERGrit lewat IndoNLU, tidak disertakan di sini):
+
+| Ukuran | Sebelum | Sesudah |
+|---|---|---|
+| 855 nama orang dalam pola perkenalan ("Saya ... mau pesan") | 24,9% tersamar | 98,2% |
+| Nama sebelum NIM atau HP, dan di bawah salam penutup | 0% | 98,2% |
+| Nama setelah "untuk", "buat", "milik" | 0% | 98,0% |
+| Nama setelah "dari" dan "dengan" | 0% | 23,5% |
+| 1.308 tempat dan organisasi setelah "untuk", "buat", "milik" dibiarkan terbaca | 100% | 76,2% |
+| Teks berita yang belum pernah dipakai (209 kalimat): salah samar | 11 | 12 |
+| Teks berita yang sama: nama orang yang tersamar, dari 207 | 13 | 18 |
+
+Artinya, nama setelah "dari" atau "dengan" sering lolos jika bukan nama yang umum, dan sekitar seperempat nama tempat atau organisasi ikut tersamar setelah "untuk". Keduanya bisa diperbaiki dengan satu klik di bilah.
