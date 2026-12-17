@@ -269,6 +269,11 @@ def _(p, sw, c):
     bar = go(p, SITE); rich(p, '<p>Halo, saya <b>Budi Santoso</b>.</p><p>Tolong balas.</p>'); call(bar)
     p.evaluate('()=>document.addEventListener("selectionchange",()=>{const n=e.querySelector("b").firstChild;if(String(getSelection())==="Budi Santoso")n.replaceData(0,4,"Tuti")})'); bar.press('Ganti di sini'); time.sleep(.6)
     assert 'Tuti Santoso' in p.evaluate('e.textContent') and bar.text('h2') != 'Teks sudah diganti', p.evaluate('e.innerHTML')
+    # An invisible character shifts every position after it.
+    bar = go(p, SITE); rich(p, '<b>alpha beta gamma</b>'); call(bar)
+    for w in ('alpha', 'gamma'): bar.click('[...this.querySelectorAll(".text button")].find(b=>b.textContent===' + json.dumps(w) + ')')
+    p.evaluate('()=>e.addEventListener("input",()=>e.querySelector("b").prepend("\\u200B"),{once:true})'); bar.press('Ganti di sini'); time.sleep(.7)
+    assert 'alpha beta [DATA_2]' in p.evaluate('e.textContent') and bar.text('h2') != 'Teks sudah diganti', p.evaluate('e.innerHTML')
 
 only = [int(x) for x in os.environ.get('ONLY', '').split(',') if x]; passed, failed = [], []
 profile = tempfile.mkdtemp()
