@@ -301,7 +301,7 @@ function dashboard(): void {
     $services = ['api.openai.com' => 'OpenAI', 'api.anthropic.com' => 'Anthropic', 'generativelanguage.googleapis.com' => 'Google Gemini'];
     $streaming = Plugin::ai_engine_streaming();
     $direct = Plugin::direct_chatbot();
-    // "On" is only said once a message has passed through. A missing row proves nothing by itself: the chatbot may
+    // "On" is only said once something has been hidden in a message. A missing row proves nothing by itself: the chatbot may
     // bypass WordPress, use an unregistered service, or the log may have failed, so the text says "may".
     $seen = Plugin::seen();
     // With AI Puffer as the only known chatbot a test message would never arrive, so it is not asked for.
@@ -344,8 +344,8 @@ function dashboard(): void {
                 </form>
             <?php });
             elseif ($streaming === false) step('done', __('Streaming in AI Engine is off', 'redaksi-id'), __('Messages can be checked before they are sent.', 'redaksi-id'));
-            if ($seen) step('done', __('A chatbot message has been checked', 'redaksi-id'), __('It is listed under Recent activity.', 'redaksi-id'));
-            else step('todo', __('Send a test message in your chatbot', 'redaksi-id'), __('Use made-up data. This step is ticked once the message has been checked. If it stays open, that chatbot may not be protected.', 'redaksi-id'));
+            if ($seen) step('done', __('Personal data in a message has been hidden', 'redaksi-id'), __('It is listed under Recent activity.', 'redaksi-id'));
+            else step('todo', __('Send a test message in your chatbot', 'redaksi-id'), __('For example: HP: 0812-3456-7890. This step is ticked once the number has been hidden. If it stays open, that chatbot may not be protected.', 'redaksi-id'));
             ?>
         </ol>
         <?php else: ?>
@@ -359,7 +359,7 @@ function dashboard(): void {
             ?></h2>
             <p><?php
                 if (!$protects) esc_html_e('Personal data is only counted. The AI service still receives the original messages.', 'redaksi-id');
-                elseif (!$seen) esc_html_e('No chatbot message has been checked yet.', 'redaksi-id');
+                elseif (!$seen) esc_html_e('No personal data has been hidden yet.', 'redaksi-id');
                 else echo esc_html(sprintf(
                     /* translators: 1: "Personal data was hidden 9 times", 2: "1 message was held back", 3: number of days */
                     __('%1$s and %2$s in the last %3$d days.', 'redaksi-id'),
@@ -378,7 +378,9 @@ function dashboard(): void {
         <?php if ($direct): ?>
         <div class="notice notice-warning inline"><p><strong><?php esc_html_e('AI Puffer chatbots are not protected.', 'redaksi-id'); ?></strong> <?php esc_html_e('They send messages straight to the AI service without going through WordPress, so Redaksi-ID cannot hide anything in them. Use a chatbot that sends through WordPress, such as AI Engine.', 'redaksi-id'); ?></p></div>
         <?php endif; ?>
-        <?php if ($blocked && !$streaming): ?>
+        <?php // The checklist already explains refused streaming while AI Engine streams; refused function calls need their own fix.
+        if ($streaming) $blocked = Plugin::blocked_recent(true);
+        if ($blocked): ?>
         <div class="notice notice-warning inline"><p><?php echo esc_html(sprintf(
             /* translators: %d: number of refused requests */
             _n('%d request in the last 24 hours was refused because of streaming or function calls. Visitors see a message that the chatbot is not set up. Turn off streaming and external functions in the chatbot plugin settings.', '%d requests in the last 24 hours were refused because of streaming or function calls. Visitors see a message that the chatbot is not set up. Turn off streaming and external functions in the chatbot plugin settings.', $blocked, 'redaksi-id'), $blocked)); ?></p></div>

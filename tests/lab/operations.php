@@ -29,7 +29,7 @@ try {
     delete_option('redaksi_id_unlisted');
     $wpdb->query("DELETE FROM $table");
     // A message that passed, so the page is past its setup checklist (tests/lab/setup.php covers that).
-    $wpdb->insert($table, ['waktu' => gmdate('Y-m-d H:i:s'), 'host' => 'api.openai.com', 'mode' => 'redaksi', 'event' => 'request', 'counts' => '{}', 'reason' => '']);
+    $wpdb->insert($table, ['waktu' => gmdate('Y-m-d H:i:s'), 'host' => 'api.openai.com', 'mode' => 'redaksi', 'event' => 'request', 'counts' => '{"HP":1}', 'reason' => '']);
     unset($GLOBALS['mwai_core']);
     remove_shortcode('aipkit_chatbot');
     wp_set_current_user(1);

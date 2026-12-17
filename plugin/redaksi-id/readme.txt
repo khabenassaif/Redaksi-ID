@@ -103,7 +103,7 @@ The REST route `POST /wp-json/redaksi-id/v1/redact` with a `text` field returns 
 1. Upload redaksi-id.zip in Plugins > Add New > Upload Plugin, then install and activate it on a single site.
 2. Open Settings > Redaksi-ID. Personal data is hidden from the start; the page lists the steps that are left.
 3. Turn off streaming: with AI Engine, use the button on that page. In other chatbot plugins, turn off streaming and external functions in their own settings.
-4. Send a test message with fictional data in your chatbot. The last step is ticked once the message has been checked. If it stays open, that chatbot may not be protected.
+4. Send a test message with fictional data in your chatbot, for example HP: 0812-3456-7890. The last step is ticked once the number has been hidden. If it stays open, that chatbot may not be protected. Test each chatbot if you have more than one.
 5. Optional: under Other settings, open "Notice near your chatbot", adjust the text and place the [redaksi_id_notice] shortcode near your AI form.
 
 == Frequently Asked Questions ==
@@ -174,7 +174,7 @@ Adds detection of unlabelled accounts, addresses and names, refusal reasons, war
 == Changelog ==
 
 = 0.7.0 =
-* Settings page: opens with the steps that are left and ticks them by itself, then shows only the protection status ("on" only after a message has been checked) and what was hidden in the last 30 days. Everything else is folded. Works on phones.
+* Settings page: opens with the steps that are left and ticks them by itself, then shows only the protection status ("on" only after personal data has been hidden in a message) and what was hidden in the last 30 days. Everything else is folded. Works on phones.
 * One main switch that saves at once replaces the choice between Redaction and Monitor. Switching off and on again keeps the other settings.
 * AI Engine starts with streaming on, and every message is refused until it is off. The page now says so from the start, with a button that turns it off.
 * Correction: AI Puffer chatbots were listed as supported but are not protected, because they send messages without going through WordPress. The settings page now warns about this, and the visitor note no longer appears in them.

@@ -110,20 +110,24 @@ final class Plugin {
     /**
      * Requests refused in the last 24 hours because the AI plugin streams or declares functions.
      * Refused streaming from before the button turned streaming off is solved and no longer counts.
+     * With $tools_only, refused streaming is left out altogether.
      */
-    public static function blocked_recent(): int {
+    public static function blocked_recent(bool $tools_only = false): int {
         global $wpdb;
         $table = $wpdb->prefix.'redaksi_id_log';
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the count changes with every logged request; a cached value would hide new refusals.
         return (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE event = 'input_guard' AND waktu > %s
-            AND (reason = 'tools' OR (reason = 'stream' AND id > COALESCE((SELECT MAX(id) FROM %i WHERE event = 'stream_off'), 0)))",
-            $table, gmdate('Y-m-d H:i:s', time() - DAY_IN_SECONDS), $table));
+            AND (reason = 'tools' OR (%d = 0 AND reason = 'stream' AND id > COALESCE((SELECT MAX(id) FROM %i WHERE event = 'stream_off'), 0)))",
+            $table, gmdate('Y-m-d H:i:s', time() - DAY_IN_SECONDS), (int) $tools_only, $table));
     }
-    /** Whether a message has passed through Redaction since the oldest log row. Until then nothing shows that a chatbot is covered. */
+    /**
+     * Whether Redaction has hidden something in a request since the oldest log row. Until then nothing shows that a
+     * chatbot is covered: requests without personal data can also come from other features of the AI plugin.
+     */
     public static function seen(): bool {
         global $wpdb;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's own log, shown as it is now.
-        return (bool) $wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE event = 'request' AND mode = 'redaksi' LIMIT 1", $wpdb->prefix.'redaksi_id_log'));
+        return (bool) $wpdb->get_var($wpdb->prepare("SELECT id FROM %i WHERE event = 'request' AND mode = 'redaksi' AND counts NOT IN ('{}', '[]', '') LIMIT 1", $wpdb->prefix.'redaksi_id_log'));
     }
     /** AI Engine's streaming setting, or null when AI Engine is not active. AI Engine starts with it on. */
     public static function ai_engine_streaming(): ?bool {

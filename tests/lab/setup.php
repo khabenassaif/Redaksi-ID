@@ -72,6 +72,12 @@ try {
     // 2. AI Engine starts with streaming on, and every message is refused then: said before a visitor runs into it.
     $GLOBALS['mwai_core'] = $engine = new Fake_AI_Engine();
     $html = $page();
+    // Function calls are a separate problem, so their warning stays next to the streaming step; refused streaming does not repeat it.
+    $add('input_guard', 'stream');
+    ok('refused.streaming_said_once', !str_contains($page(), 'in the last 24 hours was refused'));
+    $add('input_guard', 'tools');
+    ok('refused.tools_still_said', str_contains($page(), '1 request in the last 24 hours was refused'));
+    $wpdb->query("DELETE FROM $table WHERE event='input_guard'");
     ok('steps.streaming_on', $steps($html) === ['done', 'warn', 'todo'] && str_contains($html, '2 steps left') && str_contains($html, 'value="redaksi_id_stream_off"') && str_contains($html, 'Turn off streaming'));
     ok('badge.streaming', str_contains($badge(), 'count-1'));
 
@@ -113,7 +119,12 @@ try {
     wp_remote_get('https://api.openai.com/v1/models');
     ok('seen.not_by_model_list', (int) $wpdb->get_var("SELECT COUNT(*) FROM $table") === $rows && !Plugin::seen());
     $add('request', '', 'monitor');
+    $wpdb->insert($table, ['waktu' => gmdate('Y-m-d H:i:s'), 'host' => 'api.openai.com', 'mode' => 'monitor', 'event' => 'request', 'counts' => '{"HP":1}', 'reason' => '']);
     ok('seen.not_by_monitor', !Plugin::seen());
+    // A request in which nothing was hidden, for example from another feature or logged before 0.7.0, proves nothing.
+    $add('request');
+    wp_remote_post('https://api.openai.com/v1/chat/completions', ['body' => wp_json_encode(['messages' => [['role' => 'user', 'content' => 'Halo']]])]);
+    ok('seen.not_without_data', !Plugin::seen() && $steps($page()) === ['done', 'done', 'todo'] && str_contains($page(), 'HP: 0812-3456-7890'));
     wp_remote_post('https://api.openai.com/v1/chat/completions', ['body' => wp_json_encode(['messages' => [['role' => 'user', 'content' => 'HP: 0812-3456-7890']]])]);
     $html = $page();
     ok('seen.by_message', Plugin::seen() && $steps($html) === [] && str_contains($html, 'Protection is on') && str_contains($html, 'rid-status-on'));
