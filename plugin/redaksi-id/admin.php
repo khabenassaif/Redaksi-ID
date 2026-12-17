@@ -379,7 +379,7 @@ function dashboard(): void {
         <div class="notice notice-warning inline"><p><strong><?php esc_html_e('AI Puffer chatbots are not protected.', 'redaksi-id'); ?></strong> <?php esc_html_e('They send messages straight to the AI service without going through WordPress, so Redaksi-ID cannot hide anything in them. Use a chatbot that sends through WordPress, such as AI Engine.', 'redaksi-id'); ?></p></div>
         <?php endif; ?>
         <?php // The checklist already explains refused streaming while AI Engine streams; refused function calls need their own fix.
-        if ($streaming) $blocked = Plugin::blocked_recent(true);
+        if ($streaming && $state === 'setup') $blocked = Plugin::blocked_recent(true);
         if ($blocked): ?>
         <div class="notice notice-warning inline"><p><?php echo esc_html(sprintf(
             /* translators: %d: number of refused requests */

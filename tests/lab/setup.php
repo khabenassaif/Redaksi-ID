@@ -77,7 +77,12 @@ try {
     ok('refused.streaming_said_once', !str_contains($page(), 'in the last 24 hours was refused'));
     $add('input_guard', 'tools');
     ok('refused.tools_still_said', str_contains($page(), '1 request in the last 24 hours was refused'));
-    $wpdb->query("DELETE FROM $table WHERE event='input_guard'");
+    // With protection off there is no checklist, so the menu count needs its explanation on the page.
+    $wpdb->query("DELETE FROM $table WHERE reason='tools'");
+    $switch('0');
+    ok('refused.said_without_checklist', str_contains($badge(), 'count-1') && str_contains($page(), '1 request in the last 24 hours was refused'));
+    $switch('1');
+    $wpdb->query("DELETE FROM $table WHERE event IN ('input_guard','mode')");
     ok('steps.streaming_on', $steps($html) === ['done', 'warn', 'todo'] && str_contains($html, '2 steps left') && str_contains($html, 'value="redaksi_id_stream_off"') && str_contains($html, 'Turn off streaming'));
     ok('badge.streaming', str_contains($badge(), 'count-1'));
 
