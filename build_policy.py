@@ -131,7 +131,9 @@ thing = listed("""Universitas University Institut Institute Politeknik Sekolah S
  National Televisi Television TV Radio News Network Records Entertainment Pictures Album Lagu Film Seri Tour Cup FC FK PSS Manchester United River Lake
  Street Avenue Road War World Resep Menu Paket Promo Diskon Produk Jasa Aplikasi Sistem Website Web Server Email Password Akun Profil Kartu KTP SIM KK
  NPWP BPJS PIN Umum Khusus Kedua Ketiga Semua Setiap Para Kami Kita Mereka Ayah Bunda Ibu Bapak Gua Goa Kepulauan Telaga Selat Tugu Benteng Perguruan
- Abbey County Bridge Park Beach Island Kong Lumpur Dhabi Lanka Penida Bajo Ampat Trawangan Toraja Priok Pinang Baru""")
+ Abbey County Bridge Park Beach Island Kong Lumpur Dhabi Lanka Penida Bajo Ampat Trawangan Toraja Priok Pinang Baru
+ Induk Mahasiswa Siswa Rekening Virtual Account Rekam Medis Medical Record Keluarga Telepon Telp Handphone Ponsel Mobile Phone Contact Kontak Darurat Alamat Nama Name Tanggal Lahir Paspor Passport Number Pokok Wajib
+ Pajak Penduduk Kependudukan Identitas Identity Pelajar Student Card Kredit Debit Saldo Tagihan Faktur Invoice Nota Kode Order Booking Tiket Resi Plat Kendaraan Polisi HP WA NIK NIM NISN NIP NIDN NUPTK KTM EMAIL RM VA TTL DOB JKN KIS STNK BPKB ATM IMEI ID URL PDF API Nopol TNKB Plate License Licence Rek Norek No Lantai Blok Kamar""")
 # These only name a thing when they come first: "Tanjung Priok" is a port, "Rizal Tanjung" is a person.
 leading = listed("""Air Bandar Bukit Candi Claude Danau Desa Dusun East Gunung Kedung Laut Line Los Merdeka New North Nusa Pantai Pulau Puncak Pura Raja Ratu Real Saint
  San Santa South Sultan Tanjung Teluk Tim Waduk West Kuala Labuan Gili Banda Hong Abu Tana Srilanka Pangkal""")
@@ -175,7 +177,9 @@ associate = (r"(?:[Bb]os|[Dd]osen|[Gg]uru|[Pp]embimbing|"
   r"[Mm]urid|[Kk]lien|[Pp]asien|[Nn]enek|[Kk]akek|[Pp]aman|[Bb]ibi|[Kk]eponakan|[Mm]ertua|[Ii]par|[Cc]ucu|[Ss]audara|[Mm]anajer|[Aa]sisten|[Kk]aryawan|[Pp]elanggan)")
 closing = r"(?:[Hh]ormat (?:saya|kami)|[Ss]alam(?: hormat| hangat| kenal)?|[Tt]erima ?kasih|[Mm]akasih|[Tt]ertanda|[Tt]td\.?|(?:[Bb]est |[Kk]ind |[Ww]arm )?[Rr]egards|[Ss]incerely)"
 tokens = r"\[(?:NIM|NISN|NIK|KK|HP|EMAIL|LAHIR|SIM|PASPOR|BPJS|RM|REKENING|VA|NPWP)_\d+\]"
-greeting = r"(?:(?:Halo|Hai|Hi|Dear|Salam|Selamat|Pagi|Siang|Sore|Malam|Terima|Kasih|Kontak|Hubungi|Telepon|Telp|Email|Kirim|Kepada|Nomor|Atas|Untuk|Dari|Peserta|Penerima|Pengirim|Pemesan|Ketua|Wakil|Bendahara|Sekretaris|Koordinator|Info|Data|Catatan|Mohon|Tolong)[ \t]+){0,3}"
+greeting = r"(?:(?:Halo|Hai|Hi|Dear|Salam|Selamat|Pagi|Siang|Sore|Malam|Terima|Kasih|Kontak|Hubungi|Telepon|Telp|Email|Kirim|Kepada|Nomor|Atas|Untuk|Dari|Peserta|Penerima|Pengirim|Pemesan|Ketua|Wakil|Bendahara|Sekretaris|Koordinator|Info|Data|Catatan|Mohon|Tolong|WA|HP|Nopol|Plat(?:[ \t]+\p{Lu}{1,2})?)[ \t]+){0,3}"
+# A vehicle plate, whole or partly written, must not hide the name behind it.
+plate = r"\[PLAT_\d+\][ \t]+|(?<![\p{L}\p{N}_])(?<![Bb]lok )(?<![Gg]edung )\p{Lu}[ \t]+|(?<![\p{L}\p{N}_])[Pp]late?[ \t]+\p{Lu}{1,2}[ \t]\d{1,4}[ \t]+"
 people = [
  # 1. Strong cues: introductions, relations, honorifics and "a.n."
  r'((?<![\p{L}\p{N}_])(?:[Ss]aya dipanggil|[Pp]anggil (?:saya|aku)|[Mm]ereka memanggil saya|[Bb]ernama|'+relation+r'(?:[ \t]+(?:saya|aku|kami|kita)|ku)|[Pp]erkenalkan,?[ \t]+(?:saya|aku|nama saya)|[Aa]tas nama|a\.[ \t]?n\.|a/n|Yth\.?|[Bb]apak|[Ii]bu|[Pp]ak|[Bb]u|[Ss]dr[ai]?\.|[Ss]audar[ai]|[Mm]as|[Mm]bak|[Kk]ak|[Tt]ante|dr\.|Dr\.|Drs\.|Dra\.|drg\.|Ir\.|Prof\.|Hj?\.|KH\.|Ust(?:adz|adzah)?\.?)[ \t]+)'+notname+'('+name+')',
@@ -185,7 +189,7 @@ people = [
  # 3. The same in lower case, only when it starts with a common name word.
  '('+speaker+')('+lower+r'(?:[ \t]+'+lower_any+r'){0,3})(?![\p{L}\p{N}_@-])'+after,
  # 4. A full name right before personal data: "Putri Ayu, NIM [NIM_1]".
- r"((?:^|[\n.,;:!?()\x22“–-][ \t]*|(?<![\p{L}\p{N}_])\p{Ll}[\p{L}'-]*[ \t]+)"+greeting+')'+notname+person_only+'('+full_name+r")(?=[ \t]*[,;:(–-]?[ \t]*(?:(?:[Nn]o(?:mor)?\.?|[Nn]mr\.?)[ \t]*)?(?:[\p{L}]{2,10}\.?[ \t]*[:=]?[ \t]*)?"+tokens+')',
+ r"((?:^|[\n.,;:!?()\x22“–-][ \t]*|(?<![\p{L}\p{N}_])\p{Ll}[\p{L}'-]*[ \t]+|"+plate+')'+greeting+')'+notname+person_only+'('+full_name+r")(?=[ \t]*[,;:(–-]?[ \t]*(?:(?:[Nn]o(?:mor)?\.?|[Nn]mr\.?)[ \t]*)?(?:[\p{L}]{2,10}\.?[ \t]*[:=]?[ \t]*)?"+tokens+')',
  # 5. The name under a closing line.
  '('+closing+r"[ \t]*[,.]?[ \t]*(?:\r?\n[ \t]*){1,4})"+notname+person_only+'('+name+r')(?=[ \t]*(?:\r?\n|$))',
  # 6. Weak cues need a full name: "surat izin untuk Siti Rahma". After a direction or an agent, as in "dari Los Angeles",

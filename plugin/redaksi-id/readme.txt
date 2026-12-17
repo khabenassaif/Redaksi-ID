@@ -47,7 +47,7 @@ Since 0.3.0, some data is recognized from the surrounding words, without a label
 
 * Bank accounts after a bank name, for example BCA 1234567890 or Mandiri 123-00-1234567-8. Thousand-grouped amounts such as 10.000.000 are not treated as accounts.
 * Street addresses with a number marker, for example Jl. Merdeka No. 10 RT 02/RW 05, Perum Griya Asri Blok C2 or Jalan Raya Bogor KM 25.5. Everyday phrases such as "jalan kaki" (walking) are not masked.
-* Names after a form of address (Bapak, Ibu, Pak, Bu, Sdr., Mbak, Mas, Kak, Dr., Yth.), after "a.n." or "atas nama", after a self-introduction such as "saya bernama", and after relatives such as "teman saya". Titles and places such as Presiden, Menteri or Ibu Kota are not treated as names.
+* Names after a form of address (Bapak, Ibu, Pak, Bu, Sdr., Mbak, Mas, Kak, Dr., Yth.), after "a.n." or "atas nama", after a self-introduction such as "saya bernama", after relatives such as "teman saya", after "untuk", "buat" or "milik", right before a phone number, email or student ID, and under a closing line such as "Hormat saya". Titles and places such as Presiden, Menteri or Ibu Kota are not treated as names.
 * Other names are scored by the same context model as the Ruang tulis web demo. The model was trained on synthetic sentences and can be wrong.
 * Vehicle plates after a word such as mobil, motor, truk or bus, for example Mobil Avanza putih B 1234 XYZ. Without a label such as "Nopol:" or "Plat nomor:", only a known region code with four digits and a letter series counts, so models such as Motor CB 150 R are not masked and shorter plates can be missed.
 * Labelled NIK/KTP and phone numbers are recognized even with untidy spaces or hyphens, as are +62 (812) and (+62) 812 formats.
@@ -140,7 +140,7 @@ Protection applies to text values in request bodies, mainly chat JSON, plain tex
 
 A 15- or 16-digit number without separators can be treated as an NPWP when no other pattern matches. On the other hand, 16 digits after an NIK or KTP label are always masked as an NIK, even when the region code or date is not valid. This is deliberately stricter because the label shows what the writer meant.
 
-Names without a form of address or introduction, addresses without a number marker, and accounts without a bank name or label can be missed. Accounts written before the bank name, for example 1234567890 (BCA), are not recognized yet. Name detection can mask public figures, brands or places written like personal names. Pattern-based redaction can miss data or mask other numbers. It is not a guarantee of legal compliance.
+Names in the middle of a sentence without any of the cues above, uncommon names after "dari" or "dengan", addresses without a number marker, and accounts without a bank name or label can be missed. Accounts written before the bank name, for example 1234567890 (BCA), are not recognized yet. Name detection can mask public figures, brands or places written like personal names. Pattern-based redaction can miss data or mask other numbers. It is not a guarantee of legal compliance.
 
 On MyISAM tables, custom rules cannot be changed, and other settings are saved as a single write. MyISAM has no row locks, so there the one-save-at-a-time lock relies on its 30-second expiry; a save that stalls for longer than that can be overtaken by a newer one.
 
@@ -157,8 +157,7 @@ District codes are derived from cahyadsn/wilayah (MIT licence). See wilayah-LICE
 == Upgrade Notice ==
 
 = 0.7.1 =
-* Names are recognized in more everyday sentences: "Saya Budi Santoso. HP saya ...", "surat izin untuk Siti Rahma", a name right before a phone number or NIM, and a name under a closing line.
-* Fewer things are mistaken for a name, such as "HP saya Samsung" or "kota saya Bandung".
+Recognizes names in more everyday sentences, such as "Saya Budi Santoso" and "surat izin untuk Siti Rahma". Your settings stay as they are.
 
 = 0.7.0 =
 A simpler settings page with a setup checklist, and a clearer note for visitors. If you use an AI Puffer chatbot: it is not protected, see the changelog. Detection, stored settings and the API do not change.

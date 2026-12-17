@@ -84,5 +84,20 @@
  ["Klien kami Bank Mandiri minta revisi", "Klien kami Bank Mandiri minta revisi"],
  ["Pak Surya Utama sudah datang", "Pak [NAMA_1] sudah datang"],
  ["Buatkan itinerary untuk Raja Ampat", "Buatkan itinerary untuk Raja Ampat"],
- ["Buat surat untuk Rizal Tanjung ya", "Buat surat untuk [NAMA_1] ya"]
+ ["Buat surat untuk Rizal Tanjung ya", "Buat surat untuk [NAMA_1] ya"],
+ ["Nomor Induk Mahasiswa: 1301220001", "Nomor Induk Mahasiswa: [NIM_1]"],
+ ["Kontak Darurat: 0812-3456-7890", "Kontak Darurat: [HP_1]"],
+ ["Nomor Telepon Rumah: 0812-3456-7890", "Nomor Telepon Rumah: [HP_1]"],
+ ["Budi Santoso: 0812-3456-7890", "[NAMA_1]: [HP_1]"],
+ ["Perbarui HP 0812-3456-7890 sekarang", "Perbarui HP [HP_1] sekarang"],
+ ["Halaman EMAIL (uji@example.test) gagal dimuat", "Halaman EMAIL ([EMAIL_1]) gagal dimuat"],
+ ["Simpan WA 0812-3456-7890 ini", "Simpan WA [HP_1] ini"],
+ ["Cek NIM 1301220001 dulu", "Cek NIM [NIM_1] dulu"],
+ ["Nopol AB 3171 0151 0299 0001", "Nopol AB [NIK_1]"],
+ ["Nopol Budi Santoso: 0812-3456-7890", "Nopol [NAMA_1]: [HP_1]"],
+ ["Nopol B 1234 XYZ Budi Santoso: 0812-3456-7890", "Nopol [PLAT_1] [NAMA_1]: [HP_1]"],
+ ["WA Budi Santoso: 0812-3456-7890", "WA [NAMA_1]: [HP_1]"],
+ ["RS Harapan Kita: 0812-3456-7890", "RS Harapan Kita: [HP_1]"],
+ ["Jalan Melati Blok B Kebayoran Baru, HP 0812-3456-7890", "Jalan Melati Blok B Kebayoran Baru, HP [HP_1]"],
+ ["Gedung C Lantai Dua: 0812-3456-7890", "Gedung C Lantai Dua: [HP_1]"]
 ]
