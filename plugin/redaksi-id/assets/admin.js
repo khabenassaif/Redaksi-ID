@@ -7,7 +7,7 @@
     busy = true;
     try {
       // The same page again; only the status and the activity list are taken from it, so text being typed stays.
-      const response = await fetch(location.pathname + '?page=redaksi-id', { credentials: 'same-origin', cache: 'no-store' });
+      const response = await fetch(location.href, { credentials: 'same-origin', cache: 'no-store' });
       const page = new DOMParser().parseFromString(response.ok ? await response.text() : '', 'text/html');
       if (page.getElementById('rid-status') && !page.querySelector('#rid-status [data-rid-waiting]')) {
         for (const part of ['#rid-status', '#log .rid-fold-body']) {

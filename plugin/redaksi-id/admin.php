@@ -62,18 +62,19 @@ add_action('admin_post_redaksi_id_save', static function () {
     }, isset($_POST['settings_rev']) ? sanitize_key(wp_unslash($_POST['settings_rev'])) : null, ['discarded' => $discarded]);
 });
 
-/** The main switch: changes the mode at once and nothing else, so it needs no check against an older copy of the form. */
+/** The main switch: changes the mode at once and nothing else. Turning off from a page opened before another save is refused; turning on is always safe. */
 add_action('admin_post_redaksi_id_switch', static function () {
     if (!current_user_can('manage_options')) wp_die(esc_html__('Access denied.', 'redaksi-id'));
     check_admin_referer('redaksi_id_switch');
     $on = isset($_POST['on']) && is_string($_POST['on']) ? sanitize_key(wp_unslash($_POST['on'])) : '';
     if (!in_array($on, ['0', '1'], true)) wp_die(esc_html__('Choose what should happen to personal data.', 'redaksi-id'));
+    $rev = isset($_POST['settings_rev']) && is_string($_POST['settings_rev']) ? sanitize_key(wp_unslash($_POST['settings_rev'])) : '';
     store_settings(static function (array $old) use ($on): array {
         // The standard notice and chat field stay stored as empty, so they keep following the language and the version.
         if ($old['notice'] === Plugin::notice()) $old['notice'] = '';
         if ($old['preview_selector'] === Plugin::PREVIEW_SELECTOR) $old['preview_selector'] = '';
         return ['mode' => $on === '1' ? 'redaksi' : 'monitor', 'confirm_monitor' => $on === '0'] + $old;
-    });
+    }, $on === '0' ? $rev : null);
 });
 
 /** Turn off streaming in AI Engine. Only on this click, and only for someone who may change AI Engine's settings. */
@@ -257,6 +258,7 @@ function main_switch(bool $on): void { ?>
     <form class="rid-main-switch" method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>">
         <input type="hidden" name="action" value="redaksi_id_switch">
         <input type="hidden" name="on" value="<?php echo $on ? '0' : '1'; ?>">
+        <input type="hidden" name="settings_rev" value="<?php echo esc_attr(Plugin::settings_rev()); ?>">
         <?php wp_nonce_field('redaksi_id_switch', '_wpnonce', false); ?>
         <button type="submit" class="rid-switch" role="switch" aria-checked="<?php echo $on ? 'true' : 'false'; ?>" aria-label="<?php esc_attr_e('Hide personal data', 'redaksi-id'); ?>"></button>
     </form>

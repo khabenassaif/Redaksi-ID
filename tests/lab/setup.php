@@ -49,6 +49,7 @@ $post = static function (string $action, array $fields, ?string $nonce = null) u
     $_POST = $_REQUEST = [];
     return $said;
 };
+$switch = static fn(string $on, ?string $rev = null) => $post('redaksi_id_switch', ['on' => $on, 'settings_rev' => $rev ?? Plugin::settings_rev()]);
 $last = static fn() => $wpdb->get_row("SELECT * FROM $table ORDER BY id DESC LIMIT 1");
 $add = static fn($event, $reason = '', $mode = 'redaksi') => $wpdb->insert($table, ['waktu' => gmdate('Y-m-d H:i:s'), 'host' => 'api.openai.com', 'mode' => $mode, 'event' => $event, 'counts' => '{}', 'reason' => $reason]);
 $steps = static fn($html) => preg_match_all('/<li class="rid-step rid-step-(done|todo|warn)"/', $html, $m) ? $m[1] : [];
@@ -122,31 +123,39 @@ try {
     ok('switch.bad_nonce', str_starts_with($post('redaksi_id_switch', ['on' => '0'], 'x'), 'die') && Plugin::settings()['mode'] === 'redaksi');
     ok('switch.bad_value', str_starts_with($post('redaksi_id_switch', ['on' => 'maybe']), 'die') && str_starts_with($post('redaksi_id_switch', []), 'die') && Plugin::settings()['mode'] === 'redaksi');
     $before = Plugin::settings();
-    $post('redaksi_id_switch', ['on' => '0']);
+    $switch('0');
     $off = Plugin::settings();
     ok('switch.off', $off['mode'] === 'monitor' && $last()->event === 'mode' && $last()->mode === 'monitor');
     $html = $page();
     ok('switch.off_is_said', str_contains($html, 'Protection is off') && str_contains($html, 'rid-status-off') && str_contains($html, 'aria-checked="false"') && str_contains($html, 'still receives the original messages') && $steps($html) === []);
     ok('switch.off_logged', str_contains($html, 'Protection turned off'));
-    $post('redaksi_id_switch', ['on' => '1']);
+    $switch('1');
     $back = Plugin::settings();
     $same = static function ($a) { unset($a['mode'], $a['confirm_monitor']); ksort($a); return $a; };
     ok('switch.on_again', $back['mode'] === 'redaksi' && $same($back) === $same($before) && $same($off) === $same($before));
     $stored = (array) get_option('redaksi_id_settings');
     ok('switch.defaults_stay_automatic', $stored['notice'] === '' && $stored['preview_selector'] === '');
     $rows = (int) $wpdb->get_var("SELECT COUNT(*) FROM $table");
-    $post('redaksi_id_switch', ['on' => '1']);
+    $switch('1');
     ok('switch.on_logged', str_contains($page(), 'Protection turned on'));
     ok('switch.same_state_not_logged', (int) $wpdb->get_var("SELECT COUNT(*) FROM $table") === $rows);
     wp_set_current_user(0);
-    ok('switch.capability', str_starts_with($post('redaksi_id_switch', ['on' => '0']), 'die') && Plugin::settings()['mode'] === 'redaksi');
+    ok('switch.capability', str_starts_with($switch('0'), 'die') && Plugin::settings()['mode'] === 'redaksi');
     wp_set_current_user(1);
     $lock = Plugin::lock();
-    ok('switch.waits_for_lock', str_starts_with($post('redaksi_id_switch', ['on' => '0']), 'die') && Plugin::settings()['mode'] === 'redaksi');
+    ok('switch.waits_for_lock', str_starts_with($switch('0'), 'die') && Plugin::settings()['mode'] === 'redaksi');
     Plugin::unlock($lock);
+    // Turning off from a page opened before someone else saved is refused; turning on is always safe.
+    $rev = Plugin::settings_rev();
+    update_option('redaksi_id_settings', ['names' => true] + (array) get_option('redaksi_id_settings'));
+    ok('switch.stale_off_refused', str_contains($switch('0', $rev), 'another session') && Plugin::settings()['mode'] === 'redaksi');
+    ok('switch.off_without_rev_refused', str_contains($post('redaksi_id_switch', ['on' => '0']), 'another session') && Plugin::settings()['mode'] === 'redaksi');
+    ok('switch.form_sends_rev', preg_match('/value="redaksi_id_switch">.*?name="settings_rev" value="' . Plugin::settings_rev() . '"/s', $page()) === 1);
+    $switch('0');
+    ok('switch.stale_on_accepted', $switch('1', $rev) === 'redirect' && Plugin::settings()['mode'] === 'redaksi');
     // A settings form opened before the switch was used is refused, so it cannot undo it.
     $rev = Plugin::settings_rev();
-    $post('redaksi_id_switch', ['on' => '0']);
+    $switch('0');
     ok('switch.stale_form_refused', str_contains($post('redaksi_id_save', ['notice' => '', 'hosts' => '', 'settings_rev' => $rev]), 'another session') && Plugin::settings()['mode'] === 'monitor');
 
     // 6. The settings form no longer asks for the mode: saving it keeps whatever the switch says.
@@ -154,7 +163,7 @@ try {
     ok('form.no_mode', !str_contains($html, 'name="mode"'));
     $post('redaksi_id_save', ['notice' => '', 'hosts' => '', 'restore_contact' => '1', 'custom_labels' => 'Nomor anggota', 'custom_fields' => '', 'settings_rev' => Plugin::settings_rev()]);
     ok('form.keeps_off', Plugin::settings()['mode'] === 'monitor' && Plugin::settings()['restore_contact'] === true && Plugin::settings()['preview'] === false);
-    $post('redaksi_id_switch', ['on' => '1']);
+    $switch('1');
     $post('redaksi_id_save', ['notice' => '', 'hosts' => '', 'names' => '1', 'custom_labels' => '', 'custom_fields' => '', 'settings_rev' => Plugin::settings_rev()]);
     ok('form.keeps_on', Plugin::settings()['mode'] === 'redaksi' && Plugin::settings()['names'] === true);
 
