@@ -58,6 +58,9 @@
 	margin: 4px 0 0;
 	font-size: 14px;
 }
+.rid-status-ready .dashicons {
+	color: var(--rid-muted);
+}
 .rid-status-off .dashicons,
 .rid-status-attention .dashicons {
 	color: var(--rid-amber);

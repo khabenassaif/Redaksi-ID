@@ -114,13 +114,13 @@ final class Plugin {
         return (int) $wpdb->get_var($wpdb->prepare("SELECT COUNT(*) FROM %i WHERE event = 'input_guard' AND reason IN ('stream','tools') AND waktu > %s",
             $wpdb->prefix.'redaksi_id_log', gmdate('Y-m-d H:i:s', time() - DAY_IN_SECONDS)));
     }
-    /** Totals for the status line: messages sent, items hidden in them, and messages or replies held back. */
+    /** Totals for the status line: messages checked, items hidden in them, and messages or replies held back for any reason. */
     public static function activity(): array {
         global $wpdb;
         $days = min(30, self::log_days());
         $total = ['requests' => 0, 'hidden' => 0, 'held' => 0, 'days' => $days];
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- the plugin's own log, shown as it is now.
-        $rows = $wpdb->get_results($wpdb->prepare("SELECT event, counts, COUNT(*) AS n FROM %i WHERE mode = 'redaksi' AND event IN ('request','input_guard','output_guard') AND waktu > %s GROUP BY event, counts",
+        $rows = $wpdb->get_results($wpdb->prepare("SELECT event, counts, COUNT(*) AS n FROM %i WHERE mode = 'redaksi' AND event IN ('request','input_guard','output_guard','filter_error','transport') AND waktu > %s GROUP BY event, counts",
             $wpdb->prefix.'redaksi_id_log', gmdate('Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS)));
         foreach ((array) $rows as $row) {
             if ($row->event !== 'request') {

@@ -127,6 +127,10 @@ async function page(config,html){
   w.document.getElementById('dark').style.backgroundColor='rgb(250,250,250)';
   panel=await type(h,'email budi@contoh.test');
   assert.ok(!panel.classList.contains('redaksi-id-preview-dark'),'switched to light');
+  // A theme switch alone, without typing, is followed too.
+  w.document.getElementById('dark').style.backgroundColor='rgb(32,33,36)';
+  await sleep(700);
+  assert.ok(!panel.hidden && panel.classList.contains('redaksi-id-preview-dark'),'theme switch without typing');
 
   // 6. A broken selector from the settings does not throw.
   ({w,type}=await page({selector:'textarea[[['},'<textarea data-redaksi-preview id="d"></textarea>'));

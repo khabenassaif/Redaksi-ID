@@ -219,7 +219,10 @@ try {
 
     // 7. Status totals: only Redaction rows of the last 30 days, items added up, held messages and replies counted.
     $wpdb->query("DELETE FROM $table");
-    ok('activity.empty', Plugin::activity()['requests'] === 0 && str_contains($page(), 'No chatbot message has passed through yet') && str_contains($page(), 'Nothing yet.'));
+    // Until a chatbot message has been seen, the page does not claim that the chatbot is protected.
+    $html = $page();
+    ok('activity.empty', Plugin::activity()['requests'] === 0 && str_contains($html, 'rid-status-ready') && str_contains($html, 'No chatbot message has passed through') && str_contains($html, 'is not protected') && str_contains($html, 'Nothing yet.'));
+    ok('status.ready_is_not_on', !str_contains($html, 'Protection is on') && str_contains($html, 'What the AI service would receive'));
     $add = static fn($event, $counts, $mode = 'redaksi', $days = 0, $reason = '') => $wpdb->insert($table, ['waktu' => gmdate('Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS), 'host' => 'generativelanguage.googleapis.com', 'mode' => $mode, 'event' => $event, 'counts' => wp_json_encode($counts), 'reason' => $reason]);
     $add('request', ['HP' => 1, 'EMAIL' => 2]);
     $add('request', ['HP' => 1, 'EMAIL' => 2]);
@@ -228,16 +231,23 @@ try {
     $add('request', ['NIK' => 7], 'redaksi', 40);
     $add('input_guard', [], 'redaksi', 0, 'secret');
     $add('output_guard', [], 'redaksi', 0, 'active');
+    // Failed checks and refused connections stop the request in Redaction, but not in Monitor.
+    $add('filter_error', [], 'redaksi', 0, 'size');
+    $add('transport', []);
+    $add('filter_error', [], 'monitor', 0, 'size');
     $sum = Plugin::activity();
-    ok('activity.totals', $sum['requests'] === 3 && $sum['hidden'] === 6 && $sum['held'] === 2);
+    ok('activity.totals', $sum['requests'] === 3 && $sum['hidden'] === 6 && $sum['held'] === 4);
     $html = $page();
-    ok('activity.sentence', str_contains($html, 'Personal data was hidden 6 times and 2 messages were held back in the last'));
+    ok('activity.sentence', str_contains($html, 'Personal data was hidden 6 times and 4 messages were held back in the last'));
+    ok('activity.no_delivery_claim', !str_contains($html, 'Message sent'));
     ok('activity.plain_words', str_contains($html, '>AI reply held back<') && str_contains($html, 'Google Gemini'));
     $html = (static function () use ($page) { $_GET['logpage'] = 2; $h = $page(); unset($_GET['logpage']); return $h; })();
-    ok('activity.next_page', str_contains($html, 'phone number, email × 2') && str_contains($html, '>Newer<'));
+    ok('activity.next_page', str_contains($html, 'phone number, email × 2') && str_contains($html, 'Message checked, no personal data recognized') && str_contains($html, '>Newer<'));
     // Monitor never looks like protection.
     update_option('redaksi_id_settings', ['mode' => 'monitor', 'confirm_monitor' => true, 'hosts' => [], 'notice' => 'Uji']);
+    $_GET['logpage'] = 2;
     $html = $page();
+    unset($_GET['logpage']);
     ok('status.monitor_is_off', str_contains($html, 'Protection is off') && !str_contains($html, 'Protection is on') && str_contains($html, '5 items found but not hidden') && str_contains($html, 'with protection on'));
     update_option('redaksi_id_settings', $saved);
     // The example is checked on load, and the result is escaped around its marked tokens.
@@ -256,7 +266,7 @@ try {
     add_filter('determine_locale', static fn() => 'id_ID');
     unload_textdomain('redaksi-id', true);
     ok('i18n.indonesian_site', str_contains(Plugin::message('secret'), 'Hapus bagian itu') && str_contains(Plugin::message('stream'), 'pengelola situs'));
-    ok('i18n.page', str_contains($page(), 'Yang ditulis pengunjung') && str_contains($page(), 'Yang diterima layanan AI') && str_contains($page(), 'nomor HP'));
+    ok('i18n.page', str_contains($page(), 'Yang ditulis pengunjung') && str_contains($page(), 'Yang akan diterima layanan AI') && str_contains($page(), 'nomor HP'));
     echo json_encode(['scope' => 'local-mock', 'wordpress' => get_bloginfo('version'), 'checks' => count($checks), 'passed' => $checks], JSON_PRETTY_PRINT), "\n";
 } finally {
     update_option('redaksi_id_settings', $previous);

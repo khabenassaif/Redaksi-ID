@@ -76,7 +76,7 @@ The optional recovery setting is limited to one email address or mobile number f
 
 = Self-test =
 
-Settings > Redaksi-ID opens with a self-test: what a visitor writes on one side, what the AI service receives on the other. Paste a fictional message and Redaksi-ID shows whether it would be held (for example because of an OTP). A held message shows only the reason, because nothing of it would be sent. Otherwise you see what Redaction would mask and the type and count of each item. The check runs on your own site and is never sent to an AI service or written to the log. Use it with fictional data to see the coverage and the limits before you rely on it.
+Settings > Redaksi-ID opens with a self-test: what a visitor writes on one side, what the AI service would receive on the other. Paste a fictional message and Redaksi-ID shows whether it would be held (for example because of an OTP). A held message shows only the reason, because nothing of it would be sent. Otherwise you see what Redaction would mask and the type and count of each item. The check runs on your own site and is never sent to an AI service or written to the log. Use it with fictional data to see the coverage and the limits before you rely on it.
 
 = Live preview for visitors =
 
@@ -171,7 +171,7 @@ Adds detection of unlabelled accounts, addresses and names, refusal reasons, war
 == Changelog ==
 
 = 0.7.0 =
-* Settings page: opens with the protection status, what was hidden in the last 30 days and a before-and-after example. Everyday settings stay visible; rarely used ones are under Advanced. Works on phones.
+* Settings page: opens with the protection status ("on" only after a chatbot message has passed through), what was hidden in the last 30 days and a before-and-after example. Everyday settings stay visible; rarely used ones are under Advanced. Works on phones.
 * Recent activity replaces the data flow log table: each row says in plain words what was hidden or why a message was held. The stored data is the same.
 * Visitor note: shorter, with the replaced parts marked, and it follows light and dark chats.
 * An empty notice goes back to the standard text instead of showing an error page. The plugin list has a Settings link.

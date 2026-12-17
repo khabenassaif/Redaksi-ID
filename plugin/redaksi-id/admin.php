@@ -183,7 +183,7 @@ function activity_text(object $row): array {
     $reason = $reasons[$row->reason ?? ''] ?? '';
     switch ($row->event) {
         case 'request':
-            if (!$total) return ['quiet', __('Message sent, no personal data recognized', 'redaksi-id'), ''];
+            if (!$total) return ['quiet', __('Message checked, no personal data recognized', 'redaksi-id'), ''];
             if ($row->mode === 'monitor') return ['warn', sprintf(
                 /* translators: %s: number of items */
                 _n('%s item found but not hidden', '%s items found but not hidden', $total, 'redaksi-id'), number_format_i18n($total)), type_list($counts)];
@@ -229,7 +229,9 @@ function dashboard(): void {
     $blocked = Plugin::blocked_recent();
     $unlisted = Plugin::unlisted_hosts($settings);
     $services = ['api.openai.com' => 'OpenAI', 'api.anthropic.com' => 'Anthropic', 'generativelanguage.googleapis.com' => 'Google Gemini'];
-    $state = !$protects ? 'off' : ($blocked || $unlisted ? 'attention' : 'on');
+    // "On" is only said once a chatbot message has really passed through; a chatbot that bypasses WordPress never does.
+    $seen = $activity['requests'] || $activity['held'];
+    $state = !$protects ? 'off' : ($blocked || $unlisted ? 'attention' : ($seen ? 'on' : 'ready'));
     $own = count($settings['custom_labels']) + count($settings['custom_fields']);
     ?>
     <div class="wrap rid">
@@ -250,16 +252,19 @@ function dashboard(): void {
 
     <section class="rid-panel rid-hero">
         <div class="rid-status rid-status-<?php echo esc_attr($state); ?>">
-            <span class="dashicons <?php echo $state === 'on' ? 'dashicons-shield' : 'dashicons-warning'; ?>" aria-hidden="true"></span>
+            <span class="dashicons <?php echo in_array($state, ['on', 'ready'], true) ? 'dashicons-shield' : 'dashicons-warning'; ?>" aria-hidden="true"></span>
             <div>
             <h2><?php
                 if ($state === 'off') esc_html_e('Protection is off', 'redaksi-id');
-                elseif ($state === 'attention') esc_html_e('Protection is on, but something needs your attention', 'redaksi-id');
+                elseif ($state === 'attention') esc_html_e('Something needs your attention', 'redaksi-id');
+                elseif ($state === 'ready') esc_html_e('Protection is ready', 'redaksi-id');
                 else esc_html_e('Protection is on', 'redaksi-id');
             ?></h2>
             <p><?php
                 if (!$protects) esc_html_e('Personal data is only counted. The AI service still receives the original messages.', 'redaksi-id');
-                elseif (!$activity['requests'] && !$activity['held']) esc_html_e('No chatbot message has passed through yet. Send one in your chatbot, then reload this page to see it here.', 'redaksi-id');
+                elseif (!$seen) echo esc_html(sprintf(
+                    /* translators: %d: number of days */
+                    __('No chatbot message has passed through in the last %d days. Send a test message in your chatbot, then reload this page. If it does not appear under Recent activity, that chatbot does not send through WordPress and is not protected.', 'redaksi-id'), $activity['days']));
                 else echo esc_html(sprintf(
                     /* translators: 1: "Personal data was hidden 9 times", 2: "1 message was held back", 3: number of days */
                     __('%1$s and %2$s in the last %3$d days.', 'redaksi-id'),
@@ -293,7 +298,7 @@ function dashboard(): void {
                 <button type="submit" class="button"><?php esc_html_e('Check message','redaksi-id'); ?></button>
             </div>
             <div class="rid-side rid-result" <?php echo $scanned ? 'role="status"' : ''; ?>>
-                <h3><?php $protects ? esc_html_e('What the AI service receives','redaksi-id') : esc_html_e('What it would receive with protection on','redaksi-id'); ?></h3>
+                <h3><?php $protects ? esc_html_e('What the AI service would receive','redaksi-id') : esc_html_e('What it would receive with protection on','redaksi-id'); ?></h3>
                 <?php if ($scan['held']): ?>
                 <p class="rid-message"><strong><?php esc_html_e('Nothing. This message would be held and not sent.','redaksi-id'); ?></strong> <?php echo esc_html(Plugin::message($scan['held'])); ?></p>
                 <?php else: ?>

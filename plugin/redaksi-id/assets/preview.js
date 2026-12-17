@@ -101,6 +101,10 @@
 		return false;
 	}
 
+	function follow(panel) {
+		panel.classList.toggle('redaksi-id-preview-dark', onDark(panel.parentElement));
+	}
+
 	// Show the masked text with the tokens made here marked. Built from text nodes only, never HTML.
 	function fill(target, masked, original) {
 		target.textContent = '';
@@ -163,6 +167,8 @@
 				}
 				panels.delete(field);
 			} else if (panel && !panel.hidden && field.value === shown.get(field)) {
+				// The text is the same; the chat may have switched between light and dark.
+				follow(panel);
 				return;
 			} else if (panel && !panel.hidden) {
 				update(field);
@@ -197,7 +203,7 @@
 		}
 		panel.firstChild.textContent = (n === 1 ? config.one : config.other).replace('%d', String(n));
 		fill(panel.childNodes[1], masked, original);
-		panel.classList.toggle('redaksi-id-preview-dark', onDark(panel.parentElement));
+		follow(panel);
 		panel.hidden = false;
 		watch(field);
 	}
