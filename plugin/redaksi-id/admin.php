@@ -229,7 +229,8 @@ function dashboard(): void {
     $blocked = Plugin::blocked_recent();
     $unlisted = Plugin::unlisted_hosts($settings);
     $services = ['api.openai.com' => 'OpenAI', 'api.anthropic.com' => 'Anthropic', 'generativelanguage.googleapis.com' => 'Google Gemini'];
-    // "On" is only said once a chatbot message has really passed through; a chatbot that bypasses WordPress never does.
+    // "On" is only said once a request to an AI service has been seen. A missing row proves nothing by itself: the
+    // chatbot may bypass WordPress, use an unregistered service, or the log may have failed, so the text says "may".
     $seen = $activity['requests'] || $activity['held'];
     $state = !$protects ? 'off' : ($blocked || $unlisted ? 'attention' : ($seen ? 'on' : 'ready'));
     $own = count($settings['custom_labels']) + count($settings['custom_fields']);
@@ -264,7 +265,7 @@ function dashboard(): void {
                 if (!$protects) esc_html_e('Personal data is only counted. The AI service still receives the original messages.', 'redaksi-id');
                 elseif (!$seen) echo esc_html(sprintf(
                     /* translators: %d: number of days */
-                    __('No chatbot message has passed through in the last %d days. Send a test message in your chatbot, then reload this page. If it does not appear under Recent activity, that chatbot does not send through WordPress and is not protected.', 'redaksi-id'), $activity['days']));
+                    __('No message to an AI service has been seen in the last %d days. Send a test message in your chatbot, then reload this page. If it does not appear under Recent activity, that chatbot may not be protected.', 'redaksi-id'), $activity['days']));
                 else echo esc_html(sprintf(
                     /* translators: 1: "Personal data was hidden 9 times", 2: "1 message was held back", 3: number of days */
                     __('%1$s and %2$s in the last %3$d days.', 'redaksi-id'),

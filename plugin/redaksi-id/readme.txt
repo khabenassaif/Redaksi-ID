@@ -171,7 +171,7 @@ Adds detection of unlabelled accounts, addresses and names, refusal reasons, war
 == Changelog ==
 
 = 0.7.0 =
-* Settings page: opens with the protection status ("on" only after a chatbot message has passed through), what was hidden in the last 30 days and a before-and-after example. Everyday settings stay visible; rarely used ones are under Advanced. Works on phones.
+* Settings page: opens with the protection status ("on" only after a request to an AI service has been seen), what was hidden in the last 30 days and a before-and-after example. Everyday settings stay visible; rarely used ones are under Advanced. Works on phones.
 * Recent activity replaces the data flow log table: each row says in plain words what was hidden or why a message was held. The stored data is the same.
 * Visitor note: shorter, with the replaced parts marked, and it follows light and dark chats.
 * An empty notice goes back to the standard text instead of showing an error page. The plugin list has a Settings link.

@@ -219,9 +219,9 @@ try {
 
     // 7. Status totals: only Redaction rows of the last 30 days, items added up, held messages and replies counted.
     $wpdb->query("DELETE FROM $table");
-    // Until a chatbot message has been seen, the page does not claim that the chatbot is protected.
+    // Until a request has been seen, the page neither claims protection nor diagnoses a bypass.
     $html = $page();
-    ok('activity.empty', Plugin::activity()['requests'] === 0 && str_contains($html, 'rid-status-ready') && str_contains($html, 'No chatbot message has passed through') && str_contains($html, 'is not protected') && str_contains($html, 'Nothing yet.'));
+    ok('activity.empty', Plugin::activity()['requests'] === 0 && str_contains($html, 'rid-status-ready') && str_contains($html, 'No message to an AI service has been seen') && str_contains($html, 'may not be protected') && str_contains($html, 'Nothing yet.'));
     ok('status.ready_is_not_on', !str_contains($html, 'Protection is on') && str_contains($html, 'What the AI service would receive'));
     $add = static fn($event, $counts, $mode = 'redaksi', $days = 0, $reason = '') => $wpdb->insert($table, ['waktu' => gmdate('Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS), 'host' => 'generativelanguage.googleapis.com', 'mode' => $mode, 'event' => $event, 'counts' => wp_json_encode($counts), 'reason' => $reason]);
     $add('request', ['HP' => 1, 'EMAIL' => 2]);
