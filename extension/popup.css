@@ -1,6 +1,8 @@
 :root{font:16px/1.46 system-ui,sans-serif;color:#132747;background:white}
 *{box-sizing:border-box}
 body{width:378px;margin:0}
+/* The width is fixed, so a vertical scrollbar must not add a horizontal one. */
+html{overflow-x:hidden}
 header,.topline,.actions{display:flex;align-items:center;gap:10px}
 header{padding:14px 18px;border-bottom:1px solid #dce5ef;font-size:18px}
 main{padding:14px 18px 10px}
