@@ -123,7 +123,7 @@
  ["Diagnosa: demam berdarah. Mohon buatkan surat izin.", "Diagnosa: [DIAGNOSIS_1]. Mohon buatkan surat izin."],
  ["Nama: Moh. Rizki Pratama", "Nama: [NAMA_1]"],
  ["Nama: Siti N. Halimah", "Nama: [NAMA_1]"],
- ["Nama: Dr. Rina Wijaya, S.Kom.", "Nama: [NAMA_1]"],
+ ["Nama: Dr. Rina Wijaya, S.Kom.", "Nama: [NAMA_1]."],
  ["Alamat: Jl. Merdeka No. 10 Blok A. Kel. Sukajadi, Kec. Sukasari", "Alamat: [ALAMAT_1]"],
  ["Nama anak: Raka Pratama, tanggal lahir 3 Mei 2013.", "Nama anak: [NAMA_1], tanggal lahir [LAHIR_1]."],
  ["Nama pemesan: Budi Santoso", "Nama pemesan: [NAMA_1]"],

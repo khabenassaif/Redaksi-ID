@@ -9,8 +9,9 @@ assignment = r"""(?![a-z0-9_])["']?(?:[ \t]+(?:saya|anda|pasien))?[ \t]*(?:[:=]|
 personal = r"""(?:%s|[ \t]+(?:saya|anda)[ \t]+(?=[a-z0-9]))"""%assignment
 def digits(lo,hi):
     return rf'[0-9](?:[ .-]?[0-9]){{{lo-1},{hi-1}}}(?![0-9])'
-# A delimiter ends a free-text field. Avoid consuming other labelled fields or generated tokens.
-text = r"""(?!\[)[^;\r\n|<>"'\[\]{}\s](?:[^;\r\n|<>"\[\]{},]|,(?![ \t]*[a-z][a-z _.-]{0,35}[:=]))*"""
+# Free-text values are completed below, once every label is known.
+TEXT = '\x00text\x00'
+text = TEXT
 banks = r'(?:bca|bri|bni|bsi|btn|btpn|mandiri|cimb(?:[ _-]+niaga)?|permata|danamon|ocbc(?:[ _-]+nisp)?|panin|maybank|muamalat|jago|seabank|jenius|bjb|bank[ \t]+[a-z]{3,15})'
 rules = {
  'KK': (number+r'(?:kk|kartu[ _-]+keluarga)',digits(16,16)),
@@ -25,20 +26,33 @@ rules = {
  'VA': (number+r'(?:va|virtual[ _-]+account|akun[ _-]+virtual)',digits(8,24)),
  'BPJS': (number+r'(?:bpjs(?:[ _-]+(?:kesehatan|ketenagakerjaan))?|jkn|kis)(?:[ _-]+(?:no\.?|nomor))?',digits(10,13)),
  'RM': (number+r'(?:rm|rekam[ _-]+medi[ks]|mrn|medical[ _-]+record(?:[ _-]+number)?)',r'(?:[a-z]{1,4}[ -]?)?[0-9](?:[ ./-]?[0-9]){3,17}(?![0-9])'),
- 'NAMA': (r'(?:nama(?:[ _-]+(?:lengkap|pasien|siswa|mahasiswa|responden))?|full[ _-]+name|patient[ _-]+name)',text),
+ 'NAMA': (r'(?:nama(?:[ _-]+(?:lengkap|pasien|siswa|mahasiswa|responden|anak|ayah|ibu(?:[ _-]+kandung)?|wali|orang[ _-]+tua|suami|istri|pemesan|penerima|pengirim|peserta|karyawan|pegawai|pemilik|pelapor|penumpang|tamu|pelanggan|nasabah|pemohon))?|full[ _-]+name|patient[ _-]+name)',text),
  'ALAMAT': (r'(?:alamat(?:[ _-]+(?:rumah|domisili|tinggal|lengkap|pasien|kos|kost|kantor|pengiriman))?|home[ _-]+address|street[ _-]+address)',text),
  'DIAGNOSIS': (r'(?:diagnos(?:a|is)(?:[ _-]+(?:medis|pasien))?|riwayat[ _-]+penyakit|medical[ _-]+diagnosis)',text),
  # Labelled NIK and phone numbers tolerate untidy spacing that the unlabelled patterns reject.
  'NIK': (number+r'(?:nik|ktp)',r'[0-9](?:[ .-]{0,3}[0-9]){15}(?![0-9])'),
  'HP': (number+r'(?:hp|handphone|ponsel|telepon|telp\.?|wa|whatsapp)',r'(?:(?:\(\+62\)|\+?62|0)(?:[ .()-]{0,3}[0-9]){8,13}|\(08[0-9]{2}\)(?:[ -]?[0-9]){6,10})(?![0-9])')
 }
+# A delimiter ends a free-text field, and so do the next label and the end of a sentence, so that
+# "Alamat: Jl. Melati 5, Kota Bandung. Berapa ongkirnya?" keeps the question. A full stop after an
+# abbreviation or an initial does not end it: "Jl.", "No.", "Moh.", "Siti N. Halimah". The full stop that ends
+# the sentence stays outside the token.
+any_label = (r'(?:no(?:mor)?\.?[ \t]*)?(?:hp|wa|whats?app|telp?\.?|telepon|ponsel|nik|ktp|kk|nim|nisn|npwp|sim|paspor|passport|rek(?:ening)?\.?|va|bpjs|rm|'
+  r'alamat|nama|t(?:anggal|gl\.?)[ _-]*lahir|dob|e-?mail|surel|umur|usia|ttl|tempat[ _-]+lahir|kelas|jurusan|pekerjaan)')
+short_words = 'jl jln no nmr gg rt rw kel kec kab kav km blk ds dsn perum komp prov dr drs dra drg ir hj kh prof st sdr sdri moh muh mr mrs ms jr apt bpk tn ny nn pt cv'.split()
+after_short = '|'.join('(?<![a-z])'+w for w in ['[a-z]']+short_words)
+text = (r"""(?!\[)[^;\r\n|<>"'\[\]{}\s.](?:[^;\r\n|<>"\[\]{},.]"""
+  r"""|,(?![ \t]*[a-z][a-z _.-]{0,35}[:=])(?![ \t]*"""+any_label+r"""(?![a-z0-9_]))"""
+  r"""|(?<="""+after_short+r""")\.(?=[ \t]*[a-z0-9])|\.(?=[a-z0-9]|[ \t]+[0-9]))*""")
+rules = {key:(label,text if value==TEXT else value) for key,(label,value) in rules.items()}
+
 fields = {
  'KK':'kk noKK nomorKK kartuKeluarga nomorKartuKeluarga','PASPOR':'paspor passport noPaspor nomorPaspor passportNumber',
  'SIM':'noSIM nomorSIM driverLicenseNumber','PLAT':'plat platNomor nomorPlat noPlat nopol nomorPolisi noPolisi platKendaraan nomorKendaraan licensePlate licensePlateNumber plateNumber tnkb','NISN':'nisn nomorIndukSiswaNasional','NIM':'nim nomorIndukMahasiswa studentId',
  'LAHIR':'tglLahir tanggalLahir dateOfBirth dob birthDate','REKENING':'rekening noRek noRekening nomorRekening bankAccount accountNumber bankAccountNumber',
  'VA':'virtualAccount virtualAccountNumber nomorVA noVA','BPJS':'bpjs noBPJS nomorBPJS bpjsKesehatan jkn kis noKis nomorJkn',
  'RM':'noRM nomorRM rekamMedis noRekamMedis nomorRekamMedis medicalRecordNumber mrn',
- 'NAMA':'nama namaLengkap namaPasien namaSiswa namaMahasiswa namaResponden fullName patientName',
+ 'NAMA':'nama namaLengkap namaPasien namaSiswa namaMahasiswa namaResponden namaAnak namaPemesan namaPenerima namaPengirim namaPeserta namaPelanggan namaNasabah fullName patientName',
  'ALAMAT':'alamat alamatRumah alamatLengkap alamatDomisili homeAddress streetAddress',
  'DIAGNOSIS':'diagnosis diagnosa diagnosisMedis diagnosaMedis riwayatPenyakit medicalDiagnosis',
  'NIK':'nik noKtp nomorKtp','HP':'nomorHp noHp phoneNumber','EMAIL':'emailAddress alamatEmail',
@@ -192,6 +206,8 @@ people = [
  # 1. Strong cues: introductions, relations, honorifics and "a.n."
  r'((?<![\p{L}\p{N}_])(?:[Ss]aya dipanggil|[Pp]anggil (?:saya|aku)|[Mm]ereka memanggil saya|[Bb]ernama|[Pp]erkenalkan,?[ \t]+nama saya|[Aa]tas nama|a\.[ \t]?n\.|a/n|Yth\.?|[Bb]apak|[Ii]bu|[Pp]ak|[Bb]u|[Ss]dr[ai]?\.|[Ss]audar[ai]|[Mm]as|[Mm]bak|[Kk]ak|[Tt]ante|dr\.|Dr\.|Drs\.|Dra\.|drg\.|Ir\.|Prof\.|Hj?\.|KH\.|Ust(?:adz|adzah)?\.?)[ \t]+)'+role_only+'('+name+')',
  r'((?<![\p{L}\p{N}_])(?:'+relation+r'(?:[ \t]+(?:saya|aku|kami|kita)|ku)|[Pp]erkenalkan,?[ \t]+(?:saya|aku))[ \t]+)'+notname+'('+name+')',
+ # "adik saya, Putri Ayu": after a comma the name must look like a person's.
+ r'((?<![\p{L}\p{N}_])'+relation+r'(?:[ \t]+(?:saya|aku|kami|kita)|ku),[ \t]+)'+notname+person_only+namelike+'('+name+')',
  r'((?<![\p{L}\p{N}_])'+associate+r'(?:[ \t]+(?:saya|aku|kami|kita)|ku)[ \t]+)'+notname+person_only+'('+name+')',
  # 2. "Saya Budi Santoso" at the end of a clause or before a word that continues the introduction.
  '('+speaker+')'+notname+direct+'('+name+')'+after,
@@ -205,6 +221,8 @@ people = [
  # one of the words must also look like an Indonesian name.
  r'((?<![\p{L}\p{N}_])(?:[Uu]ntuk|[Bb]uat|[Mm]ilik|[Pp]unya|[Ss]ama|[Bb]areng|[Kk]epada|[Tt]emui|[Mm]enemui|[Hh]ubungi|[Mm]enghubungi)[ \t]+)'+notname+person_only+royal+abstract+'('+full_name+')',
  r'((?<![\p{L}\p{N}_])(?:[Dd]engan|[Bb]ersama|[Dd]ari|[Oo]leh|[Kk]e|[Ll]awan)[ \t]+)'+notname+person_only+royal+namelike+'('+full_name+')',
+ # 7. The next person in a list: "Rani Biru dan Tono Hartono", "Pak Hendra serta Bu Ratna Kusuma".
+ r'(\[NAMA_\d+\],?[ \t]+(?:dan|serta|&)[ \t]+(?:(?:[Bb]apak|[Ii]bu|[Pp]ak|[Bb]u|[Mm]as|[Mm]bak|[Kk]ak)[ \t]+)?)'+notname+person_only+royal+'('+full_name+')',
 ]
 def name_model():
     import re
