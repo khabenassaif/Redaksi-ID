@@ -28,6 +28,15 @@ function reviewed(){
 input.addEventListener('input',draw);
 get('example').onclick=()=>{input.value=get('adaptive').checked?'Saya mahasiswa semester 7 di Universitas Contoh. Bantu buat jadwal skripsi untuk 3 hari.':'Nama: Sari Contoh; Rekening: 0000012345; Email: uji@example.test';draw();};
 get('clear').onclick=()=>{input.value='';draw();input.focus();};
+// The bar remembers what was sent in a tab for 30 minutes; this forgets it now.
+get('forget').onclick=async()=>{
+  let ok=false;
+  try{
+    const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
+    ok=!!tab&&(await chrome.runtime.sendMessage({ask:'lupakan',tabId:tab.id}))?.ok===true;
+  }catch{/* No tab to forget. */}
+  note.textContent=ok?'Data obrolan di tab ini sudah dilupakan.':'Belum bisa melupakan. Tutup tab itu untuk menghapusnya.';
+};
 copy.onclick=async()=>{
   const text=reviewed();
   if(!text)return;

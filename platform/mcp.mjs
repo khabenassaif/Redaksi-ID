@@ -40,7 +40,7 @@ async function handle(line){
   if(q.method==='initialize'&&phase===0){
     if(typeof q.params?.protocolVersion!=='string')return err(-32602,'Invalid params');
     phase=1;
-    return ok({protocolVersion:versions.includes(q.params.protocolVersion)?q.params.protocolVersion:versions[0],capabilities:{tools:{listChanged:false}},serverInfo:{name:'redaksi-id',version:'0.9.0'}});
+    return ok({protocolVersion:versions.includes(q.params.protocolVersion)?q.params.protocolVersion:versions[0],capabilities:{tools:{listChanged:false}},serverInfo:{name:'redaksi-id',version:'0.10.0'}});
   }
   if(phase!==2)return err(-32002,'Not initialized');
   if(q.method==='tools/list')return ok({tools});

@@ -1,4 +1,4 @@
-# Redaksi-ID SDK 0.9.0
+# Redaksi-ID SDK 0.10.0
 
 Saring satu pesan teks di website, aplikasi JavaScript atau program Python. Gunakan contoh fiktif untuk mencoba. Paket bekerja tanpa WordPress, akun, API key, jaringan eksternal atau instalasi npm. Tidak ada permintaan AI bawaan.
 

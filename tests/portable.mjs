@@ -117,7 +117,8 @@ test('CLI stdin and exit status distinguish held text, malformed data and safe o
 });
 test('Extension ZIP uses the same detector and does not expand site permissions',async()=>{
   const manifest=JSON.parse(read(join(tmp,'manifest.json')));
-  assert.deepEqual(manifest.permissions,['activeTab','contextMenus','scripting']);
+  // alarms and storage (session memory for the conversation) show no warning when installed; no site access.
+  assert.deepEqual(manifest.permissions,['activeTab','alarms','contextMenus','scripting','storage']);
   assert(!manifest.host_permissions&&!manifest.optional_host_permissions&&!manifest.content_scripts);
   for(const file of [manifest.background.service_worker,...Object.values(manifest.icons)])assert(extension[file]?.length>100,file);
   assert.deepEqual(Buffer.from(extension['engine.mjs']),readFileSync('platform/engine.mjs'));

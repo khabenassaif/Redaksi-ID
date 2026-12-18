@@ -82,3 +82,34 @@ Skor itu memakai soal buatan sendiri. Ukuran yang lebih keras memakai data berla
 | Teks berita yang sama: nama orang yang tersamar, dari 207 | 13 | 18 |
 
 Artinya, nama setelah "dari" atau "dengan" sering lolos jika bukan nama yang umum, dan sekitar seperempat nama tempat atau organisasi ikut tersamar setelah "untuk". Keduanya bisa diperbaiki dengan satu klik di bilah.
+
+## C. Memori obrolan, 18 Desember 2026 (ekstensi 0.10.0, plugin 0.7.2)
+Pertanyaannya: setelah data disamarkan, apakah AI masih menerima info yang dibutuhkan tugas, dan apakah obrolan tetap nyambung?
+`tugas.json` berisi 20 tugas sehari-hari dengan data fiktif. Daftar ini di-commit sebelum kodenya ditulis. `tugas.mjs` menjalankan tiap tugas dengan cara lama (tiap pesan berdiri sendiri, tanpa keterangan) dan dengan memori obrolan. Skrip ini memeriksa apa yang diterima AI dan apa yang dibaca pengguna. Ia tidak bertanya ke layanan AI, jadi tidak menilai mutu jawaban.
+
+| Ukuran | Sebelum (main, 0.9.0) | Sesudah |
+|---|---|---|
+| Tidak ada data rahasia yang sampai ke AI | 11 dari 19 | 19 dari 19 |
+| Orang atau nomor yang sama tetap satu penanda | 3 dari 9 | 9 dari 9 |
+| Info yang dibutuhkan tugas sampai ke AI | 6 dari 13 | 13 dari 13 |
+| Balasan AI terbaca dengan data asli | 2 dari 19 | 19 dari 19 |
+| Tugas lulus semua ukuran | 1 dari 20 | 20 dari 20 |
+
+Yang membuat angka itu naik:
+- Ukuran ini menemukan cacat lama di luar memori. Untuk nama, alamat, dan diagnosis berlabel, penanda menelan sisa pesan, sehingga "Kirim paket ke alamat: Jl. Melati No. 5, Kota Bandung. Kira-kira berapa hari dari Jakarta?" sampai ke AI tanpa pertanyaannya. Sekarang nilai berlabel berhenti di akhir kalimat atau di label berikutnya. Ini mengubah aturan bersama, jadi plugin WordPress naik ke 0.7.2.
+- Nama kedua dalam daftar ("Rani Biru dan Tono Hartono"), nama setelah "adik saya," dan label seperti "Nama anak:" sekarang dikenali.
+- Memori obrolan menjaga penanda tetap sama, menyamarkan lagi nama yang pernah dikirim, dan menerjemahkan balik balasan.
+- Keterangan umur, kota, dan jenis kelamin (untuk bahasa Inggris) memberi tahu AI apa yang ia perlukan.
+
+Data pihak ketiga untuk aturan daftar nama (1 nama sebelum "dan" atau "serta", 3 pola kalimat):
+
+| Ukuran | main | Sesudah |
+|---|---|---|
+| 855 nama orang setelah "dan"/"serta" tersamar | 0% | 98,4% |
+| 1.308 tempat dan organisasi di posisi itu dibiarkan terbaca | 100% | 75,5% |
+
+Pola lama di data pihak ketiga tidak berubah, dan di teks berita ada satu nama orang lagi yang tertangkap (18 menjadi 19 dari 207, salah samar tetap 12).
+
+Uji di Chrome sungguhan nomor 51 sampai 58 menguji memori (penanda tetap, balasan terbaca tanpa terbaca halaman, Lupakan, tab ditutup, memori sesi dengan pengingat 30 menit, keterangan yang bisa dihapus, hasil yang disalin, kata yang disamarkan dengan klik). Hasil: 58/58, tiga editor sungguhan 6/6. Perubahan pada uji lama:
+- Nomor 4 mencatat daftar izin. Fitur ini menambah alarms dan storage, jadi daftarnya diperbarui. Nomor 3 tetap memastikan pemasangan tanpa peringatan.
+- Tiap skenario sekarang mulai dengan memori kosong. Nomor 11 membuka tiga halaman di tab dan situs yang sama, dan memori menganggapnya satu obrolan, sehingga nama di halaman ketiga menjadi [NAMA_2]. Itu perilaku yang dimaksud. Yang diuji nomor 11 adalah editor, bukan penomoran.

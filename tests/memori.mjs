@@ -89,7 +89,7 @@ test('Age is given in place of a birth date when hints are on',()=>{
 
 test('The city is given in place of a full address when hints are on',()=>{
   const h={hints:true};
-  assert.equal(sent(review('Alamat: Jl. Melati No. 5, Kota Bandung.',empty,h)),'Alamat: [ALAMAT_1] (di Bandung)');
+  assert.equal(sent(review('Alamat: Jl. Melati No. 5, Kota Bandung.',empty,h)),'Alamat: [ALAMAT_1] (di Bandung).');
   assert.equal(sent(review('Alamat: Jalan Simulasi 14, Kabupaten Sleman',empty,h)),'Alamat: [ALAMAT_1] (di Kabupaten Sleman)');
   assert.equal(sent(review('Alamat rumah: Jl. Kenanga 2, Sukajadi, Bandung',empty,h)),'Alamat rumah: [ALAMAT_1] (di Bandung)');
   assert.equal(sent(review('Alamat: Jl. Kenanga 2, Jakarta Selatan',empty,h)),'Alamat: [ALAMAT_1] (di Jakarta Selatan)');

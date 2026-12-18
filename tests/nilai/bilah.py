@@ -80,7 +80,12 @@ class Bar:
         mouse(*at(self.page, *r))
     def press(self, label): self.click('[...this.querySelectorAll("button")].find(b=>b.textContent===' + json.dumps(label) + ')')
 def at(page, x, y): return page.evaluate('([x,y])=>[screenX+x,screenY+outerHeight-innerHeight+y]', [x, y])
-def go(page, url): page.goto(url); page.bring_to_front(); focus_window(); time.sleep(.15); return Bar(page)
+# Every scenario starts as a new conversation, so tokens from an earlier scenario in the same tab do not carry over.
+WORKER = []
+def go(page, url):
+    page.goto(url); page.bring_to_front(); focus_window(); time.sleep(.15)
+    if WORKER: WORKER[0].evaluate('chrome.storage.session.clear()')
+    return Bar(page)
 def select(page, s): page.evaluate('s=>{document.activeElement.blur();getSelection().selectAllChildren(document.querySelector(s))}', s); time.sleep(.08)
 def fill(page, s, value, a=0, b=None): page.evaluate('([s,v,a,b])=>{const e=document.querySelector(s);e.value=v;e.focus();e.setSelectionRange(a,b??v.length)}', [s, value, a, b]); time.sleep(.08)
 def call(bar, until='return true'): key('alt+shift+s'); bar.wait(until); time.sleep(.1)
@@ -107,7 +112,8 @@ def _(p, sw, c): assert ready(p).text('.text') == SAFE
 def _(p, sw, c): assert sw.evaluate('chrome.management.getPermissionWarningsByManifest(JSON.stringify(chrome.runtime.getManifest()))') == []
 @check(4, 'Izin minimal')
 def _(p, sw, c):
-    m = sw.evaluate('chrome.runtime.getManifest()'); assert sorted(m['permissions']) == ['activeTab', 'contextMenus', 'scripting'] and not any(k in m for k in ('host_permissions', 'optional_host_permissions', 'content_scripts'))
+    # alarms and storage were added in 0.10.0 for the conversation memory; check 3 confirms they show no warning.
+    m = sw.evaluate('chrome.runtime.getManifest()'); assert sorted(m['permissions']) == ['activeTab', 'alarms', 'contextMenus', 'scripting', 'storage'] and not any(k in m for k in ('host_permissions', 'optional_host_permissions', 'content_scripts'))
 @check(5, 'Tanpa permintaan jaringan')
 def _(p, sw, c):
     seen = []; c.on('request', lambda r: seen.append(r.url)); bar = ready(p); bar.press('Salin versi samaran'); time.sleep(.4)
@@ -347,7 +353,7 @@ with sync_playwright() as pw:
         sw = next((w for w in c.service_workers if w.url.endswith('/background.mjs')), None)
         if sw: break
         c.pages[0].wait_for_timeout(250)
-    time.sleep(1)
+    time.sleep(1); WORKER.append(sw)
     for n, (title, fn) in sorted(checks.items()):
         if only and n not in only: continue
         page = c.new_page(); page.on('pageerror', lambda e: errors.append(str(e)))

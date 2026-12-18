@@ -1,4 +1,4 @@
-# Redaksi-ID 0.9.0 • Kit integrasi
+# Redaksi-ID 0.10.0 • Kit integrasi
 
 Node.js 22 atau lebih baru. Tanpa dependensi runtime tambahan. Gunakan terminal di folder hasil ekstraksi. Jalankan **node smoke.mjs** untuk pemeriksaan lokal. Semua contoh memakai data buatan. Jangan meletakkan kunci di prompt, kode, URL, tangkapan layar, atau variabel JavaScript yang dikirim ke browser.
 
