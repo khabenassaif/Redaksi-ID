@@ -2,7 +2,7 @@
 
 [Kembali ke panduan pemula](README.md) · [Panduan interaktif](https://redaksi-id.windynarwhal128.chatgpt.site/#panduan)
 
-## Web, ekstensi dan SDK v0.9.0
+## Web, ekstensi dan SDK v0.10.0
 
 [Buka Ruang tulis](https://redaksi-id.windynarwhal128.chatgpt.site/tulis.html) di HP atau laptop. Ketik draf atau buka TXT atau Markdown. Gunakan **Samarkan pilihan** untuk menutupi bagian yang terlewat, periksa hasil, kemudian salin atau unduh sebagai TXT. Perubahan teks atau aturan membatalkan persetujuan sebelumnya. Draf tidak dikirim ke AI. Papan klip dan unduhan dapat menyimpan hasil.
 
@@ -35,7 +35,8 @@ Di [Ruang tulis](https://redaksi-id.windynarwhal128.chatgpt.site/tulis), pilih *
 - Jejak memakai gabungan jenis petunjuk spesifik yang tersisa setelah penyaringan. Lima jenis yang dikenali meliputi usia, semester, institusi, lokasi, dan jabatan. Ambang tiga jenis adalah aturan eksperimen. Aturan tidak mengukur probabilitas dan tidak menjamin anonimitas. Satu sesi diperuntukkan bagi satu orang dan percakapan.
 - Pencatatan dilakukan manual. Sesi web tidak membaca percakapan lain, clipboard atau riwayat. Aplikasi mencatat kategori, waktu kedaluwarsa dan jumlah pesan di memori tab. Aplikasi mereset jejak saat halaman ditinggalkan, ketika direset, atau setelah 15 menit sejak pencatatan terakhir. Tab yang ditangguhkan memeriksa ulang saat aktif. Hasil salinan dan unduhan tetap berada di luar kendali aplikasi.
 - Generalisasi memakai aturan terbatas dalam bahasa Indonesia dan Inggris. Usia 22 tahun menjadi 20–29 tahun. Nama institusi dapat diganti dengan jenis institusinya. Pola bebas, nama singkat, lokasi ambigu dan peran spesifik tetap perlu ditinjau. Kemampuan model AI menyelesaikan tugas setelah generalisasi belum dievaluasi.
-- JavaScript SDK dan middleware mendukung sesi eksplisit. Python, CLI dan pop-up ekstensi mendukung generalisasi per pesan. Gateway HTTP serta MCP memakai deteksi nama untuk satu pesan. Plugin WordPress tetap pada v0.2.0.
+- JavaScript SDK dan middleware mendukung sesi eksplisit. Python, CLI dan pop-up ekstensi mendukung generalisasi per pesan. Gateway HTTP serta MCP memakai deteksi nama untuk satu pesan. Plugin WordPress tidak memakai sesi ini.
+- Memori obrolan (ekstensi v0.10.0): `contextPrivacy.review(teks,{memory,hints:true})` menerima `{used, pairs:[[token,nilai,jenisKelamin?]]}` dari pemanggil. Nilai yang sama memakai penanda yang sama, nilai yang pernah dikirim disamarkan lagi walau aturan meloloskannya, nomor dibandingkan per digit, dan teks yang hanya berisi penanda dari memori dikembalikan dengan status `restore` beserta nilai aslinya. Memori lebih tua dari 30 menit diabaikan, dan hanya 200 pasangan terbaru yang dibaca. Petunjuk menambahkan umur untuk LAHIR, kota untuk ALAMAT dan, untuk bahasa Inggris, jenis kelamin untuk NAMA. Ekstensi menyimpan memori di `chrome.storage.session` per tab dan situs, hanya setelah pengguna menyalin atau mengganti teks, dan menghapusnya dengan `chrome.alarms`, saat tab ditutup, atau saat diminta. Tanpa opsi `memory` dan `hints`, hasilnya sama seperti v0.9.0.
 
 ### Bukti eksperimen v0.7
 
@@ -100,7 +101,7 @@ Jalankan `npm run train` untuk membangun kembali model regresi logistik tiga kel
 
 Uji memakai kecocokan label dan rentang. Sebagian data dipakai selama pengembangan. Satu label perangkat dalam korpus konteks masih salah dan dua nomor pada korpus variasi masih menjadi positif palsu. Pertahankan hasil skripsi secara terpisah. Simulasi agen tidak memberikan otorisasi ke layanan nyata. Rahasia asli harus tetap di sisi server.
 
-## Redaksi-ID • Kit v0.9.0, ekstensi v0.9.0 dan plugin WordPress v0.2.0
+## Redaksi-ID • Kit v0.10.0, ekstensi v0.10.0 dan plugin WordPress v0.7.2
 
 [Buka halaman Integrasi](https://redaksi-id.windynarwhal128.chatgpt.site/#integrasi) untuk mencoba penyaringan dan simulasi izin dengan contoh fiktif. Pengujian di situs berlangsung lokal. Situs unduhan tidak menyimpan kunci dan tidak menyediakan API publik.
 

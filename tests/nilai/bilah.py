@@ -1,4 +1,4 @@
-"""The 40 checks of the selection bar in README.md (1-40) and those added after the review (41 and up), in real Chrome with native mouse, menu and keyboard.
+"""The 40 checks of the selection bar in README.md (1-40) those added after the review (41 to 50) and the conversation memory (51 and up), in real Chrome with native mouse, menu and keyboard.
 Needs Linux, Xvfb, Chrome for Testing or Chromium, and: pip install playwright python-xlib pillow
 Run: xvfb-run -a -s "-screen 0 1280x900x24" python3 tests/nilai/bilah.py <folder of the unpacked extension> [screenshot folder]
 """
@@ -80,7 +80,12 @@ class Bar:
         mouse(*at(self.page, *r))
     def press(self, label): self.click('[...this.querySelectorAll("button")].find(b=>b.textContent===' + json.dumps(label) + ')')
 def at(page, x, y): return page.evaluate('([x,y])=>[screenX+x,screenY+outerHeight-innerHeight+y]', [x, y])
-def go(page, url): page.goto(url); page.bring_to_front(); focus_window(); time.sleep(.15); return Bar(page)
+# Every scenario starts as a new conversation, so tokens from an earlier scenario in the same tab do not carry over.
+WORKER = []
+def go(page, url):
+    page.goto(url); page.bring_to_front(); focus_window(); time.sleep(.15)
+    if WORKER: WORKER[0].evaluate('chrome.storage.session.clear()')
+    return Bar(page)
 def select(page, s): page.evaluate('s=>{document.activeElement.blur();getSelection().selectAllChildren(document.querySelector(s))}', s); time.sleep(.08)
 def fill(page, s, value, a=0, b=None): page.evaluate('([s,v,a,b])=>{const e=document.querySelector(s);e.value=v;e.focus();e.setSelectionRange(a,b??v.length)}', [s, value, a, b]); time.sleep(.08)
 def call(bar, until='return true'): key('alt+shift+s'); bar.wait(until); time.sleep(.1)
@@ -107,7 +112,8 @@ def _(p, sw, c): assert ready(p).text('.text') == SAFE
 def _(p, sw, c): assert sw.evaluate('chrome.management.getPermissionWarningsByManifest(JSON.stringify(chrome.runtime.getManifest()))') == []
 @check(4, 'Izin minimal')
 def _(p, sw, c):
-    m = sw.evaluate('chrome.runtime.getManifest()'); assert sorted(m['permissions']) == ['activeTab', 'contextMenus', 'scripting'] and not any(k in m for k in ('host_permissions', 'optional_host_permissions', 'content_scripts'))
+    # alarms and storage were added in 0.10.0 for the conversation memory; check 3 confirms they show no warning.
+    m = sw.evaluate('chrome.runtime.getManifest()'); assert sorted(m['permissions']) == ['activeTab', 'alarms', 'contextMenus', 'scripting', 'storage'] and not any(k in m for k in ('host_permissions', 'optional_host_permissions', 'content_scripts'))
 @check(5, 'Tanpa permintaan jaringan')
 def _(p, sw, c):
     seen = []; c.on('request', lambda r: seen.append(r.url)); bar = ready(p); bar.press('Salin versi samaran'); time.sleep(.4)
@@ -275,6 +281,68 @@ def _(p, sw, c):
     p.evaluate('()=>e.addEventListener("input",()=>e.querySelector("b").prepend("\\u200B"),{once:true})'); bar.press('Ganti di sini'); time.sleep(.7)
     assert 'alpha beta [DATA_2]' in p.evaluate('e.textContent') and bar.text('h2') != 'Teks sudah diganti', p.evaluate('e.innerHTML')
 
+# Conversation memory (51 and up). Not part of the 40 scored checks.
+M1, M1_SAFE = 'Saya Budi Santoso, tolong buatkan surat izin untuk Siti Rahma.', 'Saya [NAMA_1], tolong buatkan surat izin untuk [NAMA_2].'
+REPLY, REPLY_READ = 'Dengan hormat, [NAMA_1] memohon izin untuk [NAMA_2].', 'Dengan hormat, Budi Santoso memohon izin untuk Siti Rahma.'
+def stored(sw): return sw.evaluate('chrome.storage.session.get(null)')
+def says(bar, words): return 'return q(".text")?.textContent.includes(' + json.dumps(words) + ')'
+def converse(p):
+    bar = go(p, SITE); fill(p, '#t', M1); call(bar); bar.press('Ganti di sini'); time.sleep(.4)
+    assert p.input_value('#t') == M1_SAFE, p.input_value('#t'); return bar
+def reply(p, bar, until):
+    key('esc'); time.sleep(.2)
+    p.evaluate('r=>{let e=document.getElementById("reply");if(!e){e=document.createElement("p");e.id="reply";document.body.append(e)}e.textContent=r}', REPLY)
+    select(p, '#reply'); call(bar, until)
+@check(51, 'Memori: pesan berikutnya memakai penanda yang sama')
+def _(p, sw, c):
+    bar = converse(p); fill(p, '#t', 'Siti Rahma sudah sembuh, HP 0812-3456-7890.'); call(bar, says(bar, 'HP_1'))
+    assert bar.text('.text') == '[NAMA_2] sudah sembuh, HP [HP_1].', bar.text('.text')
+@check(52, 'Memori: balasan terbaca dengan data asli, halaman tidak menerimanya')
+def _(p, sw, c):
+    bar = converse(p); reply(p, bar, 'return q("h2")?.textContent==="Versi asli untuk dibaca"')
+    assert bar.text('.text') == REPLY_READ, bar.text('.text')
+    assert bar.js('return getComputedStyle(q(".text")).userSelect') == 'none' and not bar.shown('Ganti di sini')
+    seen = p.evaluate('document.documentElement.innerText+"|"+document.documentElement.textContent+"|"+[...document.querySelectorAll("textarea,input")].map(e=>e.value).join("|")')
+    assert 'Budi' not in seen and 'Siti' not in seen, seen[-300:]
+    picture(p, '52-baca'); bar.press('Salin versi asli'); time.sleep(.3); assert clip(p) == REPLY_READ
+@check(53, 'Memori: Lupakan menghapus data obrolan')
+def _(p, sw, c):
+    bar = converse(p); reply(p, bar, 'return q("h2")?.textContent==="Versi asli untuk dibaca"')
+    bar.press('Lupakan data obrolan ini'); time.sleep(.3); assert 'dilupakan' in note(bar), note(bar)
+    assert stored(sw) == {}
+    reply(p, bar, 'return q("h2")?.textContent==="Tidak ada data yang dikenali"'); assert 'Budi' not in bar.text('.text')
+@check(54, 'Memori: tab ditutup, data obrolan hilang')
+def _(p, sw, c):
+    converse(p); assert stored(sw) != {}; p.close(); time.sleep(.6); assert stored(sw) == {}
+@check(55, 'Memori: hanya di memori sesi, dengan pengingat lupa 30 menit, tidak terbaca skrip halaman')
+def _(p, sw, c):
+    converse(p); assert sw.evaluate('chrome.storage.local.get(null)') == {}
+    left = sw.evaluate('chrome.alarms.getAll().then(a=>a.map(x=>x.scheduledTime-Date.now()))'); assert any(29 * 60e3 < x <= 30 * 60e3 + 1e3 for x in left), left
+    r = sw.evaluate('chrome.tabs.query({active:true,lastFocusedWindow:true}).then(([t])=>chrome.scripting.executeScript({target:{tabId:t.id},func:async()=>{try{await chrome.storage.session.get(null);return "bisa"}catch{return "ditolak"}}})).then(r=>r[0].result)')
+    assert r == 'ditolak', r
+@check(56, 'Memori: petunjuk umur dan kota terlihat dan bisa dihapus')
+def _(p, sw, c):
+    import datetime
+    t, b = datetime.date.today(), datetime.date(2007, 5, 12); age = t.year - b.year - ((t.month, t.day) < (b.month, b.day))
+    bar = go(p, SITE); fill(p, '#t', 'Tanggal lahir: 12 Mei 2007. Alamat: Jl. Melati No. 5, Kota Bandung.'); call(bar)
+    assert bar.text('.text') == f'Tanggal lahir: [LAHIR_1] (umur {age} tahun). Alamat: [ALAMAT_1] (di Bandung).', bar.text('.text')
+    picture(p, '56-petunjuk'); bar.click('[...this.querySelectorAll(".note")].find(b=>b.textContent.includes("Bandung"))')
+    want = f'Tanggal lahir: [LAHIR_1] (umur {age} tahun). Alamat: [ALAMAT_1].'
+    assert bar.text('.text') == want, bar.text('.text'); bar.press('Ganti di sini'); time.sleep(.4); assert p.input_value('#t') == want, p.input_value('#t')
+@check(57, 'Memori: hasil yang disalin juga diingat, dengan petunjuk untuk bahasa Inggris')
+def _(p, sw, c):
+    bar = go(p, SITE); fill(p, '#t', 'Murid saya bernama Siti Rahma.'); call(bar); bar.press('Salin versi samaran'); time.sleep(.4)
+    assert clip(p) == 'Murid saya bernama [NAMA_1].'
+    fill(p, '#t', 'Write a reference letter in English for Siti Rahma.'); call(bar, says(bar, 'female'))
+    assert bar.text('.text') == 'Write a reference letter in English for [NAMA_1] (female).', bar.text('.text')
+@check(58, 'Memori: kata yang disamarkan dengan klik diingat')
+def _(p, sw, c):
+    bar = go(p, SITE); fill(p, '#t', 'Klub Melati Indah butuh proposal.'); call(bar)
+    for w in ('Melati', 'Indah'): bar.click('[...this.querySelectorAll(".text button")].find(b=>b.textContent===' + json.dumps(w) + ')')
+    assert bar.text('.text') == 'Klub [DATA_1] butuh proposal.', bar.text('.text'); bar.press('Ganti di sini'); time.sleep(.4)
+    fill(p, '#t', 'Proposal untuk Melati Indah dikirim besok.'); call(bar, says(bar, 'DATA_1'))
+    assert bar.text('.text') == 'Proposal untuk [DATA_1] dikirim besok.', bar.text('.text')
+
 only = [int(x) for x in os.environ.get('ONLY', '').split(',') if x]; passed, failed = [], []
 profile = tempfile.mkdtemp()
 with sync_playwright() as pw:
@@ -285,7 +353,7 @@ with sync_playwright() as pw:
         sw = next((w for w in c.service_workers if w.url.endswith('/background.mjs')), None)
         if sw: break
         c.pages[0].wait_for_timeout(250)
-    time.sleep(1)
+    time.sleep(1); WORKER.append(sw)
     for n, (title, fn) in sorted(checks.items()):
         if only and n not in only: continue
         page = c.new_page(); page.on('pageerror', lambda e: errors.append(str(e)))

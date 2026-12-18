@@ -117,7 +117,8 @@ test('CLI stdin and exit status distinguish held text, malformed data and safe o
 });
 test('Extension ZIP uses the same detector and does not expand site permissions',async()=>{
   const manifest=JSON.parse(read(join(tmp,'manifest.json')));
-  assert.deepEqual(manifest.permissions,['activeTab','contextMenus','scripting']);
+  // alarms and storage (session memory for the conversation) show no warning when installed; no site access.
+  assert.deepEqual(manifest.permissions,['activeTab','alarms','contextMenus','scripting','storage']);
   assert(!manifest.host_permissions&&!manifest.optional_host_permissions&&!manifest.content_scripts);
   for(const file of [manifest.background.service_worker,...Object.values(manifest.icons)])assert(extension[file]?.length>100,file);
   assert.deepEqual(Buffer.from(extension['engine.mjs']),readFileSync('platform/engine.mjs'));
@@ -138,6 +139,7 @@ test('Text for the popup goes only to the tab it came from, once, and expires',a
   t.mock.timers.enable({apis:['setTimeout']});
   const on={},hear=name=>({addListener:fn=>{on[name]=fn;}}),done=async()=>{};
   globalThis.chrome={runtime:{id:'kami',onInstalled:hear('installed'),onMessage:hear('message')},contextMenus:{onClicked:hear('menu')},commands:{onCommand:hear('command')},
+    storage:{session:{get:async()=>({}),set:done,remove:done}},alarms:{create:done,clear:done,onAlarm:hear('alarm')},tabs:{onRemoved:hear('removed')},
     scripting:{executeScript:async()=>{throw Error('locked page');}},action:{openPopup:done,setBadgeText:done,setTitle:done}};
   const ask=tabId=>{let got;on.message({ask:'waiting',tabId},{id:'kami'},x=>{got=x;});return got?.text;};
   try{
@@ -148,6 +150,84 @@ test('Text for the popup goes only to the tab it came from, once, and expires',a
     await pick(1,'teks lama');t.mock.timers.tick(60001);assert.equal(ask(1),undefined);
     on.message({ask:'waiting',tabId:1},{id:'lain'},()=>assert.fail('other extensions get nothing'));
   }finally{delete globalThis.chrome;}
+});
+test('Conversation memory stays per tab and site, in session memory only, and is forgotten',async t=>{
+  const start=Date.UTC(2026,11,18,3),minute=60*1000;
+  t.mock.timers.enable({apis:['Date','setTimeout'],now:start});
+  const on={},hear=name=>({addListener:fn=>{on[name]=fn;}}),done=async()=>{},copy=x=>JSON.parse(JSON.stringify(x));
+  const store={},alarms={};let local=0;
+  const session={get:async key=>key==null?copy(store):Object.fromEntries([].concat(key).filter(k=>k in store).map(k=>[k,copy(store[k])])),
+    set:async items=>{Object.assign(store,copy(items));},remove:async key=>{for(const k of [].concat(key))delete store[k];}};
+  let page={},shown=null;
+  globalThis.chrome={runtime:{id:'kami',onInstalled:hear('installed'),onMessage:hear('message')},contextMenus:{onClicked:hear('menu')},commands:{onCommand:hear('command')},
+    storage:{session,local:{get:async()=>{local++;return {};},set:async()=>{local++;}}},
+    alarms:{create:async(name,info)=>{alarms[name]=info;},clear:async name=>{delete alarms[name];return true;},onAlarm:hear('alarm')},tabs:{onRemoved:hear('removed')},
+    scripting:{executeScript:async({files,args})=>files?[]:args?(shown=args[1],[{frameId:0}]):[{frameId:0,result:{text:page.text,password:false,focus:'here',origin:page.origin}}]},
+    action:{openPopup:done,setBadgeText:done,setTitle:done}};
+  const settle=async()=>{for(let i=0;i<8;i++)await new Promise(r=>setImmediate(r));};
+  const open=async(tab,text,origin='https://chatgpt.com')=>{page={text,origin};shown=null;on.menu({menuItemId:'samarkan',frameId:0,selectionText:text},{id:tab});await settle();return shown;};
+  const tell=async(message,sender)=>{let got;on.message(message,{id:'kami',...sender},x=>{got=x;});await settle();return got;};
+  const content=(tab,origin='https://chatgpt.com')=>({tab:{id:tab},frameId:0,origin,url:origin+'/c/1'});
+  const popup={url:'chrome-extension://kami/popup.html'};
+  const sent=r=>r.parts.map(p=>p.token?p.token+(p.note?' ('+p.note+')':''):p.text).join('');
+  const pairs=[['[NAMA_1]','Budi Santoso'],['[NAMA_2]','Siti Rahma','perempuan']];
+  try{
+    await import(pathToFileURL(join(tmp,'background.mjs'))+'?memori');
+    let r=await open(1,'Saya Budi Santoso, tolong buatkan surat izin untuk Siti Rahma.');
+    assert.equal(sent(r),'Saya [NAMA_1], tolong buatkan surat izin untuk [NAMA_2].');assert.equal(r.remembered,0);
+    // Nothing is kept before the user copies or replaces the text.
+    assert.deepEqual(store,{});
+    await tell({ask:'ingat',pairs},content(1));
+    assert.deepEqual(Object.values(alarms).map(a=>a.when),[start+30*minute]);
+    r=await open(1,'Siti Rahma sudah sembuh, HP 0812-3456-7890.');
+    assert.equal(sent(r),'[NAMA_2] sudah sembuh, HP [HP_1].');assert.equal(r.remembered,2);
+    // Another tab or another site does not share it.
+    assert.equal((await open(2,'Siti Rahma sudah sembuh.')).status,'unmatched');
+    assert.equal((await open(1,'Siti Rahma sudah sembuh.','https://gemini.google.com')).status,'unmatched');
+    r=await open(1,'Dengan hormat, [NAMA_1] memohon izin untuk [NAMA_2].');
+    assert.equal(r.status,'restore');assert.equal(r.parts.map(p=>p.original??p.text).join(''),'Dengan hormat, Budi Santoso memohon izin untuk Siti Rahma.');
+    // Hints are on in the bar, and the gender seen earlier is kept.
+    assert.equal(sent(await open(1,'Write a reference letter in English for Siti Rahma.')),'Write a reference letter in English for [NAMA_2] (female).');
+    // Only this extension's own page script adds to memory, and only checked pairs.
+    await tell({ask:'ingat',pairs:[['[NAMA_3]','Orang Lain']]},{...content(1),id:'lain'});
+    await tell({ask:'ingat',pairs:[['[NAMA_3]','Orang Lain']]},popup);
+    await tell({ask:'ingat',pairs:[['NAMA_3','Orang Lain'],['[NAMA_4]','x'.repeat(300)],['[NAMA_5]',{}],['[NAMA_6]','Rani','tidak tahu']]},content(1));
+    await tell({ask:'ingat',pairs:'bukan daftar'},content(1));
+    assert.equal((await open(1,'Halo [NAMA_1]')).remembered,2);
+    // Using it keeps it. After 30 quiet minutes it is gone, by the alarm or when read late.
+    t.mock.timers.tick(29*minute);for(const name of Object.keys(alarms))on.alarm({name});await settle();
+    assert.equal((await open(1,'Halo [NAMA_1]')).status,'restore');
+    t.mock.timers.tick(31*minute);
+    assert.equal((await open(1,'Halo [NAMA_1]')).status,'unmatched');
+    await tell({ask:'ingat',pairs},content(1));t.mock.timers.tick(31*minute);for(const name of Object.keys(alarms))on.alarm({name});await settle();
+    assert.deepEqual(store,{});
+    // Closing the tab forgets it.
+    await tell({ask:'ingat',pairs},content(1));assert.notDeepEqual(store,{});
+    on.removed(1);await settle();assert.deepEqual(store,{});assert.deepEqual(alarms,{});
+    // Lupakan from the bar clears its own tab only; the popup names the tab.
+    await tell({ask:'ingat',pairs},content(4));
+    await tell({ask:'lupakan',tabId:4},content(5));assert.notDeepEqual(store,{});
+    assert.deepEqual(await tell({ask:'lupakan'},content(4)),{ok:true});assert.deepEqual(store,{});
+    await tell({ask:'ingat',pairs},content(3));
+    assert.deepEqual(await tell({ask:'lupakan',tabId:3},popup),{ok:true});assert.deepEqual(store,{});
+    // At most 200 pairs, the newest.
+    await tell({ask:'ingat',pairs:Array.from({length:250},(_,i)=>['[DATA_'+(i+1)+']','kata'+i])},content(6));
+    assert.equal((await open(6,'Halo')).remembered,200);
+    assert.equal(sent(await open(6,'kata0 dan kata249')),'kata0 dan [DATA_250]');
+    assert.equal(local,0);
+  }finally{delete globalThis.chrome;}
+});
+test('The popup forgets the conversation of its tab on request',async()=>{
+  const w=new JSDOM(read(join(tmp,'popup.html'))).window,sent=[];
+  globalThis.document=w.document;globalThis.chrome={runtime:{sendMessage:async message=>{sent.push(message);return message.ask==='lupakan'?{ok:true}:null;}},tabs:{query:async()=>[{id:7}]}};
+  try{
+    await import(pathToFileURL(join(tmp,'popup.mjs'))+'?lupa');await new Promise(setImmediate);
+    const button=w.document.getElementById('forget');
+    assert.equal(button.textContent,'Lupakan obrolan di tab ini');
+    button.click();for(let i=0;i<4;i++)await new Promise(setImmediate);
+    assert.deepEqual(sent.at(-1),{ask:'lupakan',tabId:7});
+    assert.match(w.document.getElementById('note').textContent,/dilupakan/);
+  }finally{delete globalThis.document;delete globalThis.chrome;w.close();}
 });
 test('A late reply never replaces what the user already typed in the popup',async()=>{
   const w=new JSDOM(read(join(tmp,'popup.html'))).window;let answer;

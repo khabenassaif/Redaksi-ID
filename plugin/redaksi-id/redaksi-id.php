@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Redaksi-ID
  * Description: Masks personal data in AI requests sent through the WordPress HTTP API, before they leave the site.
- * Version: 0.7.1
+ * Version: 0.7.2
  * Requires at least: 6.8
  * Requires PHP: 8.0
  * License: GPL v2 or later
@@ -23,7 +23,7 @@ final class Plugin {
     /** Fixed words only, so the log never holds message content. */
     public const REASONS = ['stream','tools','secret','policy','active','format','size','error'];
     public const LOG_DAYS = 90;
-    public const VERSION = '0.7.1';
+    public const VERSION = '0.7.2';
     /** Request controls and message structure: masking them would change what the request does, not hide data. */
     public const PROTOCOL_FIELDS = ['stream','streamoptions','tools','toolchoice','functions','functioncall','paralleltoolcalls','model','messages','role','type','content','contents','parts','input','system','n','temperature','topp','topk','maxtokens','maxoutputtokens','maxcompletiontokens','stop','stopsequences','responseformat','generationconfig','presencepenalty','frequencypenalty','seed','logprobs','toplogprobs','logitbias','user','metadata','store','reasoning','reasoningeffort','thinking','modalities','audio','prediction','servicetier','candidatecount','safetysettings','systeminstruction','instructions','previousresponseid','truncation','include','toolconfig','cachedcontent'];
     /** Chat fields of AI Engine, plus any field the site owner marks with data-redaksi-preview. Not AI Puffer: see direct_chatbot(). */

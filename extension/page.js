@@ -24,7 +24,7 @@ globalThis.redaksiBar??=(()=>{
   function read(){
     last=find();
     const focus=document.hasFocus()?/^I?FRAME$/.test(document.activeElement?.tagName)?'inner':'here':'';
-    return {text:last.text,password:!!last.password,focus};
+    return {text:last.text,password:!!last.password,focus,origin:location.origin};
   }
 
   const css=`
@@ -47,6 +47,10 @@ globalThis.redaksiBar??=(()=>{
     .text button:hover{box-shadow:inset 0 -2px var(--blue)}
     .text .hidden{padding:1px 6px;margin:0;background:var(--chip);color:var(--chipink);font-weight:600}
     .text .shown{background:var(--warnback);color:var(--warn)}
+    .text .note{color:var(--soft);font-size:13px;padding:0 2px}
+    .text.read{user-select:none;-webkit-user-select:none}
+    .text.read span{padding:1px 4px;border-radius:4px;background:var(--warnback);color:var(--warn);font-weight:600}
+    .forget{display:block;margin-top:10px;padding:4px 2px;color:var(--blue);font-size:13px;text-decoration:underline;text-underline-offset:2px}
     p{margin:8px 0 0;color:var(--soft);font-size:13px}
     .why{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--warnback);color:var(--warn);font-size:14px}
     .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
@@ -72,20 +76,26 @@ globalThis.redaksiBar??=(()=>{
     // Words and tokens that can be switched between hidden and shown.
     const items=[];
     for(const part of result.parts){
-      if(part.token)items.push({text:part.text,token:part.token,hidden:true,found:true});
+      if(part.token)items.push({text:part.text,token:part.token,hidden:true,found:true,note:part.note||'',noteOn:!!part.note,gender:part.gender||''});
       else for(const piece of part.text.split(/([\p{L}\p{N}](?:[\p{L}\p{N}\p{M}@._’'+/-]*[\p{L}\p{N}\p{M}])?)/u))if(piece)items.push({text:piece,word:/^[\p{L}\p{N}]/u.test(piece),hidden:false});
     }
-    // Words hidden by hand share one token when only spaces stand between them.
+    // Words hidden by hand share one token when only spaces stand between them. Words hidden by hand earlier in
+    // this conversation keep their token.
+    const known=result.known||{taken:[],data:[]},kept=new Map(known.data);
     const runs=()=>{
       const out=[],names=new Map();
       for(let i=0;i<items.length;i++){
         const item=items[i];
-        if(!item.hidden||item.found){out.push({from:i,to:i,text:item.hidden?item.token:item.text,item});continue;}
+        if(!item.hidden||item.found){out.push({from:i,to:i,text:item.hidden?item.token+(item.noteOn?' ('+item.note+')':''):item.text,item});continue;}
         let to=i;
         while(/^[ \t]+$/.test(items[to+1]?.text||'')&&items[to+2]?.hidden&&!items[to+2].found)to+=2;
         const original=items.slice(i,to+1).map(x=>x.text).join('');
-        if(!names.has(original)){let n=names.size+1;while(text.includes('[DATA_'+n+']')||[...names.values()].includes('[DATA_'+n+']'))n++;names.set(original,'[DATA_'+n+']');}
-        out.push({from:i,to,text:names.get(original),item});i=to;
+        if(!names.has(original)){
+          const again=[...kept].find(([value])=>value.toLowerCase()===original.toLowerCase())?.[1];
+          if(again)names.set(original,again);
+          else{let n=1;while(text.includes('[DATA_'+n+']')||known.taken.includes('[DATA_'+n+']')||[...names.values()].includes('[DATA_'+n+']'))n++;names.set(original,'[DATA_'+n+']');}
+        }
+        out.push({from:i,to,text:names.get(original),item,original});i=to;
       }
       return out;
     };
@@ -103,13 +113,24 @@ globalThis.redaksiBar??=(()=>{
     shut.append(svg([14,14],'0 0 14 14',[['M2 2l10 10M12 2L2 12',{stroke:'currentColor','stroke-width':'2','stroke-linecap':'round',fill:'none'}]]));
     const mark=svg([20,22],'0 0 40 44',[['M20 1c6 3.6 12 5 19 6v12c0 11-8 19-19 24C9 38 1 30 1 19V7C8 6 14 4.6 20 1Z',{fill:'#1957f4'}],['M10 12h21l-3 5H7zm4 8h17l-3 5H11zm4 8h9l-3 5h-9z',{fill:'#fff'}]]);
     const actions=make('div',{className:'actions'},copy,replace);
+    const forgetAll=make('button',{type:'button',className:'forget',textContent:'Lupakan data obrolan ini',hidden:!result.remembered});
     const bar=make('div',{className:'bar',lang:'id'},make('header',{},mark,title,shut));
     bar.setAttribute('role','dialog');bar.setAttribute('aria-labelledby','judul');
 
+    const reading=result.status==='restore';
     const usable=result.status==='masked'||result.status==='unmatched';
-    if(usable){
+    if(reading){
+      // A reply made of tokens from this conversation, shown with the originals. Only here: the page never
+      // gets them, and they cannot be selected; the button copies them.
+      title.textContent='Versi asli untuk dibaca';
+      preview.className='text read';preview.setAttribute('aria-label','Balasan dengan data asli');
+      preview.replaceChildren(...result.parts.map(p=>p.original?make('span',{textContent:p.original,title:p.text}):document.createTextNode(p.text)));
+      hint.textContent='Hanya tampil di bilah ini. Halaman ini tidak menerima data aslinya.';
+      copy.textContent='Salin versi asli';replace.hidden=true;forgetAll.hidden=false;
+      bar.append(preview,hint,actions,forgetAll,note);
+    }else if(usable){
       preview.setAttribute('role','group');preview.setAttribute('aria-label','Hasil. Panah kiri dan kanan untuk berpindah kata, Enter untuk menyamarkan atau menampilkan.');
-      bar.append(preview,hint,actions,note);
+      bar.append(preview,hint,actions,forgetAll,note);
       draw();
     }else{
       const texts={empty:['Belum ada teks yang diblok','Blok teks di halaman ini, lalu tekan pintasan yang sama atau klik kanan dan pilih Samarkan data pribadi.'],
@@ -122,19 +143,24 @@ globalThis.redaksiBar??=(()=>{
     function draw(focus=-1){
       const count=hiddenCount();
       title.textContent=count?count+' data disamarkan':'Tidak ada data yang dikenali';
-      hint.textContent=count?'Ada yang terlewat? Klik katanya untuk ikut disamarkan. Klik kode untuk menampilkan aslinya.':
-        'Data tetap bisa luput dari pemeriksaan. Klik kata yang ingin Anda samarkan.';
+      hint.textContent=(count?'Ada yang terlewat? Klik katanya untuk ikut disamarkan. Klik kode untuk menampilkan aslinya.':
+        'Data tetap bisa luput dari pemeriksaan. Klik kata yang ingin Anda samarkan.')+
+        (items.some(x=>x.found&&x.hidden&&x.noteOn)?' Keterangan dalam kurung membantu AI; klik untuk menghapusnya.':'');
       const top=preview.scrollTop;
-      preview.replaceChildren(...runs().map(({from,to,text:label,item})=>{
-        if(!item.word&&!item.found)return document.createTextNode(label);
-        const el=make('button',{type:'button',textContent:label,tabIndex:-1,className:item.hidden?'hidden':item.found?'shown':''});
+      preview.replaceChildren(...runs().flatMap(({from,to,text:label,item})=>{
+        if(!item.word&&!item.found)return [document.createTextNode(label)];
+        const el=make('button',{type:'button',textContent:item.hidden&&item.found?item.token:label,tabIndex:-1,className:item.hidden?'hidden':item.found?'shown':''});
         el.dataset.from=from;el.dataset.to=to;
         el.setAttribute('aria-pressed',String(item.hidden));
         el.title=item.hidden?'Tampilkan lagi: '+items.slice(from,to+1).map(x=>x.text).join(''):'Samarkan';
-        return el;
+        if(!(item.hidden&&item.found&&item.noteOn))return [el];
+        // A hint for the AI, such as an age or a city, sent with the token. One click removes it.
+        const hintEl=make('button',{type:'button',className:'note',textContent:'('+item.note+')',tabIndex:-1,title:'Hapus keterangan ini'});
+        hintEl.dataset.from=from;hintEl.dataset.to=to;hintEl.dataset.note='1';
+        return [el,document.createTextNode(' '),hintEl];
       }));
       const stops=[...preview.querySelectorAll('button')];
-      const current=stops.find(b=>+b.dataset.from<=focus&&focus<=+b.dataset.to)||stops.find(b=>b.className==='hidden')||stops[0];
+      const current=stops.find(b=>+b.dataset.from<=focus&&focus<=+b.dataset.to&&!b.dataset.note)||stops.find(b=>b.className==='hidden')||stops[0];
       if(current){current.tabIndex=0;if(focus>=0)current.focus();}
       preview.scrollTop=top;
       copy.hidden=!count;replace.hidden=!count||!same||!spot.editable;actions.hidden=!count;
@@ -146,6 +172,7 @@ globalThis.redaksiBar??=(()=>{
     const on=(el,fn)=>el.addEventListener('click',event=>{if(event.isTrusted)fn(event);});
     on(preview,event=>{
       const el=event.target.closest('button');if(!el)return;
+      if(el.dataset.note){items[+el.dataset.from].noteOn=false;draw(+el.dataset.from);return;}
       const from=+el.dataset.from,to=+el.dataset.to,hide=!items[from].hidden;
       for(let i=from;i<=to;i++)if(items[i].word||items[i].found)items[i].hidden=hide;
       draw(from);
@@ -156,15 +183,28 @@ globalThis.redaksiBar??=(()=>{
       if(next){stops.forEach(b=>{b.tabIndex=-1;});next.tabIndex=0;next.focus();}
       event.preventDefault();
     });
+    // What was sent is remembered for this conversation, so the next message and the reply use the same tokens.
+    const remember=()=>{
+      const list=runs().filter(r=>r.item.hidden).map(r=>r.item.found?[r.item.token,r.item.text.trim(),...(r.item.gender?[r.item.gender]:[])]:[r.text,r.original.trim()]);
+      if(!list.length)return;
+      try{chrome.runtime.sendMessage({ask:'ingat',pairs:list}).catch(()=>{});forgetAll.hidden=false;}catch{/* The extension was reloaded. */}
+    };
+    on(forgetAll,async()=>{
+      let ok=false;
+      try{ok=(await chrome.runtime.sendMessage({ask:'lupakan'}))?.ok===true;}catch{/* The extension was reloaded. */}
+      if(ok){forgetAll.hidden=true;say('Data obrolan di tab ini sudah dilupakan. Penanda di balasan tidak bisa dibaca lagi.');(copy.hidden?shut:copy).focus();}
+      else say('Belum bisa melupakan. Tutup tab ini untuk menghapusnya.');
+    });
     on(copy,async()=>{
-      const value=output();let done=false;
+      const value=reading?result.parts.map(p=>p.original??p.text).join(''):output();let done=false;
       try{await navigator.clipboard.writeText(value);done=true;}
       catch{
         // Pages without HTTPS have no clipboard API.
         const put=event=>{event.clipboardData.setData('text/plain',value);event.preventDefault();event.stopImmediatePropagation();done=true;};
         window.addEventListener('copy',put,true);document.execCommand('copy');window.removeEventListener('copy',put,true);
       }
-      if(done){copy.textContent='Tersalin';say('Versi samaran ada di papan klip. Periksa lagi sebelum mengirim.');}
+      if(done&&reading){copy.textContent='Tersalin';say('Versi asli ada di papan klip.');}
+      else if(done){copy.textContent='Tersalin';remember();say('Versi samaran ada di papan klip. Periksa lagi sebelum mengirim.');}
       else say('Browser menolak menyalin. Blok hasilnya, lalu salin dengan Ctrl+C.');
     });
     let busy=false,stop=false;
@@ -178,7 +218,7 @@ globalThis.redaksiBar??=(()=>{
       try{ok=await (spot.field?inField(spot,value):inEditor(spot,value,runs(),items,()=>stop||!host.isConnected));}
       catch{/* The page changed the field while it was being edited. */}
       finally{busy=false;}
-      if(ok===true){last=null;actions.hidden=true;preview.hidden=true;hint.hidden=true;title.textContent='Teks sudah diganti';say('Tekan Ctrl+Z di kolom itu untuk mengembalikannya. Ulangi jika baru sebagian yang kembali.');shut.focus();}
+      if(ok===true){remember();last=null;actions.hidden=true;preview.hidden=true;hint.hidden=true;title.textContent='Teks sudah diganti';say('Tekan Ctrl+Z di kolom itu untuk mengembalikannya. Ulangi jika baru sebagian yang kembali.');shut.focus();}
       else{
         say(ok==='partial'?'Penggantian tidak tuntas. Periksa kolom itu, tekan Ctrl+Z bila perlu, lalu pakai Salin versi samaran.':
         ok==='changed'?'Teks di halaman sudah berubah. Blok lagi, lalu ulangi.':'Kolom ini menolak diganti. Pakai Salin versi samaran.');
@@ -217,7 +257,7 @@ globalThis.redaksiBar??=(()=>{
     host.popover='manual';host.showPopover();
     place();
     addEventListener('pointerdown',outside,true);addEventListener('scroll',follow,true);addEventListener('resize',follow);
-    (usable&&!copy.hidden?copy:shut).focus();
+    ((usable||reading)&&!copy.hidden?copy:shut).focus();
   }
 
   function focusBack(spot){
